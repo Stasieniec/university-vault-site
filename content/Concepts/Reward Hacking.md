@@ -65,3 +65,4 @@ where:
 - [[AGAI-Lab01 - Simple Agents, Complex Dynamics]]
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
 - [[AGAI-Book Ch2 - Intelligent Agents]]
+- [[AGAI-L09 - Agentic Retrieval]]

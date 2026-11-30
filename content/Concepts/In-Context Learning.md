@@ -85,3 +85,7 @@ Procedure: ICL_Recommend(history, candidates?, theta)
 ## Appears In
 
 - [[RS-L03b - From LLMs to LRMs]]
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]
+- [[AGAI-Paper - ReAct]]

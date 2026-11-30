@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [Agentic Search, Agentic RAG, Agent-based Retrieval]
-course: [IR]
+course: [IR, AGAI]
 tags: [rag, agents, retrieval, reasoning]
 status: complete
 ---
@@ -9,7 +9,7 @@ status: complete
 # Agentic Search
 
 > [!definition] Agentic Search
-> A retrieval paradigm where the language model has **agency over the retrieval process**, deciding when to search, what queries to issue, and how to incorporate results—in contrast to static [[Retrieval-Augmented Generation|RAG]] pipelines with fixed retrieve-then-read structure.
+> A retrieval paradigm where the language model has **agency over the retrieval process**, deciding when to search, what queries to issue, and how to incorporate results. Static [[Retrieval-Augmented Generation|RAG]] pipelines instead have a fixed retrieve-then-read structure.
 
 ## Comparison with Static RAG
 
@@ -20,7 +20,6 @@ status: complete
 | **Query source** | User query only | Model-generated subqueries |
 | **Number of retrievals** | Fixed $k$ | Adaptive (0 to many) |
 | **Multi-hop reasoning** | Limited | Natural |
-| **Training** | SFT on QA pairs | Often RL with outcome reward |
 
 ## Key Capabilities
 
@@ -46,10 +45,10 @@ Static RAG is more like **System 1**:
 
 | System | Approach |
 |--------|----------|
-| **[[SEARCH-R1]]** | RL-trained interleaved reasoning + search |
-| **Self-RAG** | Learned retrieval decisions via special tokens |
-| **ReAct** | Reasoning-action interleaving |
-| **Adaptive-RAG** | Query routing by complexity |
+| **[[SEARCH-R1]]** | RL-trained interleaved reasoning + search (agentic search proper) |
+| **[[Self-RAG]]** | Learned retrieval decisions via special tokens (adaptive retrieval, a neighbouring approach) |
+| **[[ReAct]]** | Reasoning-action interleaving (the prompted version of the loop) |
+| **Adaptive-RAG** | Query routing by complexity (adaptive retrieval, a neighbouring approach) |
 
 ## When to Use
 
@@ -63,7 +62,7 @@ Static RAG is more like **System 1**:
 ## Connections
 
 - Extension of [[Retrieval-Augmented Generation]]
-- Enabled by [[Reinforcement Learning]] training
+- Learned end to end with [[Reinforcement Learning|RL]] in [[SEARCH-R1]]; can also be prompted ([[ReAct]])
 - Related to tool-use in LLM agents
 - Implemented in [[SEARCH-R1]]
 
@@ -71,3 +70,4 @@ Static RAG is more like **System 1**:
 
 - [[IR-L13 - RL for Reasoning and Search]]
 - [[IR-L09 - RAG]] (mentioned as future direction)
+- [[AGAI-L09 - Agentic Retrieval]]

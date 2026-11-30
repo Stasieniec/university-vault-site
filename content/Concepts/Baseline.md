@@ -130,3 +130,4 @@ In practice, a learned value function usually provides substantial variance redu
 - [[Advantage Actor-Critic (A2C)]] — Uses value baseline
 - [[PPO]] — Reduces variance significantly
 - [[Deep Reinforcement Learning]] — Essential for sample efficiency
+- [[AGAI-L09 - Agentic Retrieval]]

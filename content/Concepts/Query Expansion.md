@@ -43,3 +43,4 @@ status: complete
 ## Appears In
 
 - [[IR-L07 - Learned Sparse Retrieval]]
+- [[AGAI-L09 - Agentic Retrieval]]

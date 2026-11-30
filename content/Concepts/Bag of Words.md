@@ -34,3 +34,4 @@ BoW is the fundamental assumption behind almost all classical retrieval models:
 ## Appears In
 
 - [[IR-L02 - IR Fundamentals]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]

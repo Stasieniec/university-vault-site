@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>AGAI-L08 - Tools, Memory and Planning — notes.swasilewski.com</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Archivo:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=IBM Plex Mono:wght@400;500;600&amp;display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Study Notes"/><meta property="og:title" content="AGAI-L08 - Tools, Memory and Planning — notes.swasilewski.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="AGAI-L08 - Tools, Memory and Planning — notes.swasilewski.com"/><meta name="twitter:description" content="AGAI-L08: Tools, Memory and Planning In short An LLM is a text predictor that forgets everything between calls and cannot touch the world."/><meta property="og:description" content="AGAI-L08: Tools, Memory and Planning In short An LLM is a text predictor that forgets everything between calls and cannot touch the world."/><meta property="og:image:alt" content="AGAI-L08: Tools, Memory and Planning In short An LLM is a text predictor that forgets everything between calls and cannot touch the world."/><meta property="twitter:domain" content="notes.swasilewski.com"/><meta property="og:url" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning"/><meta property="twitter:url" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="AGAI-L08: Tools, Memory and Planning In short An LLM is a text predictor that forgets everything between calls and cannot touch the world."/><meta name="generator" content="Quartz"/><link href="../../../index.css?v=mx3gccy6" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvdXNlci91bml2ZXJzaXR5LXZhdWx0LXNpdGUvcXVhcnR6L2NvbXBvbmVudHMvc3R5bGVzIiwic291cmNlcyI6WyJtZXJtYWlkLmlubGluZS5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFHRjtFQUNFOzs7QUFLRjtFQUNFO0VBQ0E7OztBQUlKO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTs7QUFJRjtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5leHBhbmQtYnV0dG9uIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbG9hdDogcmlnaHQ7XG4gIHBhZGRpbmc6IDAuNHJlbTtcbiAgbWFyZ2luOiAwLjNyZW07XG4gIHJpZ2h0OiAwOyAvLyBOT1RFOiByaWdodCB3aWxsIGJlIHNldCBpbiBtZXJtYWlkLmlubGluZS50c1xuICBjb2xvcjogdmFyKC0tZ3JheSk7XG4gIGJvcmRlci1jb2xvcjogdmFyKC0tZGFyayk7XG4gIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWxpZ2h0KTtcbiAgYm9yZGVyOiAxcHggc29saWQ7XG4gIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgb3BhY2l0eTogMDtcbiAgdHJhbnNpdGlvbjogMC4ycztcblxuICAmID4gc3ZnIHtcbiAgICBmaWxsOiB2YXIoLS1saWdodCk7XG4gICAgZmlsdGVyOiBjb250cmFzdCgwLjMpO1xuICB9XG5cbiAgJjpob3ZlciB7XG4gICAgY3Vyc29yOiBwb2ludGVyO1xuICAgIGJvcmRlci1jb2xvcjogdmFyKC0tc2Vjb25kYXJ5KTtcbiAgfVxuXG4gICY6Zm9jdXMge1xuICAgIG91dGxpbmU6IDA7XG4gIH1cbn1cblxucHJlIHtcbiAgJjpob3ZlciA+IC5leHBhbmQtYnV0dG9uIHtcbiAgICBvcGFjaXR5OiAxO1xuICAgIHRyYW5zaXRpb246IDAuMnM7XG4gIH1cbn1cblxuI21lcm1haWQtY29udGFpbmVyIHtcbiAgcG9zaXRpb246IGZpeGVkO1xuICBjb250YWluOiBsYXlvdXQ7XG4gIHotaW5kZXg6IDk5OTtcbiAgbGVmdDogMDtcbiAgdG9wOiAwO1xuICB3aWR0aDogMTAwdnc7XG4gIGhlaWdodDogMTAwdmg7XG4gIG92ZXJmbG93OiBoaWRkZW47XG4gIGRpc3BsYXk6IG5vbmU7XG4gIGJhY2tkcm9wLWZpbHRlcjogYmx1cig0cHgpO1xuICBiYWNrZ3JvdW5kOiByZ2JhKDAsIDAsIDAsIDAuNSk7XG5cbiAgJi5hY3RpdmUge1xuICAgIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgfVxuXG4gICYgPiAjbWVybWFpZC1zcGFjZSB7XG4gICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICB0b3A6IDUwJTtcbiAgICBsZWZ0OiA1MCU7XG4gICAgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTUwJSwgLTUwJSk7XG4gICAgaGVpZ2h0OiA4MHZoO1xuICAgIHdpZHRoOiA4MHZ3O1xuICAgIG92ZXJmbG93OiBoaWRkZW47XG5cbiAgICAmID4gLm1lcm1haWQtY29udGVudCB7XG4gICAgICBwb3NpdGlvbjogcmVsYXRpdmU7XG4gICAgICB0cmFuc2Zvcm0tb3JpZ2luOiAwIDA7XG4gICAgICB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC4xcyBlYXNlO1xuICAgICAgb3ZlcmZsb3c6IHZpc2libGU7XG4gICAgICBtaW4taGVpZ2h0OiAyMDBweDtcbiAgICAgIG1pbi13aWR0aDogMjAwcHg7XG5cbiAgICAgIHByZSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgfVxuXG4gICAgICBzdmcge1xuICAgICAgICBtYXgtd2lkdGg6IG5vbmU7XG4gICAgICAgIGhlaWdodDogYXV0bztcbiAgICAgIH1cbiAgICB9XG5cbiAgICAmID4gLm1lcm1haWQtY29udHJvbHMge1xuICAgICAgcG9zaXRpb246IGFic29sdXRlO1xuICAgICAgYm90dG9tOiAyMHB4O1xuICAgICAgcmlnaHQ6IDIwcHg7XG4gICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgZ2FwOiA4cHg7XG4gICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgICAgYm94LXNoYWRvdzogMCAycHggNHB4IHJnYmEoMCwgMCwgMCwgMC4xKTtcbiAgICAgIHotaW5kZXg6IDI7XG5cbiAgICAgIC5tZXJtYWlkLWNvbnRyb2wtYnV0dG9uIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XG4gICAgICAgIHdpZHRoOiAzMnB4O1xuICAgICAgICBoZWlnaHQ6IDMycHg7XG4gICAgICAgIHBhZGRpbmc6IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgICAgY29sb3I6IHZhcigtLWRhcmspO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgICAgZm9udC1zaXplOiAxNnB4O1xuICAgICAgICBmb250LWZhbWlseTogdmFyKC0tYm9keUZvbnQpO1xuICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4ycyBlYXNlO1xuXG4gICAgICAgICY6aG92ZXIge1xuICAgICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIH1cblxuICAgICAgICAmOmFjdGl2ZSB7XG4gICAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7XG4gICAgICAgIH1cblxuICAgICAgICAvLyBTdHlsZSB0aGUgcmVzZXQgYnV0dG9uIGRpZmZlcmVudGx5XG4gICAgICAgICY6bnRoLWNoaWxkKDIpIHtcbiAgICAgICAgICB3aWR0aDogYXV0bztcbiAgICAgICAgICBwYWRkaW5nOiAwIDEycHg7XG4gICAgICAgICAgZm9udC1zaXplOiAxNHB4O1xuICAgICAgICB9XG4gICAgICB9XG4gICAgfVxuICB9XG59XG4iXX0= */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript.js?v=mx3gccy6" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json?v=mx3gccy6").then(data => data.json())</script><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://notes.swasilewski.com/index.xml"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning-og-image.webp"/><meta property="og:image:url" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning-og-image.webp"/><meta name="twitter:image" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning-og-image.webp"/><meta property="og:image:type" content="image/.webp"/></head><body data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../../..">Study Notes</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-523"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-523" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/">Courses</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/AGAI/">Agentic Artificial Intelligence</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/AGAI/Lectures/">Lectures</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>AGAI L08   Tools, Memory and Planning</a></div></nav><h1 class="article-title">AGAI-L08 - Tools, Memory and Planning</h1><p show-comma="true" class="content-meta"><time datetime="2026-11-19T00:00:00.000Z">Nov 19, 2026</time><span>41 min read</span></p></div></div><article class="popover-hint"><h1 id="agai-l08-tools-memory-and-planning">AGAI-L08: Tools, Memory and Planning<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#agai-l08-tools-memory-and-planning" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In short </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>An LLM is a text predictor that forgets everything between calls and cannot touch the world. This lecture covers the parts of the harness (the code around the model) that fix this: memory, tools and planning. <strong>Memory</strong> is whatever we put back into the prompt: short-term memory is the current conversation, managed by truncating, trimming, summarising or note-taking because the history outgrows the context window and long contexts suffer “context rot”; long-term memory is an external store the agent writes to and retrieves from across sessions. Choosing what goes into the context window is <strong>context engineering</strong>.</p>
+<p><strong>Tools</strong> are functions the agent can call, but the model can only express the <em>intent</em> to call one: people must create and document the tool, define it to the model, help it select tools (or train it to, as Toolformer does), execute the call and feed the output back. MCP standardises the connection between applications and tools. <strong>Planning</strong> combines reasoning, memory and tools to decide what to do and in what order; since plans break on unexpected observations, ReAct interleaves thoughts, actions and observations.</p>
+<p>It feeds the final exam, whose format is not announced; there is no mock exam for it yet.</p>
+</div>
+</blockquote>
+<h2 id="what-memory-means-for-an-llm-agent">What memory means for an LLM agent<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-memory-means-for-an-llm-agent" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>An LLM has no memory of its own. Each call sees only the messages sent with it, so anything the agent should “remember” has to be put back into the prompt by the code around the model. Memory is therefore something we engineer.</p>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Memory </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Information that can be retained or retrieved to guide decisions.</p>
+</div>
+</blockquote>
+<p>Four kinds of memory, borrowed from human cognition, each have an implementation in AI agents:</p>
+<ul>
+<li><strong>Working memory</strong>: information held while it is being used in some activity. In an agent: the chat history that is continuously fed back to the LLM.</li>
+<li><strong>Episodic memory</strong>: memory of personally experienced events. In an agent: a record of the actions it took and their outcomes.</li>
+<li><strong>Semantic memory</strong>: general knowledge, meanings and facts, not tied to personal experience. In an agent: querying an external database, or the knowledge stored in the model’s weights.</li>
+<li><strong>Procedural memory</strong>: how to perform skills and actions. In an agent: knowledge stored in the weights, or stored experiences such as Claude Code’s Auto Memory or lessons learned while debugging.</li>
+</ul>
+<p>A coarser split is by time span:</p>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Short-term and long-term memory </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p><strong>Short-term memory</strong>: what is kept from the current episode or session (the conversation so far, or a compressed version of it).
+<strong>Long-term memory</strong>: what the agent keeps across episodes or sessions, in an external store, and retrieves when it is relevant.</p>
+</div>
+</blockquote>
+<p><a href="../../../Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools">Lab 3</a> practised it on the <strong>Coin House</strong>, a text version of the Coin Game: one agent moves through a 3 × 3 grid of named rooms (kitchen, study, pantry…), sees only the doors and coin of the room it is in, and has 16 steps to collect red coins and leave blue ones alone.</p>
+<h2 id="short-term-memory-the-growing-prompt">Short-term memory: the growing prompt<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#short-term-memory-the-growing-prompt" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>The simplest short-term memory: start with a prompt, and add every new message (answers, replies, tool results) to the next prompt. The model “remembers” the conversation by rereading all of it on every call.</p>
+<p>This runs into two problems:</p>
+<ol>
+<li><strong>Size.</strong> The conversation history grows with every step and can exceed the <strong>context window</strong> (the maximum number of tokens the model can take as input). (Outside the lecture: long prompts also cost more and are slower.)</li>
+<li><strong>Attention.</strong> Even when everything fits, which information is relevant?</li>
+</ol>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Context rot </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>As the number of tokens in the context window increases, the model’s ability to accurately recall information from that context decreases.</p>
+</div>
+</blockquote>
+<p>So more context can mean worse answers.</p>
+<h3 id="managing-what-stays-in-the-prompt">Managing what stays in the prompt<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#managing-what-stays-in-the-prompt" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><strong>Truncation</strong> cuts the content beyond a fixed (token) limit, keeping the most recent part. It is simple, fast, predictable and bounded. But it loses information indiscriminately and can remove critical instructions: the oldest messages fall out first, and the system prompt is the oldest of all.</p>
+<p><strong>Trimming</strong> keeps the system prompt plus the last N conversation turns. It is more selective than truncation: it decides what to keep (the instructions always stay) and cuts the rest by age. But the rule has to be chosen (how many turns, what counts as one), and relevant older information still goes: a door the agent saw ten steps ago is forgotten.</p>
+<p><strong>Summarisation</strong> asks the LLM to summarise the history, and the prompt carries the summary plus the latest steps. It keeps task continuity compactly and handles long histories. But a summary loses details, and the LLM can introduce errors into it.</p>
+<p><strong>Note-taking</strong> extracts the important information into <strong>notes</strong>: structured knowledge such as facts, decisions, progress and constraints. It preserves exactly what matters and supports retrieval. Notes can be written by code (in the Coin House: doors found per room, rooms visited, where coins were seen, with no LLM involved) or by the agent itself (Claude Code, below). Either way it needs maintenance and human effort, because someone has to decide which facts count as relevant.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Strategy</th><th>Main advantage</th><th>Main risk</th></tr></thead><tbody><tr><td>Truncation</td><td>simple, bounded</td><td>can drop the instructions</td></tr><tr><td>Trimming</td><td>keeps the system prompt</td><td>drops older relevant facts</td></tr><tr><td>Summarisation</td><td>compact, long histories</td><td>lost details, errors</td></tr><tr><td>Note-taking</td><td>keeps key facts, retrievable</td><td>needs maintenance</td></tr></tbody></table></div>
+<h2 id="long-term-memory-a-store-outside-the-model">Long-term memory: a store outside the model<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#long-term-memory-a-store-outside-the-model" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Long-term memory saves information to a database and retrieves it later, in another session.</p>
+<blockquote class="callout example" data-callout="example">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Long-term memory in the Coin House </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>The agent works in the same house every day. The doors do not change, and red coins almost always appear in the kitchen or the study. At the end of each day the agent writes records to an external store: the door map, the rooms where coins were seen, and a short lesson written by the LLM (“look in the kitchen first”). At the start of the next day it retrieves the three records of this house whose words overlap most with a query about the house and adds them to its system prompt, so it can walk straight to the right rooms.</p>
+</div>
+</blockquote>
+<p>The door map and coin rooms are semantic memory. The lesson is harder to place: the four-type list puts stored lessons (such as debugging lessons) under procedural memory, as know-how for acting. Lab 3 calls its lesson episodic memory, a reflection on what happened that day, and Reflexion’s stored reflections are called episodic too (<a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems</a>), so the course files the same kind of thing in both places.</p>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li>It supports continuity across sessions.</li>
+<li>It can store more information than fits in the current context.</li>
+<li>If stored externally, it can be updated without retraining the LLM.</li>
+</ul>
+<p><strong>Disadvantages:</strong></p>
+<ul>
+<li>Retrieved memories may be outdated, or used in the wrong context. In Lab 3 the house is renovated on day 4 (new doors, red coins now in the pantry and laundry), but the agent remembers the old house. The store also holds records about another house; retrieval filters them out by house, but an unfiltered ranking returns them.</li>
+<li>Searching for and selecting the relevant memories can fail.</li>
+</ul>
+<p>Retrieving from an external store to inform generation is the idea behind <a href="../../../Concepts/Retrieval-Augmented-Generation" class="internal alias" data-slug="Concepts/Retrieval-Augmented-Generation">retrieval-augmented generation (RAG)</a>, the topic of <a href="../../../Courses/AGAI/Lectures/AGAI-L09---Agentic-Retrieval" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L09---Agentic-Retrieval">Lecture 9</a>.</p>
+<h2 id="context-engineering">Context engineering<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#context-engineering" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>All of this is one problem: what goes into the prompt at each step. For a single question, writing a good prompt is <strong>prompt engineering</strong>. An agent runs many turns, and at each one a growing pool of things <em>could</em> go into the context: documents, tool definitions, memory files, instructions, domain knowledge, the message history, tool results. Something has to choose.</p>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Context engineering (Anthropic) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>The art and science of curating what will go into the limited context window from that constantly evolving universe of possible information.</p>
+</div>
+</blockquote>
+<p>The aim, in Anthropic’s words: “find the smallest set of high-signal tokens that maximize the likelihood of your desired outcome.”</p>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\n  P[possible context] -->|curation| W[context window]\n  W --> M[LLM]\n  M --> A[assistant message]\n  M --> T[tool call]\n  T --> R[tool result]\n  R -->|added to the pool| P&quot;">flowchart LR
+  P[possible context] -->|curation| W[context window]
+  W --> M[LLM]
+  M --> A[assistant message]
+  M --> T[tool call]
+  T --> R[tool result]
+  R -->|added to the pool| P
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p>Claude Code, Anthropic’s coding agent, uses three techniques that match the strategies above:</p>
+<ul>
+<li><strong>Compaction</strong>: when the conversation gets long, it is summarised and the agent continues from the summary (summarisation).</li>
+<li><strong>Structured note-taking</strong>: the agent writes notes to an external store and reads them back when needed (note-taking).</li>
+<li><strong>Persistent .md files (Auto Memory)</strong>: Markdown files in the project’s memory folder that survive across sessions (long-term memory).</li>
+</ul>
+<h2 id="tools-how-an-agent-acts">Tools: how an agent acts<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tools-how-an-agent-acts" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Tool </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>A function that an AI agent can call, for example web search, a calculator, a code interpreter, or an operation over a database.</p>
+</div>
+</blockquote>
+<p>Tools let an agent retrieve information and take actions beyond generating text. Reasoning lets an agent think and plan; tools let it <strong>act</strong>.</p>
+<p>The catch is that an LLM only produces text. It can only <em>show the intent</em> to use a tool, by writing something that names a tool and its arguments. Everything else needs human engineering, in five steps (see <a href="../../../Concepts/Tool-Calling" class="internal alias" data-slug="Concepts/Tool-Calling">Tool Calling</a>):</p>
+<ol>
+<li><strong>Tool creation</strong>: how to implement and document a tool so an LLM can use it.</li>
+<li><strong>Tool definition</strong>: how to make the agent aware of which tools exist.</li>
+<li><strong>Tool selection and learning</strong>: how the agent reasons about which tool to use.</li>
+<li><strong>Tool calling</strong>: parsing the model’s tool call and executing it.</li>
+<li><strong>Tool output processing</strong>: feeding the result back into the LLM as a message.</li>
+</ol>
+<h3 id="tool-creation-the-documentation-is-the-interface">Tool creation: the documentation is the interface<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tool-creation-the-documentation-is-the-interface" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Writing code for people to use is different from writing a function for an LLM to use. A programmer can read the code; the LLM never does. It sees only the tool’s name, its description and its argument descriptions. So documentation is essential.</p>
+<blockquote class="callout example" data-callout="example">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>A good and a bad tool (Lab 3) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>The good version:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> route_to</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(room: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) -> </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;&quot;&quot;Compute the shortest route from your current room to another room, using only existing doors.</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    Does not move you and does not use a step: call move() for each step of the route.</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    Args:</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">        room: the name of the target room, e.g. 'pantry' or 'living room'</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    Returns:</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">        The moves to make, e.g. 'go east; go south', or an explanation if the room is unknown.</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;&quot;&quot;</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> room </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">not</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> in</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> ROOMS</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">        return</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Unknown room '</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">room</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">'. Rooms: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">{</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">', '</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">.join(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">ROOMS</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">.&quot;</span></span>
+<span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    ...</span></span></code></pre></figure>
+<p>The bad version does exactly the same thing:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> rt</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(r: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) -> </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> route_to(r)</span></span></code></pre></figure>
+</div>
+</blockquote>
+<p>The good version starts with a descriptive name: <code>route_to(room)</code> says what it does, <code>rt(r)</code> says nothing. Its docstring tells the model what the tool does, what it does <em>not</em> do (it does not move you or use a step), what the argument means with examples of valid values, and what comes back, including the failure case. It also returns an informative message for an unknown room, listing the valid rooms, so the model can correct itself on the next call. From <code>rt(r)</code> the model has to guess all of this from two letters.</p>
+<h3 id="tool-definition-telling-the-model-a-tool-exists">Tool definition: telling the model a tool exists<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tool-definition-telling-the-model-a-tool-exists" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>There are three ways to make the model aware of a tool.</p>
+<p><strong>Describe it in the (system) prompt.</strong> The old way:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>You have access to the following tools:</span></span>
+<span data-line><span>1. search_web(query: string)</span></span>
+<span data-line><span>   Searches the internet for information</span></span></code></pre></figure>
+<p>The model then writes its call as text (for example a JSON object), which our code must find and parse. Every part can go wrong: no JSON, a tool that does not exist, a missing argument.</p>
+<p><strong>Native function (tool) calling.</strong> Define each tool as a <strong>JSON schema</strong> and pass it to the LLM API as a separate argument (<code>tools=...</code>). The model (outside the lecture: trained for this format) answers with a structured tool-call object instead of free text. This is what Lab 3 used. Two separate examples show the two sides. A tool definition, for a horoscope tool:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">tools </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> [{</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;type&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;function&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;name&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;get_horoscope&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;description&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Get today's horoscope (...)&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;parameters&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">        &quot;type&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;object&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">        &quot;properties&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">            &quot;sign&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;type&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;string&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;description&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;An astrological sign (...)&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        },</span></span>
+<span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">        ...</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    }</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}]</span></span></code></pre></figure>
+<p>And the model’s output, for a different (weather) tool:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="json" data-theme="github-light github-dark"><code data-language="json" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;tool_calls&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: [{</span></span>
+<span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    &quot;id&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;call_123&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    &quot;type&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;function&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    &quot;function&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;name&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;get_weather&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;arguments&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;{</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">\&quot;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">location</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">\&quot;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">\&quot;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">Amsterdam</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">\&quot;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">}&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}]</span></span></code></pre></figure>
+<p>The <code>arguments</code> field is a JSON <em>string</em>, which the application still has to parse; the <code>id</code> lets the application say which call a result answers.</p>
+<p><strong>Protocol-based tool discovery.</strong> Tools are made available through standardised interfaces and external systems, and the agent discovers them at run time. This is what MCP does (below).</p>
+<h3 id="tool-selection-and-learning-toolformer">Tool selection and learning: Toolformer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tool-selection-and-learning-toolformer" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>How does an LLM pick the right tool, and the right arguments? Either it <strong>infers</strong> this from the tool’s name and description (which is why documentation matters), or we <strong>train</strong> a model specifically to be good at tool calling. An influential example of the second is <a href="../../../Concepts/Toolformer" class="internal" data-slug="Concepts/Toolformer">Toolformer</a> (Schick et al., NeurIPS 2023), “Language models can teach themselves to use tools”. It builds its own training data in four steps:</p>
+<ol>
+<li><strong>Sample API calls.</strong> Give the model a few examples of how to use the available tools, then let it generate candidate tool calls at appropriate positions in existing text.</li>
+<li><strong>Execute API calls.</strong> Run the candidate calls with the actual external tools and collect their results.</li>
+<li><strong>Filter API calls.</strong> Compare the model’s loss on predicting the text that follows, with and without the tool result. Keep only the calls that improved its ability to predict the text.</li>
+<li><strong>Construct a self-supervised dataset and fine-tune.</strong> Insert the kept calls and their results into the training text, then fine-tune the model on it.</li>
+</ol>
+<p>The trick is in step 3: no human labels which calls are useful. A call is useful if knowing its result makes the following words easier to predict. A calculator call inserted before “…so the total is 1,450 euros” helps; a Wikipedia search inserted before “Hello” does not. That makes the data <strong>self-supervised</strong>: the text supervises itself. (Outside the lecture: the paper compares the call with its result against the better of no call and the call without its result, so it is the result itself that has to help.)</p>
+<h3 id="tool-calling-and-output-processing">Tool calling and output processing<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tool-calling-and-output-processing" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Once the model has emitted a tool call, code must pass the arguments and execute the function. In Lab 3’s <code>execute_tool_call</code>, the core is one line:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(tools[tool_name](</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">**</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">arguments))</span></span></code></pre></figure>
+<p><code>tools</code> is a dictionary from tool names to function objects, so <code>tools[tool_name]</code> looks up the function the model named; <code>**arguments</code> unpacks the parsed arguments as keyword arguments; <code>str(...)</code> turns the result into text the model can read. Around this line the lab’s code checks that the tool exists and that no argument is missing or unknown, and returns any error to the model as the tool result instead of crashing.</p>
+<p>The full <strong>tool calling flow</strong> (from OpenAI’s function-calling guide):</p>
+<ol>
+<li>Make a request to the model with the tools it could call.</li>
+<li>Receive a tool call from the model.</li>
+<li>Execute code on the application side, with input from the tool call.</li>
+<li>Make a second request to the model with the tool output.</li>
+<li>Receive a final response from the model (or more tool calls).</li>
+</ol>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;sequenceDiagram\n  participant A as Application\n  participant M as Model\n  A->>M: 1. tool definitions get_weather(location) and the question What is the weather in Paris?\n  M->>A: 2. tool call get_weather(\&quot;paris\&quot;)\n  Note over A: 3. run get_weather(\&quot;paris\&quot;), result temperature 14\n  A->>M: 4. all prior messages plus the result\n  M->>A: 5. final response It is currently 14°C in Paris&quot;">sequenceDiagram
+  participant A as Application
+  participant M as Model
+  A->>M: 1. tool definitions get_weather(location) and the question What is the weather in Paris?
+  M->>A: 2. tool call get_weather(&quot;paris&quot;)
+  Note over A: 3. run get_weather(&quot;paris&quot;), result temperature 14
+  A->>M: 4. all prior messages plus the result
+  M->>A: 5. final response It is currently 14°C in Paris
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p>Step 4 sends <em>all prior messages</em> again, because the model has no memory between the two requests: this is short-term memory at work. If the model answers step 4 with another tool call, the loop repeats.</p>
+<h2 id="mcp-one-standard-connection-between-applications-and-tools">MCP: one standard connection between applications and tools<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#mcp-one-standard-connection-between-applications-and-tools" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>The integration problem: there are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> LLM applications and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span> tools. If every application writes its own integration for every tool, that is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span> pieces of glue code. Building an assistant that reaches Google Calendar, Slack, Microsoft Teams and GitHub would mean learning each API’s authentication mechanism and request format.</p>
+<p>The <a href="../../../Concepts/Model-Context-Protocol-(MCP)" class="internal alias" data-slug="Concepts/Model-Context-Protocol-(MCP)">Model Context Protocol (MCP)</a>, an open standard released in November 2024 (outside the lecture: by Anthropic), standardises how an LLM connects to tools. It is called the “USB-C port of AI” (one connector that fits every device). Tool providers such as Slack or Google write one <strong>MCP server</strong>, and any application that speaks MCP can use it, so each side implements the protocol once, which brings the count down to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span>.</p>
+<p>An <strong>MCP server</strong> is a program that exposes some functionality (for example Slack’s) through the protocol. Writing one is short; with the FastMCP library a tool is a documented Python function with a decorator:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> fastmcp </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> FastMCP</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">mcp </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> FastMCP(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Demo&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">@mcp.tool</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> add</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(a: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, b: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) -> </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;&quot;&quot;Add two numbers.&quot;&quot;&quot;</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> a </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> b</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">if</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> __name__</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> ==</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &quot;__main__&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    mcp.run()</span></span></code></pre></figure>
+<p>The flow involves an <strong>MCP host</strong> (the AI application), which contains the <strong>AI model</strong> (decides which tool to use) and an <strong>MCP client</strong> (talks MCP), and an <strong>MCP server</strong> that exposes tools (such as <code>send_slack_message</code> or <code>get_calendar_events</code>) in front of an external API:</p>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;sequenceDiagram\n  participant U as User\n  participant H as MCP host (model + MCP client)\n  participant S as MCP server\n  participant X as External API\n  U->>H: request\n  H->>S: discover tools (tools/list)\n  S->>H: tool descriptions\n  Note over H: the model decides which tool to use\n  H->>S: call tool (tools/call)\n  S->>X: execute request (call the API)\n  X->>S: result\n  S->>H: result\n  H->>U: response&quot;">sequenceDiagram
+  participant U as User
+  participant H as MCP host (model + MCP client)
+  participant S as MCP server
+  participant X as External API
+  U->>H: request
+  H->>S: discover tools (tools/list)
+  S->>H: tool descriptions
+  Note over H: the model decides which tool to use
+  H->>S: call tool (tools/call)
+  S->>X: execute request (call the API)
+  X->>S: result
+  S->>H: result
+  H->>U: response
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p>This is protocol-based tool discovery: the host learns which tools exist by asking the server, instead of having them written into its code. MCP is treated in more depth in <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a>.</p>
+<h2 id="planning-putting-reasoning-memory-and-tools-together">Planning: putting reasoning, memory and tools together<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#planning-putting-reasoning-memory-and-tools-together" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>With reasoning (<a href="../../../Concepts/Chain-of-Thought-Prompting" class="internal alias" data-slug="Concepts/Chain-of-Thought-Prompting">chain-of-thought</a>, see <a href="../../../Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs">Lecture 7</a>), memory and tools in place, a new question comes up: how does an agent decide which sequence of tools to use and which information to retrieve to achieve a goal? That is planning.</p>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Planning </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Deciding what to do, which tools and information are needed, and in what order, to achieve a goal.</p>
+</div>
+</blockquote>
+<blockquote class="callout example" data-callout="example">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Book a hotel in Paris for at most 20 euros a night </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>An agent might plan to:</p>
+<ol>
+<li>Retrieve the user’s budget and preferences from memory.</li>
+<li>Search for hotels in Paris.</li>
+<li>Retrieve hotel prices, locations and ratings.</li>
+<li>Compare the options against the user’s preferences.</li>
+<li>Present the best options.</li>
+<li>Book the selected hotel after receiving the user’s authorisation.</li>
+</ol>
+</div>
+</blockquote>
+<p>Why is it hard to build this plan up front? Because the agent does not know what its actions will return. Running the task step by step:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Stage</th><th>Agent’s activity</th></tr></thead><tbody><tr><td>Reasoning</td><td>I need to find hotels in Paris.</td></tr><tr><td>Action</td><td>Call the hotel search API.</td></tr><tr><td>Observation</td><td>10 hotels and their prices.</td></tr><tr><td>Reasoning</td><td>I need to filter hotels under 20 euros.</td></tr><tr><td>Action</td><td>Call a filtering or search tool.</td></tr><tr><td>Observation</td><td><strong>0 suitable hotels.</strong></td></tr><tr><td>Reasoning</td><td><strong>I should look outside the city of Paris.</strong></td></tr><tr><td>Action</td><td>Retrieve hotels in nearby cities.</td></tr><tr><td>Observation</td><td>The best options.</td></tr><tr><td>Final answer</td><td>Present suitable hotels.</td></tr></tbody></table></div>
+<p>The fixed plan had no step for “nothing fits”: zero hotels forces a revision mid-task. So planning has to be interleaved with acting and observing, and no plan written up front can foresee every observation.</p>
+<h2 id="react-reasoning-and-acting-in-a-loop">ReAct: reasoning and acting in a loop<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#react-reasoning-and-acting-in-a-loop" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>An LLM agent uses natural language to reason, act and observe. <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a> (Yao et al., “ReAct: Synergizing reasoning and acting in language models”, ICLR 2023) turns this into a method.</p>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>ReAct </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>A <strong>prompting technique</strong> that enables language models to generate both verbal reasoning (text) and actions (text), iteratively. Agents are instructed to perform an iterative loop: <strong>Thought, Action, Observation</strong>.</p>
+</div>
+</blockquote>
+<p>Each part of the loop brings in one ability:</p>
+<ul>
+<li><strong>Thought</strong> forces the model to think in multiple steps, as in chain-of-thought.</li>
+<li><strong>Action</strong> is text that interacts with external tools.</li>
+<li><strong>Observation</strong> puts the tool’s output into the LLM’s context.</li>
+</ul>
+<p>Being a prompting technique, it needs no training. (Outside the lecture: the ReAct paper shows the model a few examples of the loop in the prompt.)</p>
+<h3 id="why-both-halves-are-needed">Why both halves are needed<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#why-both-halves-are-needed" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Take one multi-hop question from HotpotQA (a question-answering benchmark whose questions need facts from several Wikipedia pages): <em>“Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?”</em> The correct answer is 2000. Four ways to answer it:</p>
+<p><strong>Standard prompting</strong> (just answer): “1986”. Wrong: a guess.</p>
+<p><strong>Reason only</strong> (<a href="../../../Concepts/Chain-of-Thought-Prompting" class="internal alias" data-slug="Concepts/Chain-of-Thought-Prompting">chain-of-thought</a>, “Let’s think step by step”): “Seven Brief Lessons on Physics was written by Carlo Rovelli. Carlo Rovelli has worked in France since 1990.” Answer: 1990. Wrong. Reasoning over the model’s own knowledge finds the author, but the year comes from its parameters with nothing to check it against, so it is made up.</p>
+<p><strong>Act only</strong> (call tools, no thoughts): Search[Seven Brief Lessons on Physics] returns the book’s Wikipedia page (a short book by the Italian physicist Carlo Rovelli, originally published in Italian…). Lookup[Carlo Rovelli] returns the same sentence again. Finish[1983]. Wrong. The actions reach real information, but without thoughts the agent never works out that it should search for Rovelli himself. (Outside the lecture: Lookup searches the current page, here the book’s.)</p>
+<p><strong>ReAct</strong>:</p>
+<blockquote>
+<p><strong>Thought 1:</strong> I need to search Seven Brief Lessons on Physics, find its author, then find when the author has worked in France since.
+<strong>Act 1:</strong> Search[Seven Brief Lessons on Physics]
+<strong>Obs 1:</strong> …a short book by the Italian physicist Carlo Rovelli…
+<strong>Thought 2:</strong> The author of Seven Brief Lessons on Physics is Carlo Rovelli. I need to search Carlo Rovelli next and find when he has worked in France since.
+<strong>Act 2:</strong> Search[Carlo Rovelli]
+<strong>Obs 2:</strong> Carlo Rovelli is an Italian theoretical physicist and writer who has worked in Italy, the United States and, since 2000, in France…
+<strong>Thought 3:</strong> Carlo Rovelli has worked in France since 2000. So the answer is 2000.
+<strong>Act 3:</strong> Finish[2000]</p>
+</blockquote>
+<p>Correct. The thoughts decompose the question and pick the next action; the observations ground the next thought in retrieved facts. Reasoning alone hallucinates, acting alone has no plan.</p>
+<p>ReAct is also the hotel example above: the Reasoning, Action, Observation rows are its loop. ReAct in depth, and reflection (an agent critiquing its own failed attempt, as in <a href="../../../Concepts/Reflexion" class="internal" data-slug="Concepts/Reflexion">Reflexion</a>), come in <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a>.</p>
+<h2 id="what-to-be-able-to-answer">What to be able to answer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-be-able-to-answer" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>The four memory types and their agent implementations; short-term against long-term memory.</li>
+<li>Why the full history is a problem (context window, context rot), and truncation, trimming, summarisation and note-taking with one advantage and one risk each.</li>
+<li>Long-term memory’s advantages and disadvantages, with the Coin House example; context engineering and Claude Code’s three techniques.</li>
+<li>Why an LLM can only show the intent to use a tool, and the five steps of tool use.</li>
+<li>What makes good tool documentation; the three ways to define a tool; reading a JSON tool schema and tool-call object.</li>
+<li>Toolformer’s four steps and why its data is self-supervised.</li>
+<li>The five-step tool calling flow, and what <code>str(tools[tool_name](**arguments))</code> does.</li>
+<li>The N × M problem, MCP host, client and server, and the MCP flow.</li>
+<li>Planning, why plans are hard to fix up front, and ReAct’s loop on the Rovelli question against standard, reason-only and act-only prompting.</li>
+</ul>
+<p>Full model answers are in the exam questions below.</p>
+<h2 id="exam-questions">Exam questions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#exam-questions" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Distinguish short-term from long-term memory in an LLM agent. (b) Give two reasons why keeping the full conversation history in the prompt is a problem. (c) Describe truncation, trimming, summarisation and note-taking, with one advantage and one disadvantage of each. (10 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> short-term: the current session’s conversation, possibly compressed; long-term: kept across sessions in an external store, retrieved when relevant; the history can exceed the context window, and context rot means more tokens give worse recall; truncation cuts at a token limit (bounded, can drop instructions); trimming keeps the system prompt plus last N turns (drops older facts); summarisation and note-taking compress (compact, but lose details or add errors, or need maintenance).</p>
+<p>(a) Short-term memory is what the agent keeps from the current episode or session: the conversation so far, or a compressed version of it, sent back to the model with every call. Long-term memory is what the agent keeps across episodes or sessions, in an external store such as a database, and retrieves when it is relevant.</p>
+<p>(b) The history grows with every step and can exceed the context window. Even when it fits, the model’s attention is a problem: context rot means that as the number of tokens in the context grows, the model’s ability to accurately recall information from it decreases. So more context can make the agent worse.</p>
+<p>(c) <strong>Truncation</strong> cuts everything beyond a token limit. It is simple, fast, predictable and guarantees a bounded context, but it loses information indiscriminately and can remove critical instructions such as the system prompt. <strong>Trimming</strong> keeps the system prompt plus the last N turns. It always keeps the instructions and cuts the rest by age, but the rule has to be chosen and relevant older facts still go. <strong>Summarisation</strong> asks the LLM to summarise the history. It keeps task continuity compactly and handles long histories, but loses details and can introduce errors. <strong>Note-taking</strong> extracts important information into structured notes (facts, decisions, progress, constraints), written by code or by the agent. It preserves what matters and supports retrieval, but requires maintenance and human effort to decide what is relevant.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Explain the four kinds of memory borrowed from human cognition and how each is implemented in an AI agent. (b) Give two advantages and two disadvantages of long-term memory, illustrated with an example. (10 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> working, episodic, semantic, procedural with their agent implementations (procedural includes stored lessons); long-term memory: continuity, more than fits, updates without retraining; but outdated or misplaced memories, failed retrieval; Coin House renovation as outdated memory.</p>
+<p>(a) <strong>Working memory</strong> is information held while it is used in an activity; in an agent it is the chat history continuously fed back to the LLM. <strong>Episodic memory</strong> is memory of personally experienced events; an agent keeps track of the actions it took and their outcomes. <strong>Semantic memory</strong> is general knowledge and facts not tied to experience; an agent queries an external database, or relies on knowledge stored in its weights. <strong>Procedural memory</strong> is knowing how to perform skills; it lives in the weights, or in stored experiences such as Claude Code’s Auto Memory files or lessons learned while debugging. (Lab 3 calls its own daily lesson episodic, a reflection on what happened.)</p>
+<p>(b) Long-term memory supports continuity across sessions, can store more than fits in the context, and if stored externally can be updated without retraining the model. But retrieved memories may be outdated or used in the wrong context, and searching for the relevant memories can fail. In Lab 3’s Coin House, the agent stores the door map and the rooms where coins appeared, plus a short lesson, at the end of each day, and retrieves the most similar records the next morning, so it goes straight to the kitchen and study. When the house is renovated on day 4 (new doors, red coins now in the pantry and laundry), the remembered door map and coin rooms are outdated and send the agent the wrong way.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Why does tool use need human support, if the LLM decides which tool to call? (b) Name and explain the five steps of making a tool usable by an agent. (c) What makes a tool well documented for an LLM? (10 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> an LLM only produces text, so it can only show the intent to use a tool; creation, definition, selection and learning, calling, output processing; the LLM sees only the name, description and arguments, never the code; a good tool has a descriptive name, says what it does and does not do, gives valid argument values and the return value, and returns informative errors.</p>
+<p>(a) The model only generates text. It can express the intent to use a tool, by writing a tool call, but cannot execute anything. Code written by people must make the tool available, run it and return the result.</p>
+<p>(b) <strong>Tool creation:</strong> implementing the function and documenting it so an LLM can use it. <strong>Tool definition:</strong> making the agent aware of which tools exist, through the prompt, a JSON schema passed to the API, or protocol-based discovery. <strong>Tool selection and learning:</strong> the agent reasoning about which tool to use and with which arguments, from names and descriptions or through training (Toolformer). <strong>Tool calling:</strong> parsing the model’s tool call and executing the function with its arguments. <strong>Tool output processing:</strong> feeding the result back into the LLM as a message so it can continue.</p>
+<p>(c) The LLM never sees the code; the name and docstring are its whole interface. A good tool has a descriptive name, says what it does and what it does not do (Lab 3’s <code>route_to</code> does not move the agent or use a step), describes each argument with examples of valid values, says what it returns including the failure case, and returns informative errors (an unknown room comes back with the list of valid rooms) so the model can correct itself. The undocumented <code>rt(r)</code> does the same thing but leaves the model guessing.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Describe the three ways to make an LLM aware of a tool. (b) Describe the five steps of the tool calling flow, using a weather example. (c) What does the line <code>str(tools[tool_name](**arguments))</code> do? (10 points)</p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> prompt description, parsed from free text; native calling: JSON schema in tools=…, structured tool-call object back; protocol-based discovery (MCP); request with tools, tool call back, execute in the application, second request with all prior messages and the output, final response or more calls; look up the function by name, call it with the parsed arguments as keywords, turn the result into text.</p>
+<p>(a) The old way describes the tools in the (system) prompt, for example “You have access to the following tools: 1. search_web(query: string)…”, and the model writes its call as text that our code must find and parse. With native function calling, each tool is defined as a JSON schema (name, description, parameters with types and descriptions) passed to the API as a separate <code>tools=...</code> argument; the model returns a structured tool-call object with an id, the function name and the arguments as a JSON string. With protocol-based discovery, tools are offered through a standard interface such as MCP, and the application asks a server which tools it has.</p>
+<p>(b) (1) The application sends the model the tool definitions, such as <code>get_weather(location)</code>, with the user’s question “What’s the weather in Paris?“. (2) The model replies with a tool call, <code>get_weather(&quot;paris&quot;)</code>. (3) The application executes the function on its side and gets <code>{&quot;temperature&quot;: 14}</code>. (4) It sends a second request with all prior messages plus the tool output. (5) The model gives a final response, “It’s currently 14°C in Paris”, or asks for more tool calls, in which case the loop repeats.</p>
+<p>(c) <code>tools</code> is a dictionary mapping tool names to function objects. <code>tools[tool_name]</code> looks up the function the model asked for, <code>(**arguments)</code> calls it with the parsed arguments as keyword arguments, and <code>str(...)</code> turns the result into text that can go back to the model as a message.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) What problem does Toolformer address? (b) Describe its four steps. (c) Why is its training data called self-supervised? (10 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> train a model to know when and how to call tools; sample candidate calls in text from a few examples, then execute them with the real tools; keep calls whose results lower the loss on the following text, then fine-tune on the text with those calls; no human labels which calls are useful.</p>
+<p>(a) An LLM can select tools by inferring from their names and descriptions, but it can also be trained to be good at tool use. Toolformer (Schick et al., 2023) lets a language model teach itself when to call which tool and with which arguments.</p>
+<p>(b) <strong>Sample API calls:</strong> given a few examples of how to use each tool, the model generates candidate tool calls at plausible positions in existing text. <strong>Execute API calls:</strong> the candidates are run with the actual external tools and their results collected. <strong>Filter API calls:</strong> the model’s loss on predicting the following text is compared with and without the tool result, and only the calls that improved prediction are kept. <strong>Fine-tune:</strong> the kept calls and their results are inserted into the training text, and the model is fine-tuned on this dataset.</p>
+<p>(c) No human labels which tool calls are useful. Usefulness is measured against the text itself: a call is kept if its result makes the following words easier to predict. The supervision signal comes from the data, which is what self-supervised means.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) What problem does the Model Context Protocol solve? (b) Describe the roles of MCP host, client and server, and the flow of one request. (10 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> N applications and M tools need N × M integrations, each with its own authentication and requests; MCP is one standard (USB-C port of AI, November 2024), which brings it down to N + M; host: the AI application, with the model (decides which tool) and the client (speaks MCP); server: exposes tools in front of an external API; flow: request, tools/list, tool descriptions, model picks, tools/call, API call, result back, response.</p>
+<p>(a) With N LLM applications and M tools, connecting every application to every tool separately needs N × M integrations, each requiring knowledge of that tool’s authentication and request format (Google Calendar, Slack, Teams, GitHub). MCP, released in November 2024, standardises how an LLM connects to tools, like a USB-C port: tool providers write one MCP server, applications implement MCP once, and any application can use any server, which brings the count down to N + M.</p>
+<p>(b) The MCP host is the AI application. It contains the AI model, which decides which tool to use, and an MCP client, which communicates over the protocol. An MCP server is a program that exposes tools (for example <code>send_slack_message</code> or <code>get_calendar_events</code>) and calls the external API behind them. The user sends a request to the host; the client asks the server which tools exist (tools/list) and receives their descriptions; the model picks a tool; the client calls it (tools/call); the server executes the request against the external API and gets the result; the result goes back to the host, which answers the user.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Define planning for an LLM agent, and explain with the Paris hotel example why a plan is hard to build up front. (b) Describe ReAct. (c) Compare standard prompting, reason-only, act-only and ReAct on a multi-hop question. (10 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> planning: what to do, which tools and information, in what order, to reach a goal; observations are unknown in advance, and 0 hotels under 20 euros forces a new plan; ReAct: a prompting technique looping Thought (multi-step reasoning), Action (tool call as text), Observation (tool output in context); standard guesses, reason-only hallucinates the year, act-only never plans the second hop, ReAct searches both and answers 2000.</p>
+<p>(a) Planning is deciding what to do, which tools and information are needed, and in what order, to achieve a goal. For “book a hotel in Paris for at most 20 euros a night”, a plan might be: retrieve the budget and preferences from memory, search hotels, get prices and ratings, compare, present, and book after authorisation. But the agent cannot know what its actions will return. When the filter finds 0 hotels under 20 euros, the fixed plan has no next step; the agent has to reason again (“look outside the city of Paris”) and act on that. So planning has to be interleaved with acting and observing.</p>
+<p>(b) ReAct (Yao et al., 2023) is a prompting technique that makes a language model generate both verbal reasoning and actions, as text, in an iterative loop of Thought, Action, Observation. The thought makes the model reason in multiple steps, as in chain-of-thought; the action is text that calls an external tool; the observation is the tool’s output, added to the model’s context for the next thought.</p>
+<p>(c) On “Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?”, standard prompting answers 1986, a guess. Reason-only (chain-of-thought) correctly names Carlo Rovelli from its own knowledge, but then states he has worked in France since 1990, a hallucinated fact with nothing to check it against. Act-only searches the book and looks up Rovelli but gets the same sentence back, and without thoughts it never plans to search Rovelli himself, and finishes with 1983. ReAct thinks that it must find the author and then the author’s career, searches the book, then searches Carlo Rovelli, reads “since 2000, in France” and answers 2000, correctly. Reasoning gives the plan, acting gives grounded facts.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice: an agent keeps only the most recent messages that fit within 600 tokens, so the oldest ones, including the system prompt, are dropped first. Which strategy is this? (A) Trimming (B) Truncation (C) Summarisation (D) Note-taking </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> B; truncation cuts everything beyond a token limit and can remove critical instructions.</p>
+<p><strong>B, truncation.</strong> Trimming would always keep the system prompt plus the last N turns. Summarisation and note-taking compress the history instead of cutting it.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice: which of Claude Code's context engineering techniques corresponds to summarising the history? (A) Compaction (B) Structured note-taking (C) Persistent .md files (Auto Memory) (D) Trimming </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> A; compaction summarises a long conversation and continues from the summary.</p>
+<p><strong>A, compaction.</strong> Structured note-taking matches note-taking, Auto Memory files are long-term memory, and trimming is a short-term strategy that Claude Code’s list does not name.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice: an agent's chat history, continuously fed back to the LLM, implements which kind of memory? (A) Episodic (B) Semantic (C) Working (D) Procedural </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> C; working memory is information held while it is being used.</p>
+<p><strong>C, working memory.</strong> Episodic would be a record of past actions and outcomes, semantic general facts, procedural know-how for skills.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice: in Toolformer, which tool calls are kept for fine-tuning? (A) Calls a human annotator marked as correct (B) Calls whose result lowers the model's loss on the following text (C) Calls that executed without an error (D) All calls the model sampled </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> B; filtering compares loss with and without the tool result.</p>
+<p><strong>B.</strong> Toolformer is self-supervised: there is no annotator, and a call that runs fine but does not help predict the following text is dropped.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which statements about native tool calling are true? (A) Tools are passed to the API as JSON schemas in a separate argument (B) The model executes the tool itself (C) The model returns a structured tool-call object (D) The application must send the tool output back in a new request </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> A, C and D; the model only shows intent.</p>
+<p><strong>A, C and D.</strong> B is false: the model only emits the call, and the application executes it and returns the output.</p>
+</div>
+</blockquote>
+<h2 id="flashcards">Flashcards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#flashcards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is memory, for an agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Information that can be retained or retrieved to guide decisions.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why must an LLM agent's memory be engineered? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The model sees only the messages sent with each call; it remembers nothing between calls.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is working memory, as implemented in an LLM agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The chat history continuously fed back to the LLM.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is episodic memory, as implemented in an LLM agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A record of the actions the agent took and their outcomes.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which kind of memory is an agent's log of its actions and their outcomes? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Episodic memory.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How can an LLM agent implement semantic memory? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Query an external database, or use knowledge stored in the weights.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which kind of memory covers how to perform skills, such as stored debugging lessons? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Procedural memory.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is short-term memory in an LLM agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>What is kept from the current episode or session: the conversation or a compressed version.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is long-term memory in an LLM agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>What is kept across sessions in an external store and retrieved when relevant.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is context rot? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>As tokens in the context window increase, the model’s ability to recall information from it decreases.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the name for a model's recall getting worse as its context grows? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Context rot.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is keeping the whole conversation in the prompt a problem even when it fits? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Context rot: recall from the context drops as it grows.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does truncation do to short-term memory? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Cuts all content beyond a fixed token limit.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which short-term memory strategy keeps the system prompt plus the last N turns? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Trimming.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why can truncation be worse than trimming? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Truncation drops content indiscriminately and can remove the system prompt; trimming always keeps it.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What can trimming still lose? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Relevant facts from older turns, since it cuts by age.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which short-term memory strategy asks the LLM to summarise the history? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Summarisation.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the main risk of summarising the history with the LLM? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Details are lost, and the summary can introduce errors.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does note-taking store as short-term memory? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Structured notes: important facts, decisions, progress and constraints.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does note-taking need human effort even when code writes the notes? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Someone must decide which facts count as relevant.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Give two advantages of long-term memory in an external store. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Continuity across sessions; it holds more than fits in the context.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why can externally stored long-term memory be updated cheaply? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It is separate from the weights, so no retraining is needed.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Give two disadvantages of long-term memory. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Retrieved memories can be outdated or used in the wrong context; retrieval can fail.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How is context engineering defined? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Curating what goes into the limited context window from the evolving universe of possible information.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the name for curating what enters an agent's context window at each turn? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Context engineering.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does good context engineering aim for, in Anthropic's words? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The smallest set of high-signal tokens that maximise the likelihood of the desired outcome.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does context engineering differ from prompt engineering? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Prompt engineering writes one prompt for one query; context engineering curates the context at every turn of an agent.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is compaction in Claude Code? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Summarising a long conversation so the agent continues from the summary.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is Claude Code's Auto Memory? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Persistent Markdown files that keep memory across sessions.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a tool for an AI agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A function the agent can call, such as web search, a calculator or a code interpreter.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does tool use need human support? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>An LLM only produces text, so it can only show the intent to use a tool.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name the five steps of making tools usable by an agent. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Tool creation, tool definition, tool selection and learning, tool calling, tool output processing.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is documentation essential when creating a tool for an LLM? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The model never sees the code; name and description are its whole interface.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does Lab 3's <code>route_to</code> return the list of valid rooms for an unknown room?</p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>So the model can correct its call on the next try.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What was the old way of telling an LLM which tools exist? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Describing them explicitly in the (system) prompt.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is native function calling? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Passing tools as JSON schemas in a separate API argument; the model returns structured tool-call objects.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is native tool calling more reliable than describing tools in the prompt? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The call comes back as a structured object, so code need not find it in free text.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is protocol-based tool discovery? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Tools offered through standardised interfaces and external systems, discovered at run time, as in MCP.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In a native tool-call object, in what form are the arguments? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A JSON string the application must parse.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the two ways an LLM can come to select the right tool? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Infer it from the tool’s name and description, or be trained for tool calling.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name Toolformer's four steps. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Sample API calls, execute them, filter them, build a dataset and fine-tune.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does Toolformer decide which sampled tool calls to keep? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It keeps calls whose results lower the model’s loss on predicting the following text.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is Toolformer's training data self-supervised? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>No human labels useful calls; the text’s own predictability decides.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In <code>str(tools[tool_name](**arguments))</code>, what is <code>tools</code>?</p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A dictionary mapping tool names to function objects.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name the five steps of the tool calling flow. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Request with tools, receive tool call, execute on application side, send output back, receive final response.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does the second request in the tool calling flow include all prior messages? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The model has no memory between requests.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What integration problem does MCP address? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>N applications and M tools would need N × M separate integrations.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does MCP turn N × M integrations into N + M? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Each application implements MCP once and each tool provider writes one server.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is MCP often compared to? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A USB-C port for AI: one connector that fits every device.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is an MCP server? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A program that exposes a service’s functionality, such as Slack’s, through MCP.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In MCP, what does the host contain? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The AI model, which decides which tool to use, and the MCP client.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which MCP request asks a server which tools it has? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>tools/list.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which MCP request calls a tool on a server? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>tools/call.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How is planning defined for an agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Deciding what to do, which tools and information are needed, and in what order to reach a goal.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is it hard to build an agent's plan up front? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Observations are unknown in advance; one like “0 hotels found” forces a new plan.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is ReAct? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A prompting technique making an LLM generate reasoning and actions as text, iteratively.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name the three steps of the ReAct loop. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Thought, Action, Observation.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In ReAct, what does the Thought step contribute? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Multi-step reasoning, as in chain-of-thought.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In ReAct, what does the Action step contribute? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Text that calls an external tool.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In ReAct, what does the Observation step contribute? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The tool’s output, added to the model’s context.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does a ReAct observation differ from a chain-of-thought step? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>An observation is a tool’s real output; a chain-of-thought step is the model’s own text.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why did reason-only prompting get the Carlo Rovelli question wrong? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It found the author but hallucinated the year, with no source to check against.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why did act-only prompting get the Carlo Rovelli question wrong? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Without thoughts it never planned the second hop, searching Rovelli himself.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: a short-term memory strategy that keeps more tokens always performs better. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> Context rot lowers recall as the context grows.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: trimming keeps the system prompt. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>True.</strong> It keeps the system prompt plus the last N turns.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: with native tool calling, the model executes the function and returns its result. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> The model returns a tool call; the application executes it.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: Toolformer needs humans to label which tool calls are useful. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> It filters calls by whether their results lower the loss on following text.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: long-term memory in an external store can be updated without retraining the LLM. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>True.</strong> The store is separate from the model’s weights.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: ReAct requires fine-tuning the model. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> It is a prompting technique.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which are disadvantages of summarisation as short-term memory? (A) Loses details (B) Can introduce errors (C) Cannot handle long histories (D) Removes the system prompt </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>A and B.</strong> Summaries handle long histories; dropping the system prompt is truncation’s risk.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which are steps of Toolformer? (A) Sample candidate API calls in text (B) Execute them with the real tools (C) Ask humans to rank them (D) Fine-tune on text with the kept calls </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>A, B and D.</strong> C is wrong: filtering uses the model’s loss.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which components appear in the MCP flow? (A) MCP host (B) MCP client (C) MCP server (D) A reward model </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>A, B and C.</strong> There is no reward model in MCP.</p>
+</div>
+</blockquote>
+<h2 id="links">Links<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#links" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Course:</strong> <a href="../../../Courses/AGAI/AGAI---Overview" class="internal alias" data-slug="Courses/AGAI/AGAI---Overview">Course overview</a></li>
+<li><strong>Lab:</strong> <a href="../../../Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools">AGAI-Lab03 - Reasoning, Memory and Tools</a> (Coin House: memory strategies, tool schemas, MCP)</li>
+<li><strong>Lectures:</strong> <a href="../../../Courses/AGAI/Lectures/AGAI-L01---Agents,-Multiagent-Systems-and-Agentic-AI" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L01---Agents,-Multiagent-Systems-and-Agentic-AI">AGAI-L01 - Agents, Multiagent Systems and Agentic AI</a> (LLM agents: role, memory, tools, planning; first look at ReAct), <a href="../../../Courses/AGAI/Lectures/AGAI-L06b---What-Would-Make-a-Chatbot-an-Agent" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L06b---What-Would-Make-a-Chatbot-an-Agent">AGAI-L06b - What Would Make a Chatbot an Agent</a> (AI agent as LLM plus harness), <a href="../../../Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs">AGAI-L07b - Reasoning in LLMs</a> (reasoning, chain-of-thought), <a href="../../../Courses/AGAI/Lectures/AGAI-L09---Agentic-Retrieval" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L09---Agentic-Retrieval">AGAI-L09 - Agentic Retrieval</a> (RAG and search agents), <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems</a> (ReAct in depth, Reflexion, MCP)</li>
+<li><strong>Concepts:</strong> <a href="../../../Concepts/Agent-Memory" class="internal alias" data-slug="Concepts/Agent-Memory">Agent Memory</a>, <a href="../../../Concepts/Tool-Calling" class="internal alias" data-slug="Concepts/Tool-Calling">Tool Calling</a>, <a href="../../../Concepts/Toolformer" class="internal" data-slug="Concepts/Toolformer">Toolformer</a>, <a href="../../../Concepts/Model-Context-Protocol-(MCP)" class="internal alias" data-slug="Concepts/Model-Context-Protocol-(MCP)">Model Context Protocol (MCP)</a>, <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a>, <a href="../../../Concepts/Chain-of-Thought-Prompting" class="internal alias" data-slug="Concepts/Chain-of-Thought-Prompting">Chain-of-Thought Prompting</a>, <a href="../../../Concepts/LLM-Agent" class="internal alias" data-slug="Concepts/LLM-Agent">LLM Agent</a>, <a href="../../../Concepts/Agent-Harness" class="internal alias" data-slug="Concepts/Agent-Harness">Agent Harness</a>, <a href="../../../Concepts/Retrieval-Augmented-Generation" class="internal alias" data-slug="Concepts/Retrieval-Augmented-Generation">Retrieval-Augmented Generation</a>, <a href="../../../Concepts/Reflexion" class="internal" data-slug="Concepts/Reflexion">Reflexion</a>, <a href="../../../Concepts/Large-Language-Models-(LLM)" class="internal alias" data-slug="Concepts/Large-Language-Models-(LLM)">Large Language Models (LLM)</a></li>
+<li><strong>Source:</strong> Agentic Artificial Intelligence, Lecture 8 (UvA), “Tools, Memory, ReAct”, 19 November 2026. Lab 3 notebook (Coin House: memory strategies, tool schemas, MCP).</li>
+<li><strong>Works cited:</strong> T. Schick et al., “Toolformer: Language models can teach themselves to use tools”, NeurIPS 2023. S. Yao et al., “ReAct: Synergizing reasoning and acting in language models”, ICLR 2023, <a href="https://react-lm.github.io" class="external">https://react-lm.github.io<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>. Anthropic, “Effective context engineering for AI agents”, <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" class="external">https://www.anthropic.com/research/effective-context-engineering-for-ai-agents<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>. OpenAI, function calling guide, <a href="https://developers.openai.com/api/docs/guides/function-calling" class="external">https://developers.openai.com/api/docs/guides/function-calling<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>. Model Context Protocol, <a href="https://modelcontextprotocol.io/" class="external">https://modelcontextprotocol.io/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>. FastMCP, <a href="https://gofastmcp.com" class="external">https://gofastmcp.com<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>.</li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-360" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#agai-l08-tools-memory-and-planning" data-for="agai-l08-tools-memory-and-planning">AGAI-L08: Tools, Memory and Planning</a></li><li class="depth-1"><a href="#what-memory-means-for-an-llm-agent" data-for="what-memory-means-for-an-llm-agent">What memory means for an LLM agent</a></li><li class="depth-1"><a href="#short-term-memory-the-growing-prompt" data-for="short-term-memory-the-growing-prompt">Short-term memory: the growing prompt</a></li><li class="depth-2"><a href="#managing-what-stays-in-the-prompt" data-for="managing-what-stays-in-the-prompt">Managing what stays in the prompt</a></li><li class="depth-1"><a href="#long-term-memory-a-store-outside-the-model" data-for="long-term-memory-a-store-outside-the-model">Long-term memory: a store outside the model</a></li><li class="depth-1"><a href="#context-engineering" data-for="context-engineering">Context engineering</a></li><li class="depth-1"><a href="#tools-how-an-agent-acts" data-for="tools-how-an-agent-acts">Tools: how an agent acts</a></li><li class="depth-2"><a href="#tool-creation-the-documentation-is-the-interface" data-for="tool-creation-the-documentation-is-the-interface">Tool creation: the documentation is the interface</a></li><li class="depth-2"><a href="#tool-definition-telling-the-model-a-tool-exists" data-for="tool-definition-telling-the-model-a-tool-exists">Tool definition: telling the model a tool exists</a></li><li class="depth-2"><a href="#tool-selection-and-learning-toolformer" data-for="tool-selection-and-learning-toolformer">Tool selection and learning: Toolformer</a></li><li class="depth-2"><a href="#tool-calling-and-output-processing" data-for="tool-calling-and-output-processing">Tool calling and output processing</a></li><li class="depth-1"><a href="#mcp-one-standard-connection-between-applications-and-tools" data-for="mcp-one-standard-connection-between-applications-and-tools">MCP: one standard connection between applications and tools</a></li><li class="depth-1"><a href="#planning-putting-reasoning-memory-and-tools-together" data-for="planning-putting-reasoning-memory-and-tools-together">Planning: putting reasoning, memory and tools together</a></li><li class="depth-1"><a href="#react-reasoning-and-acting-in-a-loop" data-for="react-reasoning-and-acting-in-a-loop">ReAct: reasoning and acting in a loop</a></li><li class="depth-2"><a href="#why-both-halves-are-needed" data-for="why-both-halves-are-needed">Why both halves are needed</a></li><li class="depth-1"><a href="#what-to-be-able-to-answer" data-for="what-to-be-able-to-answer">What to be able to answer</a></li><li class="depth-1"><a href="#exam-questions" data-for="exam-questions">Exam questions</a></li><li class="depth-1"><a href="#flashcards" data-for="flashcards">Flashcards</a></li><li class="depth-1"><a href="#links" data-for="links">Links</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../../Concepts/Agent-Memory" class="internal">Agent Memory</a></li><li><a href="../../../Concepts/Chain-of-Thought-Prompting" class="internal">Chain-of-Thought Prompting</a></li><li><a href="../../../Concepts/LLM-Agent" class="internal">LLM Agent</a></li><li><a href="../../../Concepts/Model-Context-Protocol-(MCP)" class="internal">Model Context Protocol (MCP)</a></li><li><a href="../../../Concepts/ReAct" class="internal">ReAct</a></li><li><a href="../../../Concepts/Retrieval-Augmented-Generation" class="internal">Retrieval-Augmented Generation</a></li><li><a href="../../../Concepts/Tool-Calling" class="internal">Tool Calling</a></li><li><a href="../../../Concepts/Toolformer" class="internal">Toolformer</a></li><li><a href="../../../Courses/AGAI/AGAI---Exam-Questions" class="internal">AGAI - Exam Questions</a></li><li><a href="../../../Courses/AGAI/AGAI---Flashcards" class="internal">AGAI - Flashcards</a></li><li><a href="../../../Courses/AGAI/AGAI---Overview" class="internal">AGAI - Overview</a></li><li><a href="../../../Courses/AGAI/Book-Notes/AGAI-Paper---ReAct" class="internal">AGAI-Paper - ReAct</a></li><li><a href="../../../Courses/AGAI/Book-Notes/AGAI-Paper---Reflexion" class="internal">AGAI-Paper - Reflexion</a></li><li><a href="../../../Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools" class="internal">AGAI-Lab03 - Reasoning, Memory and Tools</a></li><li><a href="../../../Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems" class="internal">AGAI-Lab04 - Agent Loops and Multi-Agent Systems</a></li><li><a href="../../../Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs" class="internal">AGAI-L07b - Reasoning in LLMs</a></li><li><a href="../../../Courses/AGAI/Lectures/AGAI-L09---Agentic-Retrieval" class="internal">AGAI-L09 - Agentic Retrieval</a></li><li><a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal">AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems</a></li><li><a href="../../../Courses/AGAI/" class="internal">Agentic Artificial Intelligence</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://github.com/jackyzha0/quartz">GitHub</a></li><li><a href="https://discord.gg/cRFFHYye7t">Discord Community</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript.js?v=mx3gccy6" type="module" data-persist="true"></script></html>

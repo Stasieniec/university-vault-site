@@ -44,3 +44,4 @@ status: complete
 
 - [[IR-L06 - Dense Retrieval]]
 - [[RS-L04 - Generative Recommendation]]
+- [[AGAI-L09 - Agentic Retrieval]]

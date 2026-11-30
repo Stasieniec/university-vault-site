@@ -50,3 +50,4 @@ Why intentions are needed on top of beliefs and desires is Michael Bratman's poi
 
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]]
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]] (history: BDI agents, 1993 to 1995)
+- [[AGAI-L07a - How Agents Decide]]

@@ -74,3 +74,5 @@ The program receives only the current percept; if behaviour must depend on the h
 - [[AGAI-Book Ch2 - Intelligent Agents]]
 - [[AGAI-Lab01 - Simple Agents, Complex Dynamics]]
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]] (the intentional stance, objects, actors and agents, weak agency)
+- [[AGAI-L07a - How Agents Decide]]
+- [[AGAI-Paper - ReAct]]

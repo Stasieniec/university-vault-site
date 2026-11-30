@@ -89,3 +89,4 @@ where $C_n = C_{n-1} + W_n$ is the cumulative sum of weights.
 - [[RL-L07 - Off-Policy RL with Approximation]]
 - [[RL-Book Ch5 - Monte Carlo Methods]]
 - [[RL-ES02 - Exercise Set Week 2]], [[RL-ES03 - Exercise Set Week 3]]
+- [[AGAI-L09 - Agentic Retrieval]]

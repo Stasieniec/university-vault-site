@@ -57,3 +57,9 @@ ReAct's three parts each play a role:
 ## Appears In
 
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
+- [[AGAI-Paper - ReAct]]
+- [[AGAI-L08 - Tools, Memory and Planning]]
+- [[AGAI-L09 - Agentic Retrieval]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]]
+- [[AGAI-Paper - Reflexion]]

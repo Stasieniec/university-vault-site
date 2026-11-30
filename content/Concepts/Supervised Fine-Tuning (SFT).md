@@ -90,3 +90,6 @@ Inference:
 ## Appears In
 
 - [[RS-L03b - From LLMs to LRMs]]
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L09 - Agentic Retrieval]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]

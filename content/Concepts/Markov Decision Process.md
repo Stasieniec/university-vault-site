@@ -95,3 +95,5 @@ At each time step $t$:
 - [[RL-ES01 - Exercise Set Week 1]]
 - [[AGAI-L02 - Game Theory and Population Dynamics]]
 - [[AGAI-L03 - Intro to Multi-Agent Reinforcement Learning]] (recap; stochastic games as the multi-agent generalisation)
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L09 - Agentic Retrieval]]

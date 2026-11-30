@@ -62,3 +62,5 @@ status: complete
 - [[EPRM-L01 - Data Roles, ML Lifecycle, Clean Code and Unit Testing]]
 - [[EPRM-L03 - Containerization and Software Engineering Processes]]
 - [[EPRM-L04 - Deployment Patterns]]
+- [[EPRM-L05 - Telemetry and CI-CD]]
+- [[EPRM-Book Ch13 - Planning for Operations]]

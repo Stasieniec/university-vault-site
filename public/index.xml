@@ -6,65 +6,65 @@
       <description>Last 10 notes on Study Notes</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
-    <title>EPRM-Book Ch10 - Deploying a Model</title>
-    <link>https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model</link>
-    <guid>https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model</guid>
-    <description><![CDATA[ EPRM-Book Ch10: Deploying a Model In short Using a model for predictions (inference) is technically simple: a side-effect-free function from a feature vector to a prediction, easy to wrap in a REST API, put in a container and scale. ]]></description>
-    <pubDate>Mon, 23 Nov 2026 16:23:56 GMT</pubDate>
+    <title>AGAI-Paper - ReAct</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/Book-Notes/AGAI-Paper---ReAct</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/Book-Notes/AGAI-Paper---ReAct</guid>
+    <description><![CDATA[ AGAI-Paper: ReAct In short Can a language model both reason and act, and does doing both beat doing either alone? Yao et al. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>Apache Airflow</title>
-    <link>https://notes.swasilewski.com/Concepts/Apache-Airflow</link>
-    <guid>https://notes.swasilewski.com/Concepts/Apache-Airflow</guid>
-    <description><![CDATA[ Apache Airflow Definition Apache Airflow Apache Airflow is an open-source orchestrator for batch workflows. ]]></description>
-    <pubDate>Mon, 23 Nov 2026 16:23:56 GMT</pubDate>
+    <title>AGAI-Paper - Reflexion</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/Book-Notes/AGAI-Paper---Reflexion</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/Book-Notes/AGAI-Paper---Reflexion</guid>
+    <description><![CDATA[ AGAI-Paper: Reflexion In short How can a language agent learn from its own failures without retraining the model? Reflexion lets it try a task, get a success or failure signal, and then write a short verbal reflection: what went wrong and what to do differently. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>Feature Store</title>
-    <link>https://notes.swasilewski.com/Concepts/Feature-Store</link>
-    <guid>https://notes.swasilewski.com/Concepts/Feature-Store</guid>
-    <description><![CDATA[ Feature Store Definition Feature store A central system that catalogues reusable feature-engineering code and computes, precomputes and caches feature vectors, so several models and teams can use the same features without reimplementing them. ]]></description>
-    <pubDate>Mon, 23 Nov 2026 16:23:56 GMT</pubDate>
+    <title>AGAI-Lab03 - Reasoning, Memory and Tools</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools</guid>
+    <description><![CDATA[ AGAI-Lab03: Reasoning, Memory and Tools In short An LLM can read a description of a house perfectly and still walk through a door that does not exist. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>HTTP API</title>
-    <link>https://notes.swasilewski.com/Concepts/HTTP-API</link>
-    <guid>https://notes.swasilewski.com/Concepts/HTTP-API</guid>
-    <description><![CDATA[ HTTP API Definition API, as the EPRM course puts it An API is a service that is always up and ready to receive requests. ]]></description>
-    <pubDate>Mon, 23 Nov 2026 16:23:56 GMT</pubDate>
+    <title>AGAI-Lab04 - Agent Loops and Multi-Agent Systems</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems</guid>
+    <description><![CDATA[ AGAI-Lab04: Agent Loops and Multi-Agent Systems In short Which parts of the system around the model decide whether an agent that acts for a person succeeds? A personal assistant in a smart home (the Coin House of Lab 3) uses the house’s functions through an MCP server. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>ML Deployment Patterns</title>
-    <link>https://notes.swasilewski.com/Concepts/ML-Deployment-Patterns</link>
-    <guid>https://notes.swasilewski.com/Concepts/ML-Deployment-Patterns</guid>
-    <description><![CDATA[ ML Deployment Patterns Definition Four ways to serve or deploy an ML/AI system Batch: a predefined workflow that starts on a trigger, runs and exits. ]]></description>
-    <pubDate>Mon, 23 Nov 2026 16:23:56 GMT</pubDate>
+    <title>EPRM-Book Ch13 - Planning for Operations</title>
+    <link>https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations</link>
+    <guid>https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations</guid>
+    <description><![CDATA[ EPRM-Book Ch13: Planning for Operations In short Operations is everything involved in deploying, running and updating a system and its hardware in production. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>Training-Serving Skew</title>
-    <link>https://notes.swasilewski.com/Concepts/Training-Serving-Skew</link>
-    <guid>https://notes.swasilewski.com/Concepts/Training-Serving-Skew</guid>
-    <description><![CDATA[ Training-Serving Skew Definition Training-serving skew A mismatch between how inputs are turned into features during training and during inference (serving). ]]></description>
-    <pubDate>Mon, 23 Nov 2026 16:23:56 GMT</pubDate>
+    <title>EPRM-Book Ch19 - Testing and Experimenting in Production</title>
+    <link>https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production</link>
+    <guid>https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production</guid>
+    <description><![CDATA[ EPRM-Book Ch19: Testing and Experimenting in Production In short Offline tests can never cover every input or condition a real system meets, so most ML systems are also tested in production (online testing). ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>EPRM-L04 - Deployment Patterns</title>
-    <link>https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L04---Deployment-Patterns</link>
-    <guid>https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L04---Deployment-Patterns</guid>
-    <description><![CDATA[ EPRM-L04: Deployment Patterns In short A trained model earns nothing until something uses its predictions, so how do you get them to whoever needs them? There are four ways: batch (a workflow that starts on a trigger, runs and exits), API (a service that is always up and answers requests), streaming... ]]></description>
-    <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+    <title>Agent Harness</title>
+    <link>https://notes.swasilewski.com/Concepts/Agent-Harness</link>
+    <guid>https://notes.swasilewski.com/Concepts/Agent-Harness</guid>
+    <description><![CDATA[ Agent Harness Definition Agent harness The harness is the software layer that connects an LLM to external tools, memory and planning workflows. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>B Testing</title>
-    <link>https://notes.swasilewski.com/Concepts/A/B-Testing</link>
-    <guid>https://notes.swasilewski.com/Concepts/A/B-Testing</guid>
-    <description><![CDATA[ A/B Testing Definition A/B Testing A/B testing is the standard method for Online Evaluation of a recommender system: a live experiment that compares a new system (variant) against the currently deployed one (control) by randomly splitting live traffic into groups and measuring a business objective o... ]]></description>
-    <pubDate>Tue, 17 Nov 2026 18:09:26 GMT</pubDate>
+    <title>CI-CD</title>
+    <link>https://notes.swasilewski.com/Concepts/CI-CD</link>
+    <guid>https://notes.swasilewski.com/Concepts/CI-CD</guid>
+    <description><![CDATA[ CI-CD Definition CI/CD Continuous integration (CI) automatically checks every change before it is merged into a long-living branch: does it conflict with the existing code, and does it pass the quality checks (tests, build, formatting, security)? A change that fails CI is rejected. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>A3C</title>
-    <link>https://notes.swasilewski.com/Concepts/A3C</link>
-    <guid>https://notes.swasilewski.com/Concepts/A3C</guid>
-    <description><![CDATA[ A3C Definition A3C (Asynchronous Advantage Actor-Critic) A3C is an on-policy, deep Actor-Critic algorithm (Mnih et al., 2016) that runs many actor-learners in parallel, each on its own copy of the environment, asynchronously updating a shared set of global parameters. ]]></description>
-    <pubDate>Tue, 17 Nov 2026 18:09:26 GMT</pubDate>
+    <title>ML Monitoring</title>
+    <link>https://notes.swasilewski.com/Concepts/ML-Monitoring</link>
+    <guid>https://notes.swasilewski.com/Concepts/ML-Monitoring</guid>
+    <description><![CDATA[ ML Monitoring Definition ML monitoring Monitoring an ML system means collecting telemetry (data the running system produces about itself) and watching it so that problems are found proactively: errors and abnormal activity are captured and engineers alerted immediately, before users notice. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item><item>
-    <title>Action-Value Methods</title>
-    <link>https://notes.swasilewski.com/Concepts/Action-Value-Methods</link>
-    <guid>https://notes.swasilewski.com/Concepts/Action-Value-Methods</guid>
-    <description><![CDATA[ Action-Value Methods Definition Action-Value Methods Action-value methods estimate the value of each action — the expected reward (or return) of selecting it — and then use those estimates to drive action selection. ]]></description>
-    <pubDate>Tue, 17 Nov 2026 18:09:26 GMT</pubDate>
+    <title>Model Context Protocol (MCP)</title>
+    <link>https://notes.swasilewski.com/Concepts/Model-Context-Protocol-(MCP)</link>
+    <guid>https://notes.swasilewski.com/Concepts/Model-Context-Protocol-(MCP)</guid>
+    <description><![CDATA[ Model Context Protocol (MCP) Definition Model Context Protocol (MCP) MCP is an open protocol that standardises how an LLM application connects to tools. ]]></description>
+    <pubDate>Mon, 30 Nov 2026 15:57:53 GMT</pubDate>
   </item>
     </channel>
   </rss>

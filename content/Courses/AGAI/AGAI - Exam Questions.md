@@ -9,7 +9,7 @@ status: complete
 
 # AGAI - Exam Questions
 
-All 46 exam-style questions for Agentic Artificial Intelligence, one set per note. Each answer opens with the key points a grader looks for, then a full model answer. Write or say your answer before revealing. The short drilling cards are on the [[AGAI - Flashcards|flashcards]] page.
+All 126 exam-style questions for Agentic Artificial Intelligence, one set per note. Each answer opens with the key points a grader looks for, then a full model answer. Write or say your answer before revealing. The short drilling cards are on the [[AGAI - Flashcards|flashcards]] page.
 
 Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
@@ -41,9 +41,37 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
 ![[AGAI-L06b - What Would Make a Chatbot an Agent#Exam questions]]
 
+## L07a How Agents Decide
+
+![[AGAI-L07a - How Agents Decide#Exam questions]]
+
+## L07b Reasoning in LLMs
+
+![[AGAI-L07b - Reasoning in LLMs#Exam questions]]
+
+## L08 Tools, Memory and Planning
+
+![[AGAI-L08 - Tools, Memory and Planning#Exam questions]]
+
+## L09 Agentic Retrieval
+
+![[AGAI-L09 - Agentic Retrieval#Exam questions]]
+
+## L10 ReAct, Reflexion, MCP and Multi-Agent Systems
+
+![[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems#Exam questions]]
+
 ## Book Ch2: Intelligent Agents
 
 ![[AGAI-Book Ch2 - Intelligent Agents#Exam questions]]
+
+## Paper: ReAct
+
+![[AGAI-Paper - ReAct#Exam questions]]
+
+## Paper: Reflexion
+
+![[AGAI-Paper - Reflexion#Exam questions]]
 
 ## Lab01: Simple Agents, Complex Dynamics
 
@@ -52,3 +80,11 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 ## Lab02: Learning Agents
 
 ![[AGAI-Lab02 - Learning Agents#Exam questions]]
+
+## Lab03: Reasoning, Memory and Tools
+
+![[AGAI-Lab03 - Reasoning, Memory and Tools#Exam questions]]
+
+## Lab04: Agent Loops and Multi-Agent Systems
+
+![[AGAI-Lab04 - Agent Loops and Multi-Agent Systems#Exam questions]]

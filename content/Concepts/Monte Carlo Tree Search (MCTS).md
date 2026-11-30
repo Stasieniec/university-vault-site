@@ -75,3 +75,4 @@ MCTS is a form of **planning at decision time** — it plans from the current st
 - [[RL-Book Ch16 - Applications and Case Studies]] (§16.6 — AlphaGo)
 - [[AGAI-L05 - Deep MARL, Part II]] (MCTS for large two-player zero-sum games)
 - [[AGAI-L06a - From Deep MARL to Reasoning]] (its challenges in Go; network-guided MCTS in AlphaGo)
+- [[AGAI-L07b - Reasoning in LLMs]]

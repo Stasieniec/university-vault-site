@@ -9,7 +9,7 @@ status: complete
 
 # AGAI - Flashcards
 
-All 328 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[AGAI - Exam Questions|exam questions]] page.
+All 837 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[AGAI - Exam Questions|exam questions]] page.
 
 Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
@@ -41,9 +41,37 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
 ![[AGAI-L06b - What Would Make a Chatbot an Agent#Flashcards]]
 
+## L07a How Agents Decide
+
+![[AGAI-L07a - How Agents Decide#Flashcards]]
+
+## L07b Reasoning in LLMs
+
+![[AGAI-L07b - Reasoning in LLMs#Flashcards]]
+
+## L08 Tools, Memory and Planning
+
+![[AGAI-L08 - Tools, Memory and Planning#Flashcards]]
+
+## L09 Agentic Retrieval
+
+![[AGAI-L09 - Agentic Retrieval#Flashcards]]
+
+## L10 ReAct, Reflexion, MCP and Multi-Agent Systems
+
+![[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems#Flashcards]]
+
 ## Book Ch2: Intelligent Agents
 
 ![[AGAI-Book Ch2 - Intelligent Agents#Flashcards]]
+
+## Paper: ReAct
+
+![[AGAI-Paper - ReAct#Flashcards]]
+
+## Paper: Reflexion
+
+![[AGAI-Paper - Reflexion#Flashcards]]
 
 ## Lab01: Simple Agents, Complex Dynamics
 
@@ -52,3 +80,11 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 ## Lab02: Learning Agents
 
 ![[AGAI-Lab02 - Learning Agents#Flashcards]]
+
+## Lab03: Reasoning, Memory and Tools
+
+![[AGAI-Lab03 - Reasoning, Memory and Tools#Flashcards]]
+
+## Lab04: Agent Loops and Multi-Agent Systems
+
+![[AGAI-Lab04 - Agent Loops and Multi-Agent Systems#Flashcards]]

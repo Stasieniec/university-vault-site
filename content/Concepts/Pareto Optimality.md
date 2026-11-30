@@ -73,3 +73,4 @@ where:
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
 - [[AGAI-L02 - Game Theory and Population Dynamics]]
 - [[AGAI-L03 - Intro to Multi-Agent Reinforcement Learning]] (Pareto inefficiency in general-sum games; climbing game)
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]

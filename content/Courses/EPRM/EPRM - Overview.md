@@ -57,7 +57,8 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | 2 | Distributed data processing (Spark, Parquet) | A2, due Tue 10 Nov |
 | 3 (11 Nov) | Containerization and software engineering processes (containers, MLflow, testing, GitFlow) | A3, due Tue 17 Nov |
 | 4 (18 Nov) | Deployment patterns, APIs (batch with Airflow, Flask APIs) | A4, due Tue 24 Nov |
-| 5 | Telemetry and CI/CD | A5, due Tue 1 Dec |
+| 5 (25 Nov) | Telemetry and CI/CD | A5, due Tue 1 Dec |
+| 6 | Kubernetes and orchestration | A6, optional, due Tue 8 Dec |
 | 8 | Course project presentations | Project, due Tue 15 Dec 06:00 |
 
 ### Week 1: Roles, lifecycle, clean code, unit testing
@@ -87,6 +88,13 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | Lecture 4 (Wed 18 Nov) | Batch, API, streaming and edge deployment, batch workflows as DAGs in Airflow (triggers, scheduling), HTTP APIs with Flask, feature state from training to serving, reloading a model in a running API | [[EPRM-L04 - Deployment Patterns]] |
 | Readings | Kästner, "Deploying a Model" in *Machine Learning in Production* (Ch 10); Huyen, *Designing Machine Learning Systems*, deployment chapter; Flask quickstart | Kästner: [[EPRM-Book Ch10 - Deploying a Model]]. Huyen: no note, the book is not freely available. Flask quickstart: covered inside the lecture note |
 
+### Week 5: Telemetry and CI/CD
+
+| | Topic | Notes |
+|---|---|---|
+| Lecture 5 (Wed 25 Nov) | Telemetry (logs, metrics, dashboards, alerts, Prometheus), what to monitor (system, data and drift, business), dev/acc/prod and GitFlow, continuous integration and deployment | [[EPRM-L05 - Telemetry and CI-CD]] |
+| Readings | The Canvas readings page could not be read from here. Matching chapters of Kästner, *Machine Learning in Production*, not confirmed as the assigned ones | [[EPRM-Book Ch13 - Planning for Operations]], [[EPRM-Book Ch19 - Testing and Experimenting in Production]] |
+
 ---
 
 ## Status
@@ -101,9 +109,12 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | [[EPRM-L03 - Containerization and Software Engineering Processes]] | complete |
 | [[EPRM-L04 - Deployment Patterns]] | draft (independent review pending) |
 | [[EPRM-Book Ch10 - Deploying a Model]] | draft (independent review pending) |
+| [[EPRM-L05 - Telemetry and CI-CD]] | complete |
+| [[EPRM-Book Ch13 - Planning for Operations]] | complete |
+| [[EPRM-Book Ch19 - Testing and Experimenting in Production]] | complete |
 
 ---
 
 ## Concept Index
 
-[[MLOps]] · [[Clean Code]] · [[Unit Testing]] · [[Apache Spark]] · [[Apache Parquet]] · [[OLTP vs OLAP]] · [[Lazy Evaluation]] · [[Containerization]] · [[Docker]] · [[MLflow]] · [[Integration Testing]] · [[Development, Acceptance and Production Environments]] · [[GitFlow]] · [[ML Deployment Patterns]] · [[Apache Airflow]] · [[HTTP API]] · [[Training-Serving Skew]] · [[Feature Store]]
+[[MLOps]] · [[Clean Code]] · [[Unit Testing]] · [[Apache Spark]] · [[Apache Parquet]] · [[OLTP vs OLAP]] · [[Lazy Evaluation]] · [[Containerization]] · [[Docker]] · [[MLflow]] · [[Integration Testing]] · [[Development, Acceptance and Production Environments]] · [[GitFlow]] · [[ML Deployment Patterns]] · [[Apache Airflow]] · [[HTTP API]] · [[Training-Serving Skew]] · [[Feature Store]] · [[ML Monitoring]] · [[Data Drift]] · [[CI-CD|CI/CD]]

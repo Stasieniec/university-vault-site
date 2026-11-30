@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>EPRM-L05 - Telemetry and CI-CD — notes.swasilewski.com</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Archivo:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=IBM Plex Mono:wght@400;500;600&amp;display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Study Notes"/><meta property="og:title" content="EPRM-L05 - Telemetry and CI-CD — notes.swasilewski.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="EPRM-L05 - Telemetry and CI-CD — notes.swasilewski.com"/><meta name="twitter:description" content="EPRM-L05: Telemetry and CI/CD In short Once a model is deployed, how do you find out that it has stopped working, ideally before a user does? And how do you ship the next change without deploying by hand? The first answer is telemetry: the system reports on itself through logs, metrics, dashboards a..."/><meta property="og:description" content="EPRM-L05: Telemetry and CI/CD In short Once a model is deployed, how do you find out that it has stopped working, ideally before a user does? And how do you ship the next change without deploying by hand? The first answer is telemetry: the system reports on itself through logs, metrics, dashboards a..."/><meta property="og:image:alt" content="EPRM-L05: Telemetry and CI/CD In short Once a model is deployed, how do you find out that it has stopped working, ideally before a user does? And how do you ship the next change without deploying by hand? The first answer is telemetry: the system reports on itself through logs, metrics, dashboards a..."/><meta property="twitter:domain" content="notes.swasilewski.com"/><meta property="og:url" content="https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD"/><meta property="twitter:url" content="https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="EPRM-L05: Telemetry and CI/CD In short Once a model is deployed, how do you find out that it has stopped working, ideally before a user does? And how do you ship the next change without deploying by hand? The first answer is telemetry: the system reports on itself through logs, metrics, dashboards a..."/><meta name="generator" content="Quartz"/><link href="../../../index.css?v=mx3gccy6" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvdXNlci91bml2ZXJzaXR5LXZhdWx0LXNpdGUvcXVhcnR6L2NvbXBvbmVudHMvc3R5bGVzIiwic291cmNlcyI6WyJtZXJtYWlkLmlubGluZS5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFHRjtFQUNFOzs7QUFLRjtFQUNFO0VBQ0E7OztBQUlKO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTs7QUFJRjtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5leHBhbmQtYnV0dG9uIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbG9hdDogcmlnaHQ7XG4gIHBhZGRpbmc6IDAuNHJlbTtcbiAgbWFyZ2luOiAwLjNyZW07XG4gIHJpZ2h0OiAwOyAvLyBOT1RFOiByaWdodCB3aWxsIGJlIHNldCBpbiBtZXJtYWlkLmlubGluZS50c1xuICBjb2xvcjogdmFyKC0tZ3JheSk7XG4gIGJvcmRlci1jb2xvcjogdmFyKC0tZGFyayk7XG4gIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWxpZ2h0KTtcbiAgYm9yZGVyOiAxcHggc29saWQ7XG4gIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgb3BhY2l0eTogMDtcbiAgdHJhbnNpdGlvbjogMC4ycztcblxuICAmID4gc3ZnIHtcbiAgICBmaWxsOiB2YXIoLS1saWdodCk7XG4gICAgZmlsdGVyOiBjb250cmFzdCgwLjMpO1xuICB9XG5cbiAgJjpob3ZlciB7XG4gICAgY3Vyc29yOiBwb2ludGVyO1xuICAgIGJvcmRlci1jb2xvcjogdmFyKC0tc2Vjb25kYXJ5KTtcbiAgfVxuXG4gICY6Zm9jdXMge1xuICAgIG91dGxpbmU6IDA7XG4gIH1cbn1cblxucHJlIHtcbiAgJjpob3ZlciA+IC5leHBhbmQtYnV0dG9uIHtcbiAgICBvcGFjaXR5OiAxO1xuICAgIHRyYW5zaXRpb246IDAuMnM7XG4gIH1cbn1cblxuI21lcm1haWQtY29udGFpbmVyIHtcbiAgcG9zaXRpb246IGZpeGVkO1xuICBjb250YWluOiBsYXlvdXQ7XG4gIHotaW5kZXg6IDk5OTtcbiAgbGVmdDogMDtcbiAgdG9wOiAwO1xuICB3aWR0aDogMTAwdnc7XG4gIGhlaWdodDogMTAwdmg7XG4gIG92ZXJmbG93OiBoaWRkZW47XG4gIGRpc3BsYXk6IG5vbmU7XG4gIGJhY2tkcm9wLWZpbHRlcjogYmx1cig0cHgpO1xuICBiYWNrZ3JvdW5kOiByZ2JhKDAsIDAsIDAsIDAuNSk7XG5cbiAgJi5hY3RpdmUge1xuICAgIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgfVxuXG4gICYgPiAjbWVybWFpZC1zcGFjZSB7XG4gICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICB0b3A6IDUwJTtcbiAgICBsZWZ0OiA1MCU7XG4gICAgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTUwJSwgLTUwJSk7XG4gICAgaGVpZ2h0OiA4MHZoO1xuICAgIHdpZHRoOiA4MHZ3O1xuICAgIG92ZXJmbG93OiBoaWRkZW47XG5cbiAgICAmID4gLm1lcm1haWQtY29udGVudCB7XG4gICAgICBwb3NpdGlvbjogcmVsYXRpdmU7XG4gICAgICB0cmFuc2Zvcm0tb3JpZ2luOiAwIDA7XG4gICAgICB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC4xcyBlYXNlO1xuICAgICAgb3ZlcmZsb3c6IHZpc2libGU7XG4gICAgICBtaW4taGVpZ2h0OiAyMDBweDtcbiAgICAgIG1pbi13aWR0aDogMjAwcHg7XG5cbiAgICAgIHByZSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgfVxuXG4gICAgICBzdmcge1xuICAgICAgICBtYXgtd2lkdGg6IG5vbmU7XG4gICAgICAgIGhlaWdodDogYXV0bztcbiAgICAgIH1cbiAgICB9XG5cbiAgICAmID4gLm1lcm1haWQtY29udHJvbHMge1xuICAgICAgcG9zaXRpb246IGFic29sdXRlO1xuICAgICAgYm90dG9tOiAyMHB4O1xuICAgICAgcmlnaHQ6IDIwcHg7XG4gICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgZ2FwOiA4cHg7XG4gICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgICAgYm94LXNoYWRvdzogMCAycHggNHB4IHJnYmEoMCwgMCwgMCwgMC4xKTtcbiAgICAgIHotaW5kZXg6IDI7XG5cbiAgICAgIC5tZXJtYWlkLWNvbnRyb2wtYnV0dG9uIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XG4gICAgICAgIHdpZHRoOiAzMnB4O1xuICAgICAgICBoZWlnaHQ6IDMycHg7XG4gICAgICAgIHBhZGRpbmc6IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgICAgY29sb3I6IHZhcigtLWRhcmspO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgICAgZm9udC1zaXplOiAxNnB4O1xuICAgICAgICBmb250LWZhbWlseTogdmFyKC0tYm9keUZvbnQpO1xuICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4ycyBlYXNlO1xuXG4gICAgICAgICY6aG92ZXIge1xuICAgICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIH1cblxuICAgICAgICAmOmFjdGl2ZSB7XG4gICAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7XG4gICAgICAgIH1cblxuICAgICAgICAvLyBTdHlsZSB0aGUgcmVzZXQgYnV0dG9uIGRpZmZlcmVudGx5XG4gICAgICAgICY6bnRoLWNoaWxkKDIpIHtcbiAgICAgICAgICB3aWR0aDogYXV0bztcbiAgICAgICAgICBwYWRkaW5nOiAwIDEycHg7XG4gICAgICAgICAgZm9udC1zaXplOiAxNHB4O1xuICAgICAgICB9XG4gICAgICB9XG4gICAgfVxuICB9XG59XG4iXX0= */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript.js?v=mx3gccy6" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json?v=mx3gccy6").then(data => data.json())</script><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://notes.swasilewski.com/index.xml"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image" content="https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD-og-image.webp"/><meta property="og:image:url" content="https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD-og-image.webp"/><meta name="twitter:image" content="https://notes.swasilewski.com/Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD-og-image.webp"/><meta property="og:image:type" content="image/.webp"/></head><body data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../../..">Study Notes</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-539"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-539" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/">Courses</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/EPRM/">Engineering Production Ready ML/AI Systems</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/EPRM/Lectures/">Lectures</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>EPRM L05   Telemetry and CI CD</a></div></nav><h1 class="article-title">EPRM-L05 - Telemetry and CI-CD</h1><p show-comma="true" class="content-meta"><time datetime="2026-11-25T00:00:00.000Z">Nov 25, 2026</time><span>28 min read</span></p></div></div><article class="popover-hint"><h1 id="eprm-l05-telemetry-and-cicd">EPRM-L05: Telemetry and CI/CD<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#eprm-l05-telemetry-and-cicd" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In short </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Once a model is deployed, how do you find out that it has stopped working, ideally before a user does? And how do you ship the next change without deploying by hand? The first answer is <strong>telemetry</strong>: the system reports on itself through <strong>logs</strong>, <strong>metrics</strong>, <strong>dashboards</strong> and <strong>alerts</strong>, covering three layers: the <strong>system</strong> (is it up and fast?), the <strong>data</strong> (has the input or output distribution drifted?) and the <strong>business</strong> (is it still earning its keep?). ML needs this more than ordinary software because a drifting model fails silently: it keeps answering, just worse. The second answer is <strong>CI/CD</strong>: continuous integration checks every change before it may merge into a long-living branch, and continuous deployment ships each accepted merge to that branch’s environment.</p>
+<p>There is no written exam: this feeds Assignment 5 (adding complete metrics and dashboarding) and the course project.</p>
+</div>
+</blockquote>
+<h2 id="is-it-still-working">Is it still working?<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#is-it-still-working" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><a href="../../../Courses/EPRM/Lectures/EPRM-L04---Deployment-Patterns" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L04---Deployment-Patterns">Week 4</a> ended with a model behind an API and a training DAG that refreshes it. The lecturer, Kemal Yesilbek, now asks: <strong>how will you learn that your system is failing, possibly silently?</strong></p>
+<p>Three obvious answers, and why each falls short:</p>
+<ul>
+<li><strong>Check the logs or status every day.</strong> A problem that starts at 09:05 waits until tomorrow’s check, and logs only show what someone thought to log.</li>
+<li><strong>Send a mock request every hour.</strong> This tells you the API answers (like week 4’s <code>/health</code> endpoint), not whether the answers are still any good.</li>
+<li><strong>Users will reach out.</strong> By then the damage is done, and many users leave without complaining.</li>
+</ul>
+<p>All three are <strong>reactive</strong>: no complaints means no problem, checks are casual or manual, and nobody has a deep picture of normal operation. <strong>Proactive</strong> monitoring instead captures errors and abnormal activity automatically and alerts engineers immediately.</p>
+<h2 id="why-ml-systems-need-telemetry">Why ML systems need telemetry<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#why-ml-systems-need-telemetry" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>Telemetry</strong> is the data a running system produces about its own behaviour so it can be observed from outside. Christian Kästner, author of the course book <em>Machine Learning in Production</em>, calls the same goal <strong>observability</strong> (<a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">EPRM-Book Ch13 - Planning for Operations</a>). Yesilbek gives four reasons ML systems need it:</p>
+<ul>
+<li><strong>Reactive is too late.</strong> Hearing about a failure from users is a terrible user experience, and important systems cannot be down for long.</li>
+<li><strong>ML may fail silently.</strong> A crash is loud: an exception, a 500, a dead container. A model whose input data has <strong>drifted</strong> away from its training data crashes nothing: it keeps returning predictions with status 200, quietly getting worse, until it is too late. See <a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a>.</li>
+<li><strong>The world is dynamic.</strong> When the world changes, the data changes (a new payment method, a pandemic). Systems you depend on will have downtime, and the problem the model solves may shrink or disappear.</li>
+<li><strong>Deploy and forget.</strong> Teams have to keep building new things, so they need to deploy, move on, and trust that an alert will come in when something needs them. See <a href="../../../Concepts/ML-Monitoring" class="internal alias" data-slug="Concepts/ML-Monitoring">ML Monitoring</a>.</li>
+</ul>
+<h2 id="the-telemetry-toolbox">The telemetry toolbox<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-telemetry-toolbox" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Four tools: <strong>logs</strong> record individual events, <strong>metrics</strong> record numbers about the system over time, <strong>dashboards</strong> show the numbers, <strong>alerts</strong> tell someone when the numbers look bad.</p>
+<h3 id="logs">Logs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#logs" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>A <strong>log</strong> is text describing what the program will do or has done, one entry per operation, possibly with data (metadata, a user ID), usually kept raw for later analysis or debugging. Each entry has a <strong>level</strong> saying how serious it is. Python’s standard <code>logging</code> module defines five:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Level</th><th>Meaning</th></tr></thead><tbody><tr><td><code>DEBUG</code></td><td>Detailed information, usually only of interest when diagnosing a problem</td></tr><tr><td><code>INFO</code></td><td>Confirmation that things are working as expected</td></tr><tr><td><code>WARNING</code></td><td>Something unexpected happened, or a problem may come soon (e.g. disk space low); the software still works</td></tr><tr><td><code>ERROR</code></td><td>A more serious problem: the software could not perform some function</td></tr><tr><td><code>CRITICAL</code></td><td>A serious error: the program itself may be unable to continue</td></tr></tbody></table></div>
+<p>A logger has a minimum level, so the same code can be chatty in development (<code>DEBUG</code>) and quiet in production (<code>INFO</code>).</p>
+<p>An example from the course code, the model-loading function of the week 4 API (quoted as is, typo included):</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">logger </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> logging.getLogger(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">__name__</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">@cache</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> get_model</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">() -> Model:</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    logger.debug(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Setting MLFlow Tracing URI to </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">run_config.mlflow_tracking_uri</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">.&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    mlflow.set_tracking_uri(run_config.mlflow_tracking_uri)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    run_id </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> get_latest_run_id(run_config.run_name)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    logger.info(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Loading model with run id </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">run_id</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    model </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> Model()</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    model.load_model_from_mlflow(run_id)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    logger.info(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Model loaded from with run id </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">run_id</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">)</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> model</span></span></code></pre></figure>
+<p>The tracking URI only matters when debugging, so it is <code>DEBUG</code>; which <a href="../../../Concepts/MLflow" class="internal" data-slug="Concepts/MLflow">MLflow</a> run the model came from is what you need in production when predictions change, so it is <code>INFO</code>.</p>
+<p><strong>Logging 101</strong>, three rules:</p>
+<ul>
+<li><strong>Do not use <code>print</code>.</strong> A print has no level, no timestamp, no logger name, and cannot be filtered or redirected by configuration. (Kästner is more lenient here; see <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">EPRM-Book Ch13 - Planning for Operations</a>.)</li>
+<li><strong>Do not log sensitive information.</strong> Logs get copied to central systems, kept for a long time and read by many people. Passwords, tokens and personal data do not belong in them.</li>
+<li><strong>Log operations, not every single line.</strong> “Model loaded from run X” is useful; a line per loop iteration buries the useful entries and costs storage.</li>
+</ul>
+<p><strong>Log aggregator.</strong> Many services with several running copies each write logs in many places. A <strong>log aggregator</strong> collects the logs from all applications into one database, to be searched and analysed together (examples: LogStash, Fluentd, Loki).</p>
+<h3 id="metrics">Metrics<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#metrics" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>A <strong>metric</strong> is a number recorded at a higher level than a log line: instead of a line per request, a count of requests. Metrics are for information that cannot be calculated from logs, or would be too complex to, and should give engineers a confident view of the system’s state.</p>
+<p>Prometheus (an open-source monitoring system, explained further on) defines three basic metric types:</p>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Metric types </p></div>
+                  
+                </div>
+<div class="callout-content">
+<ul>
+<li><strong>Counter:</strong> monotonically increasing (it only goes up, or resets to zero on restart). E.g. number of requests, number of rows processed.</li>
+<li><strong>Gauge:</strong> a number that can go up or down. E.g. CPU utilisation, PSI.</li>
+<li><strong>Histogram:</strong> numeric values sorted into bins. E.g. latency, predicted probabilities.</li>
+</ul>
+</div>
+</blockquote>
+<ul>
+<li>A <strong>counter</strong>’s raw value (“12,481 requests since start”) means little; you look at its <strong>rate</strong>, such as requests per second. (From the Prometheus documentation: since a counter only goes up, any drop can only mean a restart, so rate calculations treat it as a reset to zero.)</li>
+<li>A <strong>gauge</strong> is read as its current value: memory in use now, queue length now.</li>
+<li>A <strong>histogram</strong> keeps the <strong>distribution</strong>. For latency that matters because an average hides the slow tail: if 99% of requests take 50 ms and 1% take 3 s, the average is about 80 ms and looks fine, while one request in a hundred waits 3 s. A histogram gives percentiles (the 95th percentile latency), and for predicted probabilities it shows the shape of the model’s output, which is how an output shift becomes visible.</li>
+</ul>
+<p><strong>PSI</strong>, the gauge example in the definition box, is the <strong>population stability index</strong>: how far a feature’s current distribution has moved from its training distribution (<a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a> has the formula). It rises and falls as data shifts, so it is a gauge.</p>
+<p><strong>Time-series database.</strong> Metrics are collected in a <strong>time-series database</strong> (TSDB), built for values indexed by time: its query language and storage suit questions like “the rate over the last 5 minutes” or “compared with yesterday”, which is what metric questions almost always are.</p>
+<h3 id="dashboards">Dashboards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#dashboards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>A <strong>dashboard</strong> visualises metrics. A good one is intuitive: <strong>a single look should be enough to grasp the status of the system</strong>. Monitoring dashboards usually differ from business intelligence dashboards:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th></th><th>Engineering dashboard</th><th>Business dashboard</th></tr></thead><tbody><tr><td>Information</td><td>low-level</td><td>high-level</td></tr><tr><td>About</td><td>the system</td><td>operations or business</td></tr><tr><td>Visualisation</td><td>complex is fine</td><td>avoid complex calculations and charts</td></tr></tbody></table></div>
+<p>A typical engineering dashboard shows requests per server, CPU, memory and latency percentiles. The dashboarding tool (Grafana, for example) does not hold the metric data: it queries the metric store and draws the results.</p>
+<h3 id="alerts">Alerts<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#alerts" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>An <strong>alert</strong> notifies the responsible team or engineer of a potential issue. Alerts differ in severity (<strong>warning</strong> or <strong>critical</strong>) and in whether they are right: a <strong>false positive</strong> fires when nothing was wrong.</p>
+<p>Alerts go out by any channel, most often <strong>email</strong>, <strong>instant messaging</strong>, <strong>SMS</strong> or a <strong>phone call</strong>. A common practice (from outside the course) is to match the channel to the severity: a warning can wait in a chat channel, a production outage at 03:00 needs a phone call or SMS.</p>
+<p>They are handled by an <strong>alert manager</strong>, which <strong>fires</strong> alerts when a rule’s condition holds, lets users <strong>manage</strong> them (silence one during planned maintenance, mark it resolved), and <strong>escalates</strong> an alert nobody responds to.</p>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Alert fatigue </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Too many alerts and people start ignoring them, including the real ones. Too few and issues go uncaptured. From outside the course: severity lets only critical alerts interrupt someone, and an alert manager cuts the noise by deduplicating repeats (Alertmanager, per its documentation) and silencing alerts during planned work. A common rule from site reliability practice (from outside the course): only alert on something a person has to act on.</p>
+</div>
+</blockquote>
+<h3 id="how-the-pieces-fit-prometheus">How the pieces fit: Prometheus<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#how-the-pieces-fit-prometheus" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The reference architecture is <strong>Prometheus</strong>, an open-source monitoring system and time-series database (the course repository’s <code>infra/</code> folder has its configuration):</p>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart TD\n  T[\&quot;Services and exporters&lt;br/>(Prometheus targets)\&quot;] -->|metrics pulled| R\n  S[Short-lived jobs] -->|push metrics at exit| PG[Pushgateway]\n  PG -->|metrics pulled| R\n  subgraph PS[Prometheus server]\n    R[Retrieval] --> DB[(TSDB)]\n    DB --> H[HTTP server]\n  end\n  H -->|push alerts| AM[Alertmanager]\n  AM -->|notify| N[PagerDuty, email, ...]\n  V[\&quot;Grafana, Prometheus web UI,&lt;br/>API clients\&quot;] -->|PromQL queries| H&quot;">flowchart TD
+  T[&quot;Services and exporters&lt;br/>(Prometheus targets)&quot;] -->|metrics pulled| R
+  S[Short-lived jobs] -->|push metrics at exit| PG[Pushgateway]
+  PG -->|metrics pulled| R
+  subgraph PS[Prometheus server]
+    R[Retrieval] --> DB[(TSDB)]
+    DB --> H[HTTP server]
+  end
+  H -->|push alerts| AM[Alertmanager]
+  AM -->|notify| N[PagerDuty, email, ...]
+  V[&quot;Grafana, Prometheus web UI,&lt;br/>API clients&quot;] -->|PromQL queries| H
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p>How to read it:</p>
+<ul>
+<li>Prometheus <strong>pulls</strong> (scrapes): at a fixed interval it requests the current metric values from each <strong>target</strong>, a service that exposes its metrics over HTTP, and stores them in its <strong>TSDB</strong> on the Prometheus server’s disk. An <strong>exporter</strong> is a small program that exposes another system’s metrics (a database’s, a machine’s) in this form.</li>
+<li>A <strong>short-lived job</strong> (a batch task like an <a href="../../../Concepts/Apache-Airflow" class="internal alias" data-slug="Concepts/Apache-Airflow">Apache Airflow</a> task) may be gone before the next scrape, so it <strong>pushes</strong> its metrics at exit to the <strong>Pushgateway</strong>, which holds them for Prometheus to pull.</li>
+<li><strong>PromQL</strong> is Prometheus’s query language. Grafana dashboards are PromQL queries drawn as charts.</li>
+<li>Prometheus evaluates alert rules and <strong>pushes</strong> firing alerts to <strong>Alertmanager</strong>, which notifies people, for example through PagerDuty (an on-call paging service), and per its documentation deduplicates repeats.</li>
+</ul>
+<p>So in the toolbox: Prometheus is the metric collector and TSDB, Grafana the dashboard, Alertmanager the alert manager. Logs travel separately, to a log aggregator.</p>
+<h2 id="how-much-telemetry-do-you-need">How much telemetry do you need?<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#how-much-telemetry-do-you-need" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>It depends on criticality.</strong></p>
+<ul>
+<li>A <strong>low-impact pipeline</strong>, such as one that generates an insignificant quarterly report, may need only basic system and drift monitoring.</li>
+<li>A <strong>mission-critical system</strong> needs everything, in detail, plus an <strong>incident response plan</strong> (who does what when something goes wrong; see <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">Ch13</a>) and a <strong>24-hour on-call rota</strong>.</li>
+</ul>
+<p>A 2025 maturity framework for ML system quality (Castelli, Chouliaras and Goldenberg) requires ML performance monitoring from level 3 of 5 and full monitoring (performance, feature drift, metrics) only at level 5, since ML systems have many points of failure. A fully automated pipeline is required from level 4, because automation cuts the chance of human error.</p>
+<h2 id="what-to-monitor">What to monitor<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-monitor" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Three layers, from the machine up to the money.</p>
+<p><strong>System monitoring</strong> watches the infrastructure and the general system, without knowing what the application computes or what data it handles. It is the same for an ML service as for any web service.</p>
+<ul>
+<li><strong>Infrastructure:</strong> CPU and memory utilisation, latency.</li>
+<li><strong>Application:</strong> request count, error codes (how many 4xx and 5xx responses), uptime.</li>
+<li><strong>Configuration:</strong> the model version being served, environment-specific settings.</li>
+</ul>
+<p>The model version ties a change in behaviour to a deployment: if errors rise at 14:02 and the version changed at 14:01, you know where to look. After week 4’s hot reload (swapping in a new model while the service keeps running), the model can change without a restart.</p>
+<p><strong>Data monitoring</strong> watches the input data and the model’s output. It is mostly about <strong>drift detection</strong>, and it is where the silent errors happen.</p>
+<ul>
+<li><strong>Input data:</strong> number of rows, data size, cardinality (how many distinct values a column has), distribution, data quality checks (missing values, out-of-range values).</li>
+<li><strong>Features:</strong> distribution shift against the training data.</li>
+<li><strong>Output:</strong> probability shift and output distribution shift. If a fraud model that used to flag 1% of transactions now flags 6%, either fraud has exploded or something upstream changed.</li>
+</ul>
+<p>A drop in row count catches a broken upstream pipeline; a feature shift catches a changed world or upstream encoding; an output shift catches both. None of these needs labels, so they warn first: the true outcome often arrives weeks later, if ever.</p>
+<p><strong>Business monitoring</strong> watches the KPIs (key performance indicators) and proxies for whether the system succeeds at its purpose.</p>
+<ul>
+<li><strong>Business KPIs:</strong> money, and use-case specific KPIs (conversions, fraud losses, time saved).</li>
+<li><strong>Model performance:</strong> predictive performance on production data, which needs the correct answers; ways to get them are in <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production">EPRM-Book Ch19 - Testing and Experimenting in Production</a>.</li>
+<li><strong>A/B tests:</strong> the results of experiments comparing variants on real users, also in Ch19.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th></th><th>System</th><th>Data</th><th>Business</th></tr></thead><tbody><tr><td>Question</td><td>Is it up and fast?</td><td>Is it seeing what it was trained for?</td><td>Is it doing its job?</td></tr><tr><td>Catches</td><td>crashes, overload, bad deployments</td><td>drift, broken upstream data</td><td>slow value loss, a model that works but does not help</td></tr></tbody></table></div>
+<h2 id="cicd-changes-without-manual-deployments">CI/CD: changes without manual deployments<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cicd-changes-without-manual-deployments" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<h3 id="recap-environments-and-gitflow">Recap: environments and GitFlow<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#recap-environments-and-gitflow" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p><a href="../../../Courses/EPRM/Lectures/EPRM-L03---Containerization-and-Software-Engineering-Processes" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L03---Containerization-and-Software-Engineering-Processes">Week 3</a> set up the frame: three environments in sequence, development (Dev), acceptance (Acc, a production replica) and production (Prod, live, with users, at scale), all with the same tech stack (<a href="../../../Concepts/Development,-Acceptance-and-Production-Environments" class="internal alias" data-slug="Concepts/Development,-Acceptance-and-Production-Environments">Development, Acceptance and Production Environments</a>). You work against Dev directly, but code reaches Acc and Prod only through continuous deployment. <a href="../../../Concepts/GitFlow" class="internal" data-slug="Concepts/GitFlow">GitFlow</a> decides what goes where: two long-living branches, <strong>main</strong> pointing to Prod and <strong>develop</strong> to Acc, so the state of each branch is the state of its environment. Feature branches carry new features, refactoring and bug fixes. <strong>Merging into main and develop is protected, and a merge triggers CD against the target environment.</strong></p>
+<h3 id="from-release-days-to-releasing-as-you-code">From release days to releasing as you code<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#from-release-days-to-releasing-as-you-code" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>On an old-style release day, weeks of everyone’s changes were merged bluntly; conflicts and bugs surfaced all at once, and quality control and deployment were done by hand. Now teams release as they code: changes merge automatically once automatic quality control passes, and deployment is automatic too. That is <strong>CI</strong> (continuous integration) and <strong>CD</strong> (continuous deployment). See <a href="../../../Concepts/CI-CD" class="internal" data-slug="Concepts/CI-CD">CI-CD</a>.</p>
+<h3 id="ci-continuous-integration">CI: continuous integration<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#ci-continuous-integration" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Continuous integration </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Integrating (merging) each change into the long-living branches, checking automatically whether the new code integrates with the existing code: are there conflicts (the git provider detects these), and does it pass the quality checks? <strong>A code change is rejected if it does not pass CI.</strong></p>
+</div>
+</blockquote>
+<p>Most CI pipelines include:</p>
+<ul>
+<li><strong>The full test suite:</strong> <a href="../../../Concepts/Unit-Testing" class="internal alias" data-slug="Concepts/Unit-Testing">unit</a> and <a href="../../../Concepts/Integration-Testing" class="internal alias" data-slug="Concepts/Integration-Testing">integration tests</a> (in week 3’s Compose setup, the test container’s non-zero exit code fails the pipeline).</li>
+<li><strong>Building the Docker image or package:</strong> if it does not build on a clean machine, it does not merge.</li>
+<li><strong>Formatting checks</strong> against the agreed formatter and linter rules.</li>
+<li><strong>Security checks,</strong> such as scanning dependencies for known vulnerabilities.</li>
+<li><strong>Other standards checks</strong> the team agreed on.</li>
+</ul>
+<p>How “rejected” is enforced (from GitHub’s documentation, outside the course): a protected branch can be configured to require passing CI checks and an approved review before merging, which is what week 3’s “merging is protected” means in practice. Kästner on what CI guarantees: <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">EPRM-Book Ch13 - Planning for Operations</a>.</p>
+<h3 id="cd-continuous-deployment">CD: continuous deployment<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cd-continuous-deployment" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Continuous deployment </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Automating deployments: any time code is accepted and merged into a long-living branch that targets an environment, deployment to that environment is triggered automatically. Passing CI is a prerequisite. We do not want to deploy manually.</p>
+</div>
+</blockquote>
+<p>Most CD pipelines have two steps: <strong>build the Docker image</strong> and <strong>deploy it directly</strong> to the target environment (what “deploy” involves is in <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">Ch13</a>).</p>
+<p>A naming point from outside the course: “CD” also stands for <strong>continuous delivery</strong>, where every change that passes CI is ready to deploy but a person presses the button for production. Here CD means continuous deployment: no button.</p>
+<p>Put together with GitFlow:</p>
+<pre><button class="expand-button" aria-label="Expand mermaid diagram" data-view-component="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M3.72 3.72a.75.75 0 011.06 1.06L2.56 7h10.88l-2.22-2.22a.75.75 0 011.06-1.06l3.5 3.5a.75.75 0 010 1.06l-3.5 3.5a.75.75 0 11-1.06-1.06l2.22-2.22H2.56l2.22 2.22a.75.75 0 11-1.06 1.06l-3.5-3.5a.75.75 0 010-1.06l3.5-3.5z"></path></svg></button><code class="mermaid" data-clipboard="&quot;flowchart LR\n  F[feature branch] -->|pull request| C1{CI}\n  C1 -->|fail| X[change rejected]\n  C1 -->|pass and approved| DV[develop]\n  DV -->|CD| ACC[Acc]\n  DV -->|cut| RB[release branch]\n  RB -->|pull request| C2{CI}\n  C2 -->|pass and approved| M[main]\n  M -->|CD| PRD[Prod]&quot;">flowchart LR
+  F[feature branch] -->|pull request| C1{CI}
+  C1 -->|fail| X[change rejected]
+  C1 -->|pass and approved| DV[develop]
+  DV -->|CD| ACC[Acc]
+  DV -->|cut| RB[release branch]
+  RB -->|pull request| C2{CI}
+  C2 -->|pass and approved| M[main]
+  M -->|CD| PRD[Prod]
+</code><div id="mermaid-container" role="dialog"><div id="mermaid-space"><div class="mermaid-content"></div></div></div></pre>
+<p>A hotfix branch, cut from main for an urgent production bug, goes through the same CI and its merge into main deploys to Prod too.</p>
+<h3 id="someone-has-to-run-the-pipelines">Someone has to run the pipelines<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#someone-has-to-run-the-pipelines" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>CI/CD pipelines are scripts, and scripts run on some machine. <strong>We need to build the pipelines, and we need to run them.</strong> The course uses <strong>GitHub Actions</strong>, GitHub’s built-in CI/CD service (the course repository’s runs are at <code>github.com/kemalty/uva-mlprod-code/actions</code>). A GitHub Actions workflow is a YAML file in <code>.github/workflows/</code>, triggered by events such as a pull request, whose jobs run as steps on fresh machines.</p>
+<h2 id="how-the-two-halves-connect">How the two halves connect<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#how-the-two-halves-connect" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>CI/CD makes deploying cheap, so teams deploy often, and telemetry makes that safe: after each deployment the dashboards show whether latency, errors, input distributions and KPIs stayed where they were. A <strong>canary release</strong> joins the two: the new version goes to a small share of users first, and telemetry decides whether the rollout continues or reverts (<a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production">EPRM-Book Ch19 - Testing and Experimenting in Production</a>). Together they close the <a href="../../../Concepts/MLOps" class="internal" data-slug="Concepts/MLOps">MLOps</a> loop from <a href="../../../Courses/EPRM/Lectures/EPRM-L01---Data-Roles,-ML-Lifecycle,-Clean-Code-and-Unit-Testing" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L01---Data-Roles,-ML-Lifecycle,-Clean-Code-and-Unit-Testing">week 1</a>: what monitoring finds feeds the next change, and CI/CD carries it back to production.</p>
+<h2 id="what-to-be-able-to-do">What to be able to do<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-be-able-to-do" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>Explain why reactive checks miss problems in an ML system, and give the four reasons for telemetry, especially silent failure through drift.</li>
+<li>Describe logs, metrics, dashboards and alerts: what each is for and where each is collected (log aggregator, time-series database, dashboarding tool, alert manager).</li>
+<li>Pick log levels, and apply the three logging rules.</li>
+<li>Define counter, gauge and histogram, and choose the right type for a quantity.</li>
+<li>Tell an engineering dashboard from a business dashboard.</li>
+<li>Explain alert severity, false positives, alert managers and alert fatigue.</li>
+<li>Read the Prometheus architecture: pull scraping, Pushgateway, TSDB, PromQL, Alertmanager, Grafana.</li>
+<li>Scale monitoring to a system’s criticality.</li>
+<li>List what system, data and business monitoring each cover, and say which one catches silent failures.</li>
+<li>Explain CI and CD, what their pipelines usually contain, and how they plug into GitFlow and Dev, Acc, Prod.</li>
+</ul>
+<h2 id="exam-questions">Exam questions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#exam-questions" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Your fraud API has been live for three months. Each day someone checks the logs, a script sends a mock request every hour, and support forwards user complaints. Why is this not enough for an ML system, and what would a proactive setup do instead? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> these checks are reactive and slow; a mock request only shows the service answers, not that predictions are good; ML fails silently, drift causes no crash; the world and dependent systems change; proactive: capture errors and abnormal activity, alert engineers immediately, so teams can deploy and forget.</p>
+<p>All three checks are reactive: they assume no complaints means no problem, rely on manual or casual checks, and give no deep picture of normal operation. A problem can run for a day before the log check, and many users leave without complaining, which is a terrible user experience for a system that should not be down long. The hourly mock request proves the API answers, which catches crashes, but an ML model fails silently: when input data drifts away from the training data the API still returns predictions with status 200, only worse ones, and nothing in the logs says so. The world keeps changing (new payment methods, a pandemic), and systems the API depends on will have downtime. A proactive setup instruments the system so it reports errors and abnormal activity itself, through logs and metrics on the system, the data and the business, shows them on dashboards, and alerts engineers immediately when something looks wrong. That also lets the team move on to new work and trust that an alert will call them back.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name the four tools of telemetry. For each, say what it is for and what usually collects or handles it. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> logs: text per operation, raw, for debugging, collected by a log aggregator; metrics: high-level numbers for what logs cannot easily give, stored in a time-series database; dashboards: visualise metrics so one look gives the status; alerts: notify the responsible people, handled by an alert manager.</p>
+<p>Logs are text entries describing what the program will do or has done, one per operation, possibly with data such as a run ID; they are kept raw for later analysis and debugging, and a log aggregator collects them from all applications into one place. Metrics are numbers recorded at a higher level (counters, gauges, histograms) for information that cannot be computed from logs or would be too complex to; a time-series database such as Prometheus collects them, since its storage and query language are built for questions over time. Dashboards visualise metrics; a good one shows the state of the system at a glance, and the tool (such as Grafana) queries the metric store. Alerts notify the responsible team about a potential issue by email, messaging, SMS or phone; an alert manager fires them, lets people silence or resolve them, and escalates unanswered ones.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which metric type (counter, gauge or histogram) would you use for each of: requests served, current memory use, prediction latency, the PSI of a feature, predicted probabilities? Explain why. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> counter only increases, read as a rate: requests; gauge goes up and down, read as current value: memory, PSI; histogram bins values to keep the distribution: latency, probabilities; averages hide the slow tail; output distribution shows output shift.</p>
+<p>Requests served is a counter: it only increases, and what you look at is its rate, such as requests per second. Current memory use is a gauge, a value that can go up or down and is read as it is now. The PSI of a feature, which measures how far its distribution has moved from training, is also a gauge, since it rises and falls as data shifts. Prediction latency is a histogram: values are sorted into bins so the whole distribution is kept, and percentiles such as the 95th can be read off; an average would hide a slow tail affecting a minority of requests. Predicted probabilities are a histogram too: the shape of the output distribution is what reveals a probability or output shift.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Describe system, data and business monitoring for an ML service, with examples. Which of the three would notice a model degrading because its input data drifted? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> system: infrastructure, application, configuration; data: input, features, output, mostly drift; business: KPIs, predictive performance, A/B results; drift is caught by data monitoring, with no labels needed.</p>
+<p>System monitoring covers the infrastructure and the general system, without knowing what the application computes or what data it handles: CPU and memory utilisation and latency; request counts, error codes and uptime; and configuration such as the served model version and environment settings, so behaviour changes can be tied to deployments. Data monitoring covers the input data and the model’s output, and is mostly drift detection: the number of rows and data size, cardinality and distributions, data quality checks, shifts in feature distributions against training, and shifts in the predicted probabilities and output distribution. Business monitoring covers whether the system succeeds at its purpose: business KPIs, the model’s predictive performance on production data, and A/B test results. Drift is caught by data monitoring: the system layer looks healthy because nothing crashes, and business metrics react late or need labels that arrive weeks later, while feature and output distributions change as soon as the data does.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is alert fatigue, and how do severity levels and an alert manager help avoid it? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> too many alerts get ignored, too few miss issues; alerts differ in severity (warning or critical); an alert manager fires, silences, resolves and escalates; false positives add noise.</p>
+<p>Alert fatigue is what happens when a team gets so many alerts that it stops paying attention, so real problems are missed among the noise; the opposite failure, too few alerts, leaves issues uncaptured. Alerts differ in severity, warning or critical, and some are false positives that fire when nothing was wrong, which adds to the noise. An alert manager handles alerts centrally: it fires them when a rule holds, lets people silence alerts during planned work and mark them resolved, and escalates alerts nobody acts on so real issues are not lost. Beyond the course material, severity can be used so only critical alerts interrupt someone while warnings wait, and alert managers such as Alertmanager also deduplicate repeats. A common rule from practice, from outside the course: only alert on what a person has to act on.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How much telemetry does a system need? Compare a pipeline that produces an internal quarterly report with a mission-critical fraud detection service. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> depends on criticality; low-impact: basic system and drift monitoring; mission-critical: everything, in detail; plus an incident response plan and a 24h on-call rota; maturity frameworks require monitoring only at higher levels.</p>
+<p>The amount of telemetry depends on how critical the system is. A low-impact pipeline, such as one generating an insignificant quarterly report, can do with basic system monitoring and basic drift monitoring on its data. A mission-critical fraud service needs everything, in detail: system, data and business metrics, dashboards and alerts, plus an incident response plan saying what to do and who to call when something goes wrong, and a 24-hour on-call rota so someone can respond at night. A 2025 maturity framework for ML system quality reflects the same idea: monitoring of ML performance is required from the middle maturity level, and full monitoring of performance, feature drift and metrics only at the highest.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Explain continuous integration and continuous deployment, what their pipelines usually contain, and how they work with GitFlow and the Dev, Acc and Prod environments. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> CI checks every change before it merges into a long-living branch: conflicts, full test suite, image or package build, formatting, security and other standards; failing CI rejects the change; CD deploys automatically when code merges into a branch that targets an environment, with CI as prerequisite: build the Docker image, deploy; develop to Acc, main to Prod; replaces release days and manual deployments.</p>
+<p>Continuous integration automatically checks whether a change can be integrated into a long-living branch: the git provider detects conflicts, and a pipeline runs the full test suite (unit and integration), builds the Docker image or package, and runs formatting, security and other standards checks. If CI fails, the change is rejected. Continuous deployment then automates deployment: whenever code is merged into a long-living branch that targets an environment, the pipeline builds the Docker image and deploys it there, with passing CI as a prerequisite, so nobody deploys by hand. With GitFlow, feature branches are merged into develop through pull requests that must pass CI and review; the merge deploys to acceptance, a replica of production. A release branch cut from develop is merged into main, again through CI, and that merge deploys to production; so does a hotfix branch merged into main. This replaces release days, blunt merges, manual quality control and manual deployments with small changes released as they are written. Someone still has to build and run the pipelines; the course uses GitHub Actions.</p>
+</div>
+</blockquote>
+<h2 id="flashcards">Flashcards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#flashcards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What core question does telemetry answer? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>How will you learn that your system is (silently) failing?</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does an hourly mock request not show that an ML API works? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It shows the API answers, not that its predictions are still good.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What characterises reactive monitoring? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>No complaints means no problem; casual manual checks; no understanding of normal operation.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What characterises proactive monitoring? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Errors and abnormal activity are captured, and engineers are alerted immediately.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why can an ML system fail silently? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Drift degrades predictions without any crash or error.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does &quot;deploy and forget&quot; mean in the case for telemetry? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Teams deploy and move on to new work until an alert calls them back.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Give three ways a dynamic world affects a deployed model. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Data changes with the world; dependent systems go down; the problem may shrink or vanish.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the four tools of telemetry? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Logs, metrics, dashboards, alerts.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a log? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Text describing an operation the program will do or did, kept raw for analysis.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are Python's five logging levels, from least to most severe? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>DEBUG, INFO, WARNING, ERROR, CRITICAL.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which log level means &quot;things are working as expected&quot;? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>INFO.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which log level means something unexpected happened but the software still works? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>WARNING.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why not use print for logging? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>No level, timestamp or source, and it cannot be filtered or routed by configuration.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why should logs never contain sensitive information? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Logs are copied to central systems, kept long and read by many.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does a log aggregator do? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Collects logs from all applications into one place for analysis.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>When should you record a metric instead of relying on logs? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>When the information cannot be calculated from logs, or would be too complex to.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a counter metric? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A monotonically increasing number, such as requests served.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a gauge metric? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A number that can go up or down, such as CPU utilisation.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a histogram metric? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Numeric values sorted into bins, such as latency.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How do you usually read a counter? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>As a rate over time, such as requests per second.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why record latency as a histogram instead of an average? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The average hides a slow tail; a histogram gives percentiles.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does PSI stand for in drift monitoring? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Population stability index.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is PSI a gauge? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It rises and falls as the data distribution shifts.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why are metrics stored in a time-series database? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Its storage and query language are built for time-indexed questions.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What makes a good dashboard? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>One look is enough to grasp the status of the system.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does an engineering dashboard differ from a business dashboard? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Low-level, system-related, complex visuals allowed; business ones are high-level and simple.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What four channels are most used for alerts? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Email, instant messaging, SMS, phone call.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does an alert manager do? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Fires alerts, lets users silence or resolve them, escalates them.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is alert fatigue? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>So many alerts that people ignore them, including real ones.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the risk of too few alerts? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Issues go uncaptured.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Does Prometheus pull or push metrics from its targets? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It pulls (scrapes) them.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does Prometheus have a Pushgateway? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Short-lived jobs may exit before a scrape, so they push metrics there.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is PromQL? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Prometheus’s query language, used by dashboards such as Grafana.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which Prometheus component sends notifications such as email or PagerDuty? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Alertmanager.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What decides how much telemetry a system needs? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Its criticality.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does a mission-critical ML system need beyond full monitoring? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>An incident response plan and a 24-hour on-call rota.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does system monitoring cover? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Infrastructure, application and configuration, without knowing what the model computes or the data it handles.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why monitor the served model version? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>To tie a change in behaviour to a deployment.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does data monitoring cover? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Input data, feature distributions and model output, mainly for drift.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which monitoring layer is where silent errors happen? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Data monitoring.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name four input-data characteristics to monitor. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Row count or size, cardinality, distribution, data quality.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is data monitoring the first line of defence against drift? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It needs no labels, which often arrive late or never.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does business monitoring cover? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Business KPIs, predictive performance, A/B test results.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What problems did release days cause? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Many changes met at once: conflicts and bugs surfaced together, quality control and deployment were manual.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does continuous integration (CI) do? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Automatically checks each change before it merges into a long-living branch.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What happens to a change that fails CI? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It is rejected.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does a typical CI pipeline run? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Full test suite, image or package build, formatting, security and standards checks.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does continuous deployment (CD) do? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Automatically deploys merged code to the environment its branch targets.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the prerequisite for continuous deployment? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Passing CI.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the two usual steps of a CD pipeline? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Build the Docker image, deploy it.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does continuous delivery differ from continuous deployment? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Delivery keeps every change deployable but a person triggers production; deployment is automatic.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What triggers continuous deployment to acceptance in GitFlow? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A merge into develop that passed CI.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does frequent deployment through CD make telemetry more important? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Each deployment can change behaviour, and telemetry shows whether it did.</p>
+</div>
+</blockquote>
+<h2 id="links">Links<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#links" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Course:</strong> <a href="../../../Courses/EPRM/EPRM---Overview" class="internal alias" data-slug="Courses/EPRM/EPRM---Overview">Course overview</a></li>
+<li><strong>Previous lecture:</strong> <a href="../../../Courses/EPRM/Lectures/EPRM-L04---Deployment-Patterns" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L04---Deployment-Patterns">EPRM-L04 - Deployment Patterns</a> (the API and the training DAG being monitored here, <code>/health</code>, hot reload)</li>
+<li><strong>Earlier material this builds on:</strong> <a href="../../../Courses/EPRM/Lectures/EPRM-L03---Containerization-and-Software-Engineering-Processes" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L03---Containerization-and-Software-Engineering-Processes">EPRM-L03 - Containerization and Software Engineering Processes</a> (Dev, Acc, Prod; GitFlow; pull requests; integration tests in Compose) · <a href="../../../Courses/EPRM/Lectures/EPRM-L01---Data-Roles,-ML-Lifecycle,-Clean-Code-and-Unit-Testing" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L01---Data-Roles,-ML-Lifecycle,-Clean-Code-and-Unit-Testing">EPRM-L01 - Data Roles, ML Lifecycle, Clean Code and Unit Testing</a> (the MLOps loop, operations as maintenance, monitoring and firefighting)</li>
+<li><strong>Reading notes:</strong> <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">EPRM-Book Ch13 - Planning for Operations</a> · <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production">EPRM-Book Ch19 - Testing and Experimenting in Production</a></li>
+<li><strong>Concepts:</strong> <a href="../../../Concepts/ML-Monitoring" class="internal alias" data-slug="Concepts/ML-Monitoring">ML Monitoring</a> · <a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a> · <a href="../../../Concepts/CI-CD" class="internal" data-slug="Concepts/CI-CD">CI-CD</a> · <a href="../../../Concepts/Development,-Acceptance-and-Production-Environments" class="internal alias" data-slug="Concepts/Development,-Acceptance-and-Production-Environments">Development, Acceptance and Production Environments</a> · <a href="../../../Concepts/GitFlow" class="internal" data-slug="Concepts/GitFlow">GitFlow</a> · <a href="../../../Concepts/Unit-Testing" class="internal alias" data-slug="Concepts/Unit-Testing">Unit Testing</a> · <a href="../../../Concepts/Integration-Testing" class="internal alias" data-slug="Concepts/Integration-Testing">Integration Testing</a> · <a href="../../../Concepts/Docker" class="internal" data-slug="Concepts/Docker">Docker</a> · <a href="../../../Concepts/MLflow" class="internal" data-slug="Concepts/MLflow">MLflow</a> · <a href="../../../Concepts/Apache-Airflow" class="internal alias" data-slug="Concepts/Apache-Airflow">Apache Airflow</a> · <a href="../../../Concepts/MLOps" class="internal" data-slug="Concepts/MLOps">MLOps</a></li>
+<li><strong>Source:</strong> lecture slides, “Week 5: Telemetry &amp; CI/CD”, Kemal T. Yesilbek, 25 November 2026. The deck has no speaker notes, and the two live coding parts were not recorded, so this note covers neither. The logging code is from the slides. Slide references: Python logging levels, <a href="https://docs.python.org/3/library/logging.html#logging-levels" class="external">https://docs.python.org/3/library/logging.html#logging-levels<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; Prometheus metric types and architecture, <a href="https://prometheus.io/docs/concepts/metric_types/" class="external">https://prometheus.io/docs/concepts/metric_types/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://prometheus.io/docs/introduction/overview/" class="external">https://prometheus.io/docs/introduction/overview/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; Castelli, Chouliaras and Goldenberg, “Maturity Framework for Enhancing Machine Learning Quality” (2025), <a href="https://arxiv.org/abs/2502.15758" class="external">https://arxiv.org/abs/2502.15758<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; course pipelines, <a href="https://github.com/kemalty/uva-mlprod-code/actions" class="external">https://github.com/kemalty/uva-mlprod-code/actions<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>.</li>
+<li><strong>Readings:</strong> the Canvas “Week 5: Readings” page could not be checked. Christian Kästner, <em>Machine Learning in Production</em>, Chapters 13 and 19, were chosen as the chapters matching this lecture, not confirmed as the assigned readings: <a href="https://mlip-cmu.github.io/book/13-planning-for-operations.html" class="external">https://mlip-cmu.github.io/book/13-planning-for-operations.html<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, <a href="https://mlip-cmu.github.io/book/19-testing-and-experimenting-in-production.html" class="external">https://mlip-cmu.github.io/book/19-testing-and-experimenting-in-production.html<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>.</li>
+<li><strong>Further (used for the additions marked as from outside the course):</strong> Prometheus documentation, <a href="https://prometheus.io/docs/" class="external">https://prometheus.io/docs/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; GitHub Actions documentation, <a href="https://docs.github.com/en/actions" class="external">https://docs.github.com/en/actions<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; GitHub protected branches, <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" class="external">https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>.</li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-376" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#eprm-l05-telemetry-and-cicd" data-for="eprm-l05-telemetry-and-cicd">EPRM-L05: Telemetry and CI/CD</a></li><li class="depth-1"><a href="#is-it-still-working" data-for="is-it-still-working">Is it still working?</a></li><li class="depth-1"><a href="#why-ml-systems-need-telemetry" data-for="why-ml-systems-need-telemetry">Why ML systems need telemetry</a></li><li class="depth-1"><a href="#the-telemetry-toolbox" data-for="the-telemetry-toolbox">The telemetry toolbox</a></li><li class="depth-2"><a href="#logs" data-for="logs">Logs</a></li><li class="depth-2"><a href="#metrics" data-for="metrics">Metrics</a></li><li class="depth-2"><a href="#dashboards" data-for="dashboards">Dashboards</a></li><li class="depth-2"><a href="#alerts" data-for="alerts">Alerts</a></li><li class="depth-2"><a href="#how-the-pieces-fit-prometheus" data-for="how-the-pieces-fit-prometheus">How the pieces fit: Prometheus</a></li><li class="depth-1"><a href="#how-much-telemetry-do-you-need" data-for="how-much-telemetry-do-you-need">How much telemetry do you need?</a></li><li class="depth-1"><a href="#what-to-monitor" data-for="what-to-monitor">What to monitor</a></li><li class="depth-1"><a href="#cicd-changes-without-manual-deployments" data-for="cicd-changes-without-manual-deployments">CI/CD: changes without manual deployments</a></li><li class="depth-2"><a href="#recap-environments-and-gitflow" data-for="recap-environments-and-gitflow">Recap: environments and GitFlow</a></li><li class="depth-2"><a href="#from-release-days-to-releasing-as-you-code" data-for="from-release-days-to-releasing-as-you-code">From release days to releasing as you code</a></li><li class="depth-2"><a href="#ci-continuous-integration" data-for="ci-continuous-integration">CI: continuous integration</a></li><li class="depth-2"><a href="#cd-continuous-deployment" data-for="cd-continuous-deployment">CD: continuous deployment</a></li><li class="depth-2"><a href="#someone-has-to-run-the-pipelines" data-for="someone-has-to-run-the-pipelines">Someone has to run the pipelines</a></li><li class="depth-1"><a href="#how-the-two-halves-connect" data-for="how-the-two-halves-connect">How the two halves connect</a></li><li class="depth-1"><a href="#what-to-be-able-to-do" data-for="what-to-be-able-to-do">What to be able to do</a></li><li class="depth-1"><a href="#exam-questions" data-for="exam-questions">Exam questions</a></li><li class="depth-1"><a href="#flashcards" data-for="flashcards">Flashcards</a></li><li class="depth-1"><a href="#links" data-for="links">Links</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../../Concepts/Apache-Airflow" class="internal">Apache Airflow</a></li><li><a href="../../../Concepts/CI-CD" class="internal">CI-CD</a></li><li><a href="../../../Concepts/Data-Drift" class="internal">Data Drift</a></li><li><a href="../../../Concepts/Development,-Acceptance-and-Production-Environments" class="internal">Development, Acceptance and Production Environments</a></li><li><a href="../../../Concepts/Docker" class="internal">Docker</a></li><li><a href="../../../Concepts/GitFlow" class="internal">GitFlow</a></li><li><a href="../../../Concepts/Integration-Testing" class="internal">Integration Testing</a></li><li><a href="../../../Concepts/ML-Monitoring" class="internal">ML Monitoring</a></li><li><a href="../../../Concepts/MLOps" class="internal">MLOps</a></li><li><a href="../../../Concepts/MLflow" class="internal">MLflow</a></li><li><a href="../../../Concepts/Unit-Testing" class="internal">Unit Testing</a></li><li><a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal">EPRM-Book Ch13 - Planning for Operations</a></li><li><a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal">EPRM-Book Ch19 - Testing and Experimenting in Production</a></li><li><a href="../../../Courses/EPRM/EPRM---Exam-Questions" class="internal">EPRM - Exam Questions</a></li><li><a href="../../../Courses/EPRM/EPRM---Flashcards" class="internal">EPRM - Flashcards</a></li><li><a href="../../../Courses/EPRM/EPRM---Overview" class="internal">EPRM - Overview</a></li><li><a href="../../../Courses/EPRM/" class="internal">Engineering Production-Ready ML/AI Systems</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://github.com/jackyzha0/quartz">GitHub</a></li><li><a href="https://discord.gg/cRFFHYye7t">Discord Community</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript.js?v=mx3gccy6" type="module" data-persist="true"></script></html>

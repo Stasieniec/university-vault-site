@@ -56,3 +56,4 @@ Giovanni Sileno presents it as a cleaner template than the [[BDI Model]], whose 
 ## Appears In
 
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]]
+- [[AGAI-L07a - How Agents Decide]]

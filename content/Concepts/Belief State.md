@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [belief state, belief MDP, belief distribution]
-course: [RL]
+course: [RL, AGAI]
 tags: [foundations, exam-topic]
 status: complete
 ---
@@ -11,6 +11,9 @@ status: complete
 > [!definition] Belief State
 > A **belief state** $b_t$ is a probability distribution over the hidden states of a [[POMDP]], representing the agent's uncertainty about which state it is in given its history of observations and actions:
 > $$b_t(x) = \Pr(X_t = x \mid H_t = h_t)$$
+
+> [!note] Logical agents: a belief state as a set
+> In logic-based (knowledge-based) agents, as in Russell and Norvig's chapter on logical agents, a belief state is the **set** of world states the agent considers possible given what it has perceived. Adding probabilities over that set gives the distribution above. See [[Knowledge-Based Agent]].
 
 ## Bayesian Update
 
@@ -74,3 +77,4 @@ After enough consistent observations, the agent becomes confident enough to open
 
 - [[RL-L13 - Partial Observability]]
 - [[RL-Book Ch17 - Frontiers]] (§17.3)
+- [[AGAI-L07a - How Agents Decide]] (belief state as a set of possible worlds)

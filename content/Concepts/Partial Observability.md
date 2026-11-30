@@ -46,3 +46,6 @@ Three approaches (from least to most approximate):
 
 - [[RL-L13 - Partial Observability]]
 - [[RL-Book Ch17 - Frontiers]] (§17.3)
+- [[AGAI-L07a - How Agents Decide]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]

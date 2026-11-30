@@ -80,3 +80,4 @@ This gives exponentially decaying weights to old rewards (more weight on recent)
 - [[RL-L01 - Intro, MDPs & Bandits]]
 - [[RL-Book Ch2 - Multi-Armed Bandits]]
 - [[RL-ES01 - Exercise Set Week 1]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]

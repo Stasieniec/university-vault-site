@@ -64,3 +64,5 @@ with DAG(
 ## Appears In
 
 - [[EPRM-L04 - Deployment Patterns]]
+- [[EPRM-L05 - Telemetry and CI-CD]]
+- [[EPRM-Book Ch13 - Planning for Operations]]

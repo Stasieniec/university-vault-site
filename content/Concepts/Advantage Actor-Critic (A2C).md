@@ -109,3 +109,4 @@ Loop until converged:
 - [[RL-L09 - Policy Gradient Methods]]
 - [[RL-L10 - Advanced Policy Search]]
 - [[AGAI-L04 - Deep RL and Intro to Deep MARL]]
+- [[AGAI-L09 - Agentic Retrieval]]

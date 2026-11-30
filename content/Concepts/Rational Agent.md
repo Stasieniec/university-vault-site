@@ -67,3 +67,4 @@ The expectation is the point: rationality maximises **expected** performance, gi
 - [[AGAI-Book Ch2 - Intelligent Agents]]
 - [[AGAI-Lab01 - Simple Agents, Complex Dynamics]]
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]] (Newell's knowledge level; rationality as explicit reasons against intelligence)
+- [[AGAI-L07a - How Agents Decide]]

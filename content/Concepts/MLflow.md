@@ -54,3 +54,5 @@ with mlflow.start_run():
 
 - [[EPRM-L03 - Containerization and Software Engineering Processes]]
 - [[EPRM-L04 - Deployment Patterns]] (feature state logged with the model, loading the latest run in an API)
+- [[EPRM-L05 - Telemetry and CI-CD]]
+- [[EPRM-Book Ch13 - Planning for Operations]]

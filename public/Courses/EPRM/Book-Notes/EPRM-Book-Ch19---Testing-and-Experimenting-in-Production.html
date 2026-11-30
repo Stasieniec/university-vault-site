@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>EPRM-Book Ch19 - Testing and Experimenting in Production — notes.swasilewski.com</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Archivo:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=IBM Plex Mono:wght@400;500;600&amp;display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Study Notes"/><meta property="og:title" content="EPRM-Book Ch19 - Testing and Experimenting in Production — notes.swasilewski.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="EPRM-Book Ch19 - Testing and Experimenting in Production — notes.swasilewski.com"/><meta name="twitter:description" content="EPRM-Book Ch19: Testing and Experimenting in Production In short Offline tests can never cover every input or condition a real system meets, so most ML systems are also tested in production (online testing)."/><meta property="og:description" content="EPRM-Book Ch19: Testing and Experimenting in Production In short Offline tests can never cover every input or condition a real system meets, so most ML systems are also tested in production (online testing)."/><meta property="og:image:alt" content="EPRM-Book Ch19: Testing and Experimenting in Production In short Offline tests can never cover every input or condition a real system meets, so most ML systems are also tested in production (online testing)."/><meta property="twitter:domain" content="notes.swasilewski.com"/><meta property="og:url" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production"/><meta property="twitter:url" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="EPRM-Book Ch19: Testing and Experimenting in Production In short Offline tests can never cover every input or condition a real system meets, so most ML systems are also tested in production (online testing)."/><meta name="generator" content="Quartz"/><link href="../../../index.css?v=mx3gccy6" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvdXNlci91bml2ZXJzaXR5LXZhdWx0LXNpdGUvcXVhcnR6L2NvbXBvbmVudHMvc3R5bGVzIiwic291cmNlcyI6WyJtZXJtYWlkLmlubGluZS5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFHRjtFQUNFOzs7QUFLRjtFQUNFO0VBQ0E7OztBQUlKO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTs7QUFJRjtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5leHBhbmQtYnV0dG9uIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbG9hdDogcmlnaHQ7XG4gIHBhZGRpbmc6IDAuNHJlbTtcbiAgbWFyZ2luOiAwLjNyZW07XG4gIHJpZ2h0OiAwOyAvLyBOT1RFOiByaWdodCB3aWxsIGJlIHNldCBpbiBtZXJtYWlkLmlubGluZS50c1xuICBjb2xvcjogdmFyKC0tZ3JheSk7XG4gIGJvcmRlci1jb2xvcjogdmFyKC0tZGFyayk7XG4gIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWxpZ2h0KTtcbiAgYm9yZGVyOiAxcHggc29saWQ7XG4gIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgb3BhY2l0eTogMDtcbiAgdHJhbnNpdGlvbjogMC4ycztcblxuICAmID4gc3ZnIHtcbiAgICBmaWxsOiB2YXIoLS1saWdodCk7XG4gICAgZmlsdGVyOiBjb250cmFzdCgwLjMpO1xuICB9XG5cbiAgJjpob3ZlciB7XG4gICAgY3Vyc29yOiBwb2ludGVyO1xuICAgIGJvcmRlci1jb2xvcjogdmFyKC0tc2Vjb25kYXJ5KTtcbiAgfVxuXG4gICY6Zm9jdXMge1xuICAgIG91dGxpbmU6IDA7XG4gIH1cbn1cblxucHJlIHtcbiAgJjpob3ZlciA+IC5leHBhbmQtYnV0dG9uIHtcbiAgICBvcGFjaXR5OiAxO1xuICAgIHRyYW5zaXRpb246IDAuMnM7XG4gIH1cbn1cblxuI21lcm1haWQtY29udGFpbmVyIHtcbiAgcG9zaXRpb246IGZpeGVkO1xuICBjb250YWluOiBsYXlvdXQ7XG4gIHotaW5kZXg6IDk5OTtcbiAgbGVmdDogMDtcbiAgdG9wOiAwO1xuICB3aWR0aDogMTAwdnc7XG4gIGhlaWdodDogMTAwdmg7XG4gIG92ZXJmbG93OiBoaWRkZW47XG4gIGRpc3BsYXk6IG5vbmU7XG4gIGJhY2tkcm9wLWZpbHRlcjogYmx1cig0cHgpO1xuICBiYWNrZ3JvdW5kOiByZ2JhKDAsIDAsIDAsIDAuNSk7XG5cbiAgJi5hY3RpdmUge1xuICAgIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgfVxuXG4gICYgPiAjbWVybWFpZC1zcGFjZSB7XG4gICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICB0b3A6IDUwJTtcbiAgICBsZWZ0OiA1MCU7XG4gICAgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTUwJSwgLTUwJSk7XG4gICAgaGVpZ2h0OiA4MHZoO1xuICAgIHdpZHRoOiA4MHZ3O1xuICAgIG92ZXJmbG93OiBoaWRkZW47XG5cbiAgICAmID4gLm1lcm1haWQtY29udGVudCB7XG4gICAgICBwb3NpdGlvbjogcmVsYXRpdmU7XG4gICAgICB0cmFuc2Zvcm0tb3JpZ2luOiAwIDA7XG4gICAgICB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC4xcyBlYXNlO1xuICAgICAgb3ZlcmZsb3c6IHZpc2libGU7XG4gICAgICBtaW4taGVpZ2h0OiAyMDBweDtcbiAgICAgIG1pbi13aWR0aDogMjAwcHg7XG5cbiAgICAgIHByZSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgfVxuXG4gICAgICBzdmcge1xuICAgICAgICBtYXgtd2lkdGg6IG5vbmU7XG4gICAgICAgIGhlaWdodDogYXV0bztcbiAgICAgIH1cbiAgICB9XG5cbiAgICAmID4gLm1lcm1haWQtY29udHJvbHMge1xuICAgICAgcG9zaXRpb246IGFic29sdXRlO1xuICAgICAgYm90dG9tOiAyMHB4O1xuICAgICAgcmlnaHQ6IDIwcHg7XG4gICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgZ2FwOiA4cHg7XG4gICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgICAgYm94LXNoYWRvdzogMCAycHggNHB4IHJnYmEoMCwgMCwgMCwgMC4xKTtcbiAgICAgIHotaW5kZXg6IDI7XG5cbiAgICAgIC5tZXJtYWlkLWNvbnRyb2wtYnV0dG9uIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XG4gICAgICAgIHdpZHRoOiAzMnB4O1xuICAgICAgICBoZWlnaHQ6IDMycHg7XG4gICAgICAgIHBhZGRpbmc6IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgICAgY29sb3I6IHZhcigtLWRhcmspO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgICAgZm9udC1zaXplOiAxNnB4O1xuICAgICAgICBmb250LWZhbWlseTogdmFyKC0tYm9keUZvbnQpO1xuICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4ycyBlYXNlO1xuXG4gICAgICAgICY6aG92ZXIge1xuICAgICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIH1cblxuICAgICAgICAmOmFjdGl2ZSB7XG4gICAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7XG4gICAgICAgIH1cblxuICAgICAgICAvLyBTdHlsZSB0aGUgcmVzZXQgYnV0dG9uIGRpZmZlcmVudGx5XG4gICAgICAgICY6bnRoLWNoaWxkKDIpIHtcbiAgICAgICAgICB3aWR0aDogYXV0bztcbiAgICAgICAgICBwYWRkaW5nOiAwIDEycHg7XG4gICAgICAgICAgZm9udC1zaXplOiAxNHB4O1xuICAgICAgICB9XG4gICAgICB9XG4gICAgfVxuICB9XG59XG4iXX0= */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript.js?v=mx3gccy6" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json?v=mx3gccy6").then(data => data.json())</script><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://notes.swasilewski.com/index.xml"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production-og-image.webp"/><meta property="og:image:url" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production-og-image.webp"/><meta name="twitter:image" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production-og-image.webp"/><meta property="og:image:type" content="image/.webp"/></head><body data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../../..">Study Notes</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-528"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-528" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/">Courses</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/EPRM/">Engineering Production Ready ML/AI Systems</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/EPRM/Book-Notes/">Book Notes</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>EPRM Book Ch19   Testing and Experimenting in Production</a></div></nav><h1 class="article-title">EPRM-Book Ch19 - Testing and Experimenting in Production</h1><p show-comma="true" class="content-meta"><time datetime="2026-11-30T15:57:53.859Z">Nov 30, 2026</time><span>20 min read</span></p></div></div><article class="popover-hint"><h1 id="eprm-book-ch19-testing-and-experimenting-in-production">EPRM-Book Ch19: Testing and Experimenting in Production<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#eprm-book-ch19-testing-and-experimenting-in-production" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In short </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>Offline tests can never cover every input or condition a real system meets, so most ML systems are also tested <strong>in production</strong> (online testing). Production data is the ultimate unseen, representative test set, which avoids the pitfalls of offline evaluation, but mistakes reach real users and it needs well-designed <strong>telemetry</strong>. System success (sales, active users) is easy to measure; <strong>model quality</strong> is hard, because you need to know what the right prediction was, and Christian Kästner lists the usual ways to find out: wait and see, label samples, ask users, let them complain, record their corrections, watch their reactions, run the model in the shadow. On top of telemetry you can <strong>experiment</strong>: <strong>A/B tests</strong> compare variants on randomly split users with proper statistics, <strong>canary releases</strong> roll a release out gradually and roll it back if telemetry says it is worse, and shadow releases, blue/green deployments and chaos engineering complete the toolkit. Experiment responsibly: small blast radius, fast rollback, and remember the users are real people.</p>
+<p>Chosen as the chapter matching <a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>, which covers the monitoring toolbox and names model performance and A/B results as business monitoring; not confirmed as an assigned week 5 reading.</p>
+</div>
+</blockquote>
+<p>The chapter’s running example: a video-conferencing company (not the market leader) adds <strong>automatic meeting minutes</strong>. On top of existing transcription, a large language model identifies topics, decisions and action items. Parity with competitors needs only a summary, but the team plans more: matching parts of the meeting to agenda items, recording who argued for and against what, scheduling follow-up meetings and filing action items in a ticket system.</p>
+<h2 id="testing-in-production-has-a-long-history">Testing in production has a long history<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#testing-in-production-has-a-long-history" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Offline testing (unit tests, simulated environments, testers in a lab) matters, but (as the computer scientist Edsger Dijkstra put it) testing shows the presence of bugs, never their absence, and no test environment covers everything users do. Production testing grew in steps:</p>
+<ul>
+<li><strong>Alpha and beta tests:</strong> users knowingly try a pre-release version, early (alpha) or near release (beta). Today waitlists (DALL-E, ChatGPT) do the same job and double as marketing.</li>
+<li><strong>Crash reports and client-side telemetry:</strong> software uploads stack traces and configuration when it crashes, then usage data of all kinds (features used, time on screens). Desktop apps usually let users opt out.</li>
+<li><strong>Server logs:</strong> web applications see user behaviour on the server, usually covered only by a privacy policy. Monitoring grew from CPU and memory to application-level numbers such as concurrent users.</li>
+<li><strong>Experiments in production:</strong> show a changed variant to some users and compare behaviour (A/B tests), or roll out releases incrementally to catch problems (canary releases). Large companies run hundreds of experiments in parallel.</li>
+<li><strong>Chaos engineering:</strong> deliberately injecting faults in production (see below).</li>
+</ul>
+<h2 id="measuring-system-success">Measuring system success<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#measuring-system-success" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Most organisational goals are measured in money: licences sold, commissions, ad revenue, and trends in them as leading indicators. Less direct measures follow how users interact: active users, number of calls, returning users, engagement, satisfaction survey scores. These are <strong>key performance indicators</strong> in management terms, and none can be evaluated well offline. Most are easy to collect from sales records, databases, logs and surveys.</p>
+<p>It is far easier to measure the success of the whole system than to attribute it to one component. None of the measures above says whether meeting summaries are useful. You can design <strong>feature-level</strong> measures: how many users enable summaries, how many keep reading them after the first try, how they rate them in surveys.</p>
+<p>Measures differ in <strong>latency</strong> (how long a measure takes to react). Better summaries may show up in subscriptions only after weeks or months, while time spent reading summaries reacts within minutes. With enough users, even small changes in fast measures are visible.</p>
+<h2 id="measuring-model-quality-in-production">Measuring model quality in production<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#measuring-model-quality-in-production" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>For ML, production has one big advantage: <strong>production data is the ultimate unseen test data</strong>. It is representative by definition, it did not exist at training time, so leakage and bad splits cannot affect it, and under <a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a> it always reflects the current distribution.</p>
+<p>The hard question is <strong>what the right prediction would have been</strong>. Determining correctness is much harder than measuring system success and usually takes creativity. The common patterns:</p>
+<ul>
+<li><strong>Wait and see:</strong> when predicting the future (weather, a game’s winner, ticket prices), wait and record what happened. Results come late, and a prediction can influence its own outcome: predicting rising ticket prices makes people buy, which raises prices.</li>
+<li><strong>Crowd-source labels:</strong> if training data was labelled by crowd workers or experts, label a random sample of production data the same way. Works wherever labelling worked before, but costs money continuously and may raise privacy concerns.</li>
+<li><strong>Prompt users:</strong> ask whether a prediction was right (“were these action items correct?”), for a tiny fraction of predictions, or ask about satisfaction in general.</li>
+<li><strong>Allow users to complain:</strong> a lightweight “inaccurate”, “too long”, “not useful” button. Less intrusive, but you only see a rate of reported problems, never positive feedback. Still enough to track quality over time or compare two models.</li>
+<li><strong>Record corrections:</strong> users who edit the summary before sharing it show where the model was wrong and what the right answer was. Noisy: unedited output is not necessarily correct, and some edits add information unrelated to model errors.</li>
+<li><strong>Observe user reactions:</strong> a user who stops sharing generated minutes and writes them by hand is probably unhappy; one who restates an action item may have seen it misrecognised; a viewer who finishes a recommended film got a better recommendation than one who quits after minutes.</li>
+<li><strong>Shadow execution:</strong> if the model will replace a human, let it predict on production data without using its predictions, and compare with what the human did. Common for autonomous driving: the system proposes actions while the human drives. For meeting minutes: check whether the user creates the follow-up meetings the model would have scheduled.</li>
+</ul>
+<p>More examples from the chapter, to show the range:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>System</th><th>Telemetry</th></tr></thead><tbody><tr><td>Home value prediction</td><td>wait and see (accurate, slow); expert valuation (expensive)</td></tr><tr><td>Profanity filter on a blog</td><td>users complain about both kinds of mistake</td></tr><tr><td>Cancer prognosis from imaging</td><td>wait and see via medical records; how often radiologists overrule it</td></tr><tr><td>Automated music playlist</td><td>plays, skips, favourites</td></tr><tr><td>Friend tagging in photos</td><td>corrections in a good interface, helped by gamification</td></tr><tr><td>Emergency braking in an autonomous train</td><td>shadow execution against the driver; operator interventions; expert review</td></tr></tbody></table></div>
+<p><strong>Trade-offs.</strong> Telemetry designs differ in <strong>accuracy</strong>, <strong>reliability</strong>, <strong>cost</strong> and <strong>latency</strong>. Some give the true answer for every prediction or a sample; many give only a signal that correlates with accuracy (corrections, shares); some see only a subset of problems; some come free as a by-product, others need labelling budgets; some arrive in seconds, others in weeks. Production measures are therefore often proxies that cannot be compared directly with test-set accuracy, but they are good enough to <strong>compare models in the same environment and follow trends over time</strong>. Teams usually track several partial measures, each noisy, and read them together. Tracked per subpopulation, a correction rate’s absolute value means little, but a sudden jump in one group stands out: a big improvement after an update, or a problem such as a silent change in the input data’s format (schema drift).</p>
+<p><strong>Evaluation data is also training data.</strong> Labels collected in production, even partial or approximate, can train the next model (weak supervision, popularised by the Snorkel tool, learns from many low-quality labels). This drives the <strong>machine-learning flywheel</strong>: better product, more users, more data, better models, better product.</p>
+<h2 id="designing-telemetry-and-quality-measures">Designing telemetry and quality measures<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#designing-telemetry-and-quality-measures" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Each system needs custom telemetry. Kästner defines a measure in three parts:</p>
+<ol>
+<li><strong>Measure:</strong> the quality of interest, such as accuracy, recall or mean squared error, or a proxy such as the share of predictions corrected by users within an hour.</li>
+<li><strong>Data collection:</strong> what telemetry is collected and how: corrections from activity logs, five-star ratings, complaint counts, follow-up meetings in the calendar; and whether it is sampled, anonymised or aggregated.</li>
+<li><strong>Operationalisation:</strong> how the measure is computed from the data. Counting complaints is easy; a correction rate that means “bad summary” must separate real corrections from users adding notes about things discussed after the meeting.</li>
+</ol>
+<p>For proxies especially, writing this down is what lets anyone interpret the number correctly.</p>
+<p><strong>Implementing it</strong> uses the observability infrastructure of <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">EPRM-Book Ch13 - Planning for Operations</a>. Developers add code that produces telemetry: log events through a logging library (loguru and log4j add timestamps and severity levels and write to files; client devices may send logs to a server later), or record numbers with Prometheus counters and histograms (<a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>). In the meeting example, the server logs each language-model call with a pointer to its transcript, and the web editor reports each edit to a summary.</p>
+<p>Analyses are <strong>time-series</strong> and run over <strong>sliding windows</strong>, so the measure tracks the current state and a change shows up quickly: corrections in the last thirty minutes, average inference latency over the last five. Observability tools express them as declarative queries. Results go on dashboards such as Grafana, with alerts on thresholds.</p>
+<p><strong>Scaling telemetry.</strong> Telemetry can stress networks, storage and analysis. Decide how much to collect and how long to keep it: <strong>sample</strong> a subset, or store <strong>extracted features</strong> instead of raw inputs (no one wants to keep all raw video from every call). Rare events or uneven subpopulations may need adaptive sampling. Old data can go to a data lake or be dropped after the monitoring window, say two months.</p>
+<p><strong>Privacy.</strong> Telemetry contains user data: a log of edits to meeting summaries holds excerpts of meetings. Sometimes the right choice is not to collect it, even if it would be useful. Zoom, for example, retracted a policy change allowing training on customer data after a public backlash. Federated learning keeps models and data on devices (smart keyboards), which limits telemetry, often to anonymised aggregates.</p>
+<h2 id="architecture-and-interface-shape-telemetry">Architecture and interface shape telemetry<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#architecture-and-interface-shape-telemetry" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>Deployment architecture.</strong> A server-based system already has the data; a dashcam app that detects dangerous driving will not upload all its video. Devices with slow, expensive or missing connections can collect telemetry locally, compress or analyse it, and upload occasionally, trading data volume, computation and delay.</p>
+<p><strong>User-interface design.</strong> Prompting users is intrusive; observing behaviour (edits, clicks) is less accurate but far more plentiful. The interface decides what you can observe. Summaries emailed to the host give almost nothing beyond a survey link; summaries in a web editor that links each part to the recording and makes proofreading easy invite corrections that become telemetry. Easy correction, notifications and gamification (points for most corrections) do the same for photo tags.</p>
+<h2 id="experimenting-in-production">Experimenting in production<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#experimenting-in-production" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>With telemetry in place you can change things on purpose and watch the reaction. Experiments find what intuition misses: a small change to how Bing showed ads raised revenue by about 12 percent without hurting engagement, and it was one of thousands of experiments that year, few with strong results. For meeting minutes, which prompts work best is far from obvious, and production allows far more trials than manually checking a few examples.</p>
+<h3 id="ab-experiments">A/B experiments<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#ab-experiments" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Medical and psychology experiments split participants into a <strong>treatment</strong> group and a <strong>control</strong> group and compare outcomes; recruiting enough comparable participants is hard and expensive. An online service with many users has them already: split current users, show the groups different versions, and you may have thousands or millions of participants at no recruitment cost. (Companies rarely ask consent, and there is no government oversight comparable to research ethics in academia; it is common practice regardless.) Large random groups make imbalance unlikely and detect small effects, and more users make more experiments possible: another flywheel. Controlled experiments in production are called <strong>A/B experiments</strong>. See also <a href="../../../Concepts/Online-and-Offline-Evaluation" class="internal alias" data-slug="Concepts/Online-and-Offline-Evaluation">Online and Offline Evaluation</a>.</p>
+<p><strong>Three ingredients:</strong></p>
+<ol>
+<li>
+<p><strong>Variants.</strong> Either deploy two versions and route users at the network level with a <strong>load balancer</strong>, or put both in one application behind a <strong>feature flag</strong>: a boolean that picks one of two code paths, enabled per user. Flags should be tracked, documented and removed after the experiment.</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>if features.enabled(userId, &quot;new_model_experiment5&quot;):</span></span>
+<span data-line><span>    new feature extraction; predict with the new model</span></span>
+<span data-line><span>else:</span></span>
+<span data-line><span>    old feature extraction; predict with the old model</span></span></code></pre></figure>
+</li>
+<li>
+<p><strong>Mapping users to variants.</strong> <strong>Random</strong> assignment avoids biased groups (all the most active users in one). <strong>Stable</strong> assignment keeps a user in the same group across page reloads. A hash does both: <code>hash(userId) % 100 &lt; 10</code> selects a stable 10 percent. Samples can be stratified: 50 percent of beta users, 90 percent of internal developers (“dogfooding”), 0.1 percent of normal users. Without accounts, try to recognise repeat users, for example by IP address.</p>
+</li>
+<li>
+<p><strong>Telemetry per variant.</strong> Every measured action must be traceable to its group: through the user-to-variant mapping, or by writing the variant into each logged event.</p>
+</li>
+</ol>
+<p><strong>Statistics.</strong> Raw comparisons mislead. If 15 percent of 2,158 control users correct their minutes against 10 percent of 20 treatment users, the apparent one-third improvement could be noise. The more samples per group and the larger the difference, the more confident you can be; with groups of tens of thousands (0.5 percent of a big user base), tiny effects become detectable. The <strong>t-test</strong> is the common check that two samples differ beyond chance; its assumptions matter little with the large samples A/B tests have. Dashboards show effect size and confidence. Overlapping experiments need designs that detect interaction effects (two experiments together changing behaviour in a way neither does alone), or each user in at most one experiment.</p>
+<p><strong>Minimising exposure.</strong> Put as few users in the treatment as needed, since a bad variant (wrong follow-up meetings, misreported decisions) annoys or harms them; but smaller effects need more participants. Run long enough to cover daily and weekly cycles and get past <strong>novelty effects</strong> (users engage with something just because it is new); many practitioners suggest at least a week. Power analysis (calculating how many users are needed to detect an effect of a given size) gives sample sizes in theory; in practice people use about 0.5 to 10 percent of users and run until results are significant. Big companies run hundreds of experiments without exposing more than 1 percent of users to any one.</p>
+<p><strong>Infrastructure.</strong> A few feature flags, a hard-coded mapping and a t-test are enough to start. Investing in infrastructure makes experimenting easy and frequent; vendors call this <strong>continuous experimentation</strong>, by analogy with CI/CD. Services such as LaunchDarkly, split.io and Flagsmith manage flags, show results, end experiments when results are confident or problems appear, and adjust group sizes.</p>
+<h3 id="canary-releases">Canary releases<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#canary-releases" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The name comes from canaries carried into coal mines: more sensitive to carbon monoxide, they died before the gas reached levels lethal to miners. A <strong>canary release</strong> uses the A/B infrastructure as a safety net for a change you intend to ship. The release goes first to a small treatment group; if telemetry (with the same statistics) says it performs worse, it is rolled back and everyone returns to the old version; if it performs as well or better, it goes to more users. A typical path: internal users, beta users and under 1 percent of normal users, then 5 percent, 20 percent, everyone. The whole process can be automated. The worst problems surface early, and smaller degradations surface before everyone is affected.</p>
+<p>Technically it is the same machinery as A/B testing (feature flags or load balancers, treatment and control groups, telemetry), with one difference: the user-to-variant mapping changes over time depending on the results. This links telemetry to the continuous deployment covered in the lecture (<a href="../../../Concepts/CI-CD" class="internal" data-slug="Concepts/CI-CD">CI-CD</a>).</p>
+<h3 id="other-experiments">Other experiments<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#other-experiments" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>Shadow release:</strong> run old and new side by side, show users only the old one’s output. Shows whether the new one is stable, fast and affordable, how often the two models agree, and, if some labels arrive, which is more accurate. Used for autonomous driving against human drivers.</li>
+<li><strong>Blue/green deployment:</strong> both versions are deployed, and a load balancer or feature flag switches <strong>all</strong> traffic to the new one at once. Avoids running mixed versions in parallel, but exposes everyone to any problem.</li>
+<li><strong>Chaos engineering:</strong> deliberately inject faults in production and watch the effect through telemetry. Netflix’s tool takes down servers and checks whether users’ streams were interrupted, testing robustness at a realism no test environment matches. Extended to ML, it tests the infrastructure: would we notice if a stale model were released? Would quality suffer if the model were 10 percent less accurate or 15 percent slower?</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th></th><th>Who sees the new version</th><th>Purpose</th></tr></thead><tbody><tr><td>A/B experiment</td><td>a random share, fixed</td><td>learn whether a change improves things</td></tr><tr><td>Canary release</td><td>a growing share, or none after rollback</td><td>ship safely</td></tr><tr><td>Shadow release</td><td>nobody</td><td>test stability and agreement</td></tr><tr><td>Blue/green</td><td>everyone at once</td><td>clean switch, no mixed versions</td></tr></tbody></table></div>
+<h2 id="experimenting-responsibly">Experimenting responsibly<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#experimenting-responsibly" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Minimise the blast radius:</strong> plan experiments so bad outcomes stay limited; test offline first and keep treatment groups at the needed minimum; isolate chaos experiments to few users or subsystems.</li>
+<li><strong>Change deployments fast:</strong> aborting a release or sending all treatment traffic back must be quick, which needs well-tested operations infrastructure (automation, versioning, containers, load balancers).</li>
+<li><strong>Automate:</strong> an on-call operator hunting for the right rollback script can make things worse; automation also ends experiments once results are confident and starts the next.</li>
+<li><strong>Remember the users are real people.</strong> Experiments can harm users despite safeguards. Heavy A/B optimisation of a single measure such as ad clicks or engagement can find manipulative designs that exploit human biases and foster addiction; engagement-optimised social media feeds outrage and polarisation, and A/B tests favour infinite scrolling. Use a diverse set of outcome measures including user goals, and consider ethics reviews and research-ethics principles (respect for persons, beneficence and justice, from the Belmont Report).</li>
+</ul>
+<h2 id="what-to-be-able-to-do">What to be able to do<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-be-able-to-do" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>Explain why production is the best test data for a model, and what makes testing there risky.</li>
+<li>Distinguish system success measures from model quality measures, and explain why the second is harder.</li>
+<li>Describe the seven ways of learning prediction correctness in production and pick suitable ones for a system.</li>
+<li>Define a quality measure through measure, data collection and operationalisation.</li>
+<li>Explain sampling and privacy concerns in telemetry, and how architecture and interface design shape it.</li>
+<li>Describe the three ingredients of an A/B experiment, stable random assignment, and why statistics and exposure limits matter.</li>
+<li>Explain canary releases, shadow releases, blue/green deployments and chaos engineering, and how they differ.</li>
+<li>State the principles of responsible experimentation.</li>
+</ul>
+<h2 id="flashcards">Flashcards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#flashcards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is production data the best test data for a model? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It is unseen and representative by definition, and always reflects the current distribution.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the main risk of testing in production? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Quality problems reach real users and can cause real harm.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does chaos engineering do? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Deliberately injects faults, like killing servers, and observes the effect via telemetry.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is model quality harder to measure in production than system success? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>You need to know what the correct prediction would have been.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why track fast measures such as time spent reading summaries, besides subscriptions? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Subscriptions react in weeks or months; behaviour measures react in minutes.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why design feature-level success measures? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>System success is hard to attribute to one component, such as meeting summaries.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the wait-and-see strategy? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>For predictions about the future, record the actual outcome later and compare.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a weakness of wait and see besides delay? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The prediction can influence the outcome it predicts.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the costs of crowd-sourcing labels for production data? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Continuous labelling expense and possible privacy concerns.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does a complaint button never tell you about model quality? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Positive feedback.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why are recorded corrections a noisy quality signal? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Unedited output may still be wrong, and edits may add unrelated information.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does shadow execution differ from a shadow release? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Shadow execution compares the model with a human’s decisions; a shadow release compares new and old model.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>On which four dimensions do telemetry designs trade off? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Accuracy, reliability, cost, latency.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are proxy quality measures in production good for, if not absolute accuracy? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Comparing models in the same environment and following trends.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the machine-learning flywheel? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Better product, more users, more data, better models, better product.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What three parts define a quality measure, per Kästner? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Measure, data collection, operationalisation.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why do telemetry analyses use sliding windows? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>So the measure tracks the current state and a change shows up quickly.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How can you reduce telemetry volume? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Sample a subset, or store extracted features instead of raw data.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How can interface design improve model-quality telemetry? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Making corrections easy turns user behaviour into quality signals.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the three ingredients of an A/B experiment? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Variants, a user-to-variant mapping, telemetry per variant.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a feature flag? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A boolean switching between code paths, enabled per user.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why should A/B assignment be both random and stable? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Random avoids biased groups; stable keeps users in one variant across visits.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does hashing the user ID help A/B assignment? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It gives a stable, effectively random group, like hash mod 100 below 10.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In an A/B test, why is a 10 percent correction rate among 20 treatment users against 15 percent among 2,158 controls weak evidence? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The treatment group is too small; the difference may be noise.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which statistical test is common for A/B results? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The t-test.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a novelty effect? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Users engage with a feature just because it is new.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How long do practitioners often suggest running an A/B test? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>At least a week.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is continuous experimentation? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Infrastructure that makes running production experiments routine, by analogy with CI/CD.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a canary release? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A release shown to a small group first, widened or rolled back based on telemetry.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does a canary release differ technically from an A/B test? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Its user-to-variant mapping changes over time with the results.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a shadow release? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The new version runs in parallel but users only see the old one’s output.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a blue/green deployment? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Both versions deployed, all traffic switched to the new one at once.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the downside of blue/green over canary? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Every user is exposed to problems at once.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does &quot;minimise the blast radius&quot; mean? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Plan experiments so bad outcomes affect as few users as possible.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why can heavy A/B optimisation be harmful? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Optimising one measure like engagement can find manipulative, addictive designs.</p>
+</div>
+</blockquote>
+<h2 id="links">Links<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#links" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Course:</strong> <a href="../../../Courses/EPRM/EPRM---Overview" class="internal alias" data-slug="Courses/EPRM/EPRM---Overview">Course overview</a></li>
+<li><strong>Lecture:</strong> <a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a> (the telemetry toolbox, system, data and business monitoring, CI/CD)</li>
+<li><strong>Previous chapter used for this week:</strong> <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations">EPRM-Book Ch13 - Planning for Operations</a> (observability infrastructure, automated deployments)</li>
+<li><strong>Earlier reading by the same author:</strong> <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model">EPRM-Book Ch10 - Deploying a Model</a> (why experimenting is easier server-side)</li>
+<li><strong>Concepts:</strong> <a href="../../../Concepts/ML-Monitoring" class="internal alias" data-slug="Concepts/ML-Monitoring">ML Monitoring</a> · <a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a> · <a href="../../../Concepts/CI-CD" class="internal" data-slug="Concepts/CI-CD">CI-CD</a> · <a href="../../../Concepts/Online-and-Offline-Evaluation" class="internal alias" data-slug="Concepts/Online-and-Offline-Evaluation">Online and Offline Evaluation</a> · <a href="../../../Concepts/MLOps" class="internal" data-slug="Concepts/MLOps">MLOps</a></li>
+<li><strong>Source:</strong> Christian Kästner, <em>Machine Learning in Production: From Models to Products</em> (MIT Press), Chapter 19 “Testing and Experimenting in Production”, online edition, <a href="https://mlip-cmu.github.io/book/19-testing-and-experimenting-in-production.html" class="external">https://mlip-cmu.github.io/book/19-testing-and-experimenting-in-production.html<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> (CC BY-NC-ND 4.0). The feature-flag sketch is adapted from the chapter. Chosen as the chapter matching the week 5 lecture; the Canvas readings page was not checked.</li>
+<li><strong>Further (cited in the chapter):</strong> Kohavi, Tang and Xu, <em>Trustworthy Online Controlled Experiments</em> (Cambridge University Press, 2020); Hulten, <em>Building Intelligent Systems</em> (Apress, 2018), Chapter 15 “Intelligent Telemetry”; Warner and Davidovič, “Canarying Releases”, in <em>The Site Reliability Workbook</em> (O’Reilly, 2018); Bernardi, Mavridis and Estevez, “150 Successful Machine Learning Models: 6 Lessons Learned at Booking.com” (KDD 2019); Meinicke et al., “Exploring Differences and Commonalities between Feature Flags and Configuration Options” (ICSE-SEIP 2020).</li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-365" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#eprm-book-ch19-testing-and-experimenting-in-production" data-for="eprm-book-ch19-testing-and-experimenting-in-production">EPRM-Book Ch19: Testing and Experimenting in Production</a></li><li class="depth-1"><a href="#testing-in-production-has-a-long-history" data-for="testing-in-production-has-a-long-history">Testing in production has a long history</a></li><li class="depth-1"><a href="#measuring-system-success" data-for="measuring-system-success">Measuring system success</a></li><li class="depth-1"><a href="#measuring-model-quality-in-production" data-for="measuring-model-quality-in-production">Measuring model quality in production</a></li><li class="depth-1"><a href="#designing-telemetry-and-quality-measures" data-for="designing-telemetry-and-quality-measures">Designing telemetry and quality measures</a></li><li class="depth-1"><a href="#architecture-and-interface-shape-telemetry" data-for="architecture-and-interface-shape-telemetry">Architecture and interface shape telemetry</a></li><li class="depth-1"><a href="#experimenting-in-production" data-for="experimenting-in-production">Experimenting in production</a></li><li class="depth-2"><a href="#ab-experiments" data-for="ab-experiments">A/B experiments</a></li><li class="depth-2"><a href="#canary-releases" data-for="canary-releases">Canary releases</a></li><li class="depth-2"><a href="#other-experiments" data-for="other-experiments">Other experiments</a></li><li class="depth-1"><a href="#experimenting-responsibly" data-for="experimenting-responsibly">Experimenting responsibly</a></li><li class="depth-1"><a href="#what-to-be-able-to-do" data-for="what-to-be-able-to-do">What to be able to do</a></li><li class="depth-1"><a href="#flashcards" data-for="flashcards">Flashcards</a></li><li class="depth-1"><a href="#links" data-for="links">Links</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../../Concepts/CI-CD" class="internal">CI-CD</a></li><li><a href="../../../Concepts/Data-Drift" class="internal">Data Drift</a></li><li><a href="../../../Concepts/ML-Monitoring" class="internal">ML Monitoring</a></li><li><a href="../../../Concepts/Online-and-Offline-Evaluation" class="internal">Online and Offline Evaluation</a></li><li><a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations" class="internal">EPRM-Book Ch13 - Planning for Operations</a></li><li><a href="../../../Courses/EPRM/EPRM---Flashcards" class="internal">EPRM - Flashcards</a></li><li><a href="../../../Courses/EPRM/EPRM---Overview" class="internal">EPRM - Overview</a></li><li><a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal">EPRM-L05 - Telemetry and CI-CD</a></li><li><a href="../../../Courses/EPRM/" class="internal">Engineering Production-Ready ML/AI Systems</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://github.com/jackyzha0/quartz">GitHub</a></li><li><a href="https://discord.gg/cRFFHYye7t">Discord Community</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript.js?v=mx3gccy6" type="module" data-persist="true"></script></html>

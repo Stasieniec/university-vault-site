@@ -43,3 +43,4 @@ status: complete
 - [[RS-L03a - Sequential Recommendation Models]]
 - [[RS-L03b - From LLMs to LRMs]]
 - [[RS-L04 - Generative Recommendation]]
+- [[AGAI-L09 - Agentic Retrieval]]

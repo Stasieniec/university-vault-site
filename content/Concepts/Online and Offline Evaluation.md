@@ -89,3 +89,4 @@ else:
 
 - [[RS-L01 - Course Overview & Introduction]]
 - [[RS-L02 - Evaluation Beyond Accuracy]]
+- [[EPRM-Book Ch19 - Testing and Experimenting in Production]]

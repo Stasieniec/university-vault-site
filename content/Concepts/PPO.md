@@ -61,3 +61,5 @@ For each iteration:
 
 - RL course Week 5–6 (policy gradient methods)
 - [[AGAI-L04 - Deep RL and Intro to Deep MARL]]
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L09 - Agentic Retrieval]]

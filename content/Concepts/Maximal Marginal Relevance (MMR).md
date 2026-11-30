@@ -81,3 +81,4 @@ return S
 
 - [[RS-L02 - Evaluation Beyond Accuracy]]
 - [[RS-L04 - Generative Recommendation]]
+- [[AGAI-L09 - Agentic Retrieval]]

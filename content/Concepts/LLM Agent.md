@@ -58,3 +58,10 @@ This is the [[ReAct]] pattern. Its reasoning step is [[Chain-of-Thought Promptin
 
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]] (AI agent as LLM plus harness; BDI and CAES applied to a coding agent)
+- [[AGAI-L07a - How Agents Decide]]
+- [[AGAI-L08 - Tools, Memory and Planning]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]
+- [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]]
+- [[AGAI-Paper - ReAct]]
+- [[AGAI-Paper - Reflexion]]

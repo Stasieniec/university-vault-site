@@ -43,3 +43,10 @@ status: complete
 ## Appears In
 
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L08 - Tools, Memory and Planning]]
+- [[AGAI-L09 - Agentic Retrieval]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]
+- [[AGAI-Paper - ReAct]]
+- [[AGAI-Paper - Reflexion]]

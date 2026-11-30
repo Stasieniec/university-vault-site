@@ -35,3 +35,5 @@ status: complete
 ## Appears In
 
 - [[IR-L09 - RAG]]
+- [[AGAI-L08 - Tools, Memory and Planning]]
+- [[AGAI-L09 - Agentic Retrieval]]

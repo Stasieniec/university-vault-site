@@ -73,3 +73,7 @@ $$\nabla_\theta J \approx \frac{1}{|B|} \sum_{x \in B} \frac{1}{G} \sum_{i=1}^G 
 - DeepSeek-R1 paper (2025)
 - SEARCH-R1 paper (2025)
 - [[RS-L04 - Generative Recommendation]]
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L09 - Agentic Retrieval]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Paper - Reflexion]]

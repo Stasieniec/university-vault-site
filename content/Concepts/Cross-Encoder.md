@@ -38,3 +38,4 @@ Input:  [CLS] query tokens [SEP] document tokens [SEP]
 ## Appears In
 
 - [[IR-L05 - Neural IR Intro & Reranking]]
+- [[AGAI-L09 - Agentic Retrieval]]

@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [DeepSeek-R1, DeepSeek R1]
-course: [IR, RL]
+course: [IR, RL, AGAI]
 tags: [llm, reasoning, reinforcement-learning, emergent-behavior]
 status: complete
 ---
@@ -9,11 +9,11 @@ status: complete
 # DeepSeek-R1
 
 > [!definition] DeepSeek-R1
-> A large language model trained with **pure reinforcement learning** (no supervised fine-tuning on reasoning traces) that demonstrates emergent reasoning capabilities. Starting from a base model, it learns chain-of-thought reasoning solely through outcome-based reward signals.
+> A reasoning LLM trained mainly with reinforcement learning on tasks with checkable answers. The paper's pure-RL model, **DeepSeek-R1-Zero**, starts from a base model with no supervised fine-tuning and learns chain-of-thought reasoning from outcome rewards alone. The released **DeepSeek-R1** wraps that RL in a four-stage pipeline: cold-start SFT on a few thousand examples (readable reasoning format), reasoning RL (with an added language-consistency reward), rejection-sampling SFT on about 800k samples including general non-reasoning data, and a final RL stage for helpfulness and safety.
 
 ## Key Breakthrough
 
-**Pure RL without demonstrations**: Unlike prior work that required SFT on human-written reasoning traces, DeepSeek-R1 shows that reasoning behaviors can **emerge** from RL training alone.
+**RL without demonstrations**: Unlike prior work that required SFT on human-written reasoning traces, DeepSeek-R1-Zero shows that reasoning behaviors can **emerge** from RL training alone. Its outputs were hard to read (mixed languages, poor formatting), which is why the released DeepSeek-R1 adds the SFT and alignment stages around the reasoning RL.
 
 ## Emergent Behaviors
 
@@ -31,10 +31,10 @@ When trained with only final-answer correctness as reward:
 
 | Component | Choice |
 |-----------|--------|
-| **Base model** | DeepSeek-V3 (pre-trained, no SFT) |
+| **Base model** | DeepSeek-V3 base (pre-trained) |
 | **Algorithm** | [[GRPO]] |
-| **Reward** | Binary (correct = 1, incorrect = 0) |
-| **Demonstrations** | None |
+| **Reward (reasoning RL)** | Rule-based: accuracy (final answer matches the reference, code passes tests) plus format (reasoning inside `<think>` tags). No learned reward model for reasoning, since large-scale RL tends to exploit one ([[Reward Hacking]]) |
+| **Demonstrations** | None for R1-Zero; R1 adds a small cold-start SFT set and a large rejection-sampled SFT set |
 
 ## Significance
 
@@ -56,3 +56,8 @@ This contrasts with "System 1" (fast, pattern-matching) typical of standard LLM 
 - [[IR-L13 - RL for Reasoning and Search]]
 - DeepSeek-AI, "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning" (2025)
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]] (reasoning LLMs)
+- [[AGAI-L07b - Reasoning in LLMs]] (RL for reasoning, the RL formulation of text generation)
+- [[AGAI-L09 - Agentic Retrieval]] (R1-Zero and the four-stage R1 pipeline, SEARCH-R1)
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Paper - ReAct]]
+- [[AGAI-Paper - Reflexion]]

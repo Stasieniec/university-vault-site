@@ -58,3 +58,5 @@ The [[Prisoner's Dilemma]] ($T > R > P > S$) has both, the [[Stag Hunt]] ($R > T
 - [[AGAI-L02 - Game Theory and Population Dynamics]]
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
 - [[AGAI-Lab01 - Simple Agents, Complex Dynamics]]
+- [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]]

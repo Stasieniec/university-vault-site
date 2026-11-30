@@ -65,3 +65,4 @@ A **pull request (PR)** asks the team to merge a branch and opens its changes fo
 ## Appears In
 
 - [[EPRM-L03 - Containerization and Software Engineering Processes]]
+- [[EPRM-L05 - Telemetry and CI-CD]]

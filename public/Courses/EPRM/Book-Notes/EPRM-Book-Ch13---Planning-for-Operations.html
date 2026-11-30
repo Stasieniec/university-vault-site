@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>EPRM-Book Ch13 - Planning for Operations — notes.swasilewski.com</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Archivo:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=IBM Plex Mono:wght@400;500;600&amp;display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Study Notes"/><meta property="og:title" content="EPRM-Book Ch13 - Planning for Operations — notes.swasilewski.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="EPRM-Book Ch13 - Planning for Operations — notes.swasilewski.com"/><meta name="twitter:description" content="EPRM-Book Ch13: Planning for Operations In short Operations is everything involved in deploying, running and updating a system and its hardware in production."/><meta property="og:description" content="EPRM-Book Ch13: Planning for Operations In short Operations is everything involved in deploying, running and updating a system and its hardware in production."/><meta property="og:image:alt" content="EPRM-Book Ch13: Planning for Operations In short Operations is everything involved in deploying, running and updating a system and its hardware in production."/><meta property="twitter:domain" content="notes.swasilewski.com"/><meta property="og:url" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations"/><meta property="twitter:url" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="EPRM-Book Ch13: Planning for Operations In short Operations is everything involved in deploying, running and updating a system and its hardware in production."/><meta name="generator" content="Quartz"/><link href="../../../index.css?v=mx3gccy6" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvdXNlci91bml2ZXJzaXR5LXZhdWx0LXNpdGUvcXVhcnR6L2NvbXBvbmVudHMvc3R5bGVzIiwic291cmNlcyI6WyJtZXJtYWlkLmlubGluZS5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFHRjtFQUNFOzs7QUFLRjtFQUNFO0VBQ0E7OztBQUlKO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTs7QUFJRjtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5leHBhbmQtYnV0dG9uIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbG9hdDogcmlnaHQ7XG4gIHBhZGRpbmc6IDAuNHJlbTtcbiAgbWFyZ2luOiAwLjNyZW07XG4gIHJpZ2h0OiAwOyAvLyBOT1RFOiByaWdodCB3aWxsIGJlIHNldCBpbiBtZXJtYWlkLmlubGluZS50c1xuICBjb2xvcjogdmFyKC0tZ3JheSk7XG4gIGJvcmRlci1jb2xvcjogdmFyKC0tZGFyayk7XG4gIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWxpZ2h0KTtcbiAgYm9yZGVyOiAxcHggc29saWQ7XG4gIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgb3BhY2l0eTogMDtcbiAgdHJhbnNpdGlvbjogMC4ycztcblxuICAmID4gc3ZnIHtcbiAgICBmaWxsOiB2YXIoLS1saWdodCk7XG4gICAgZmlsdGVyOiBjb250cmFzdCgwLjMpO1xuICB9XG5cbiAgJjpob3ZlciB7XG4gICAgY3Vyc29yOiBwb2ludGVyO1xuICAgIGJvcmRlci1jb2xvcjogdmFyKC0tc2Vjb25kYXJ5KTtcbiAgfVxuXG4gICY6Zm9jdXMge1xuICAgIG91dGxpbmU6IDA7XG4gIH1cbn1cblxucHJlIHtcbiAgJjpob3ZlciA+IC5leHBhbmQtYnV0dG9uIHtcbiAgICBvcGFjaXR5OiAxO1xuICAgIHRyYW5zaXRpb246IDAuMnM7XG4gIH1cbn1cblxuI21lcm1haWQtY29udGFpbmVyIHtcbiAgcG9zaXRpb246IGZpeGVkO1xuICBjb250YWluOiBsYXlvdXQ7XG4gIHotaW5kZXg6IDk5OTtcbiAgbGVmdDogMDtcbiAgdG9wOiAwO1xuICB3aWR0aDogMTAwdnc7XG4gIGhlaWdodDogMTAwdmg7XG4gIG92ZXJmbG93OiBoaWRkZW47XG4gIGRpc3BsYXk6IG5vbmU7XG4gIGJhY2tkcm9wLWZpbHRlcjogYmx1cig0cHgpO1xuICBiYWNrZ3JvdW5kOiByZ2JhKDAsIDAsIDAsIDAuNSk7XG5cbiAgJi5hY3RpdmUge1xuICAgIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgfVxuXG4gICYgPiAjbWVybWFpZC1zcGFjZSB7XG4gICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICB0b3A6IDUwJTtcbiAgICBsZWZ0OiA1MCU7XG4gICAgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTUwJSwgLTUwJSk7XG4gICAgaGVpZ2h0OiA4MHZoO1xuICAgIHdpZHRoOiA4MHZ3O1xuICAgIG92ZXJmbG93OiBoaWRkZW47XG5cbiAgICAmID4gLm1lcm1haWQtY29udGVudCB7XG4gICAgICBwb3NpdGlvbjogcmVsYXRpdmU7XG4gICAgICB0cmFuc2Zvcm0tb3JpZ2luOiAwIDA7XG4gICAgICB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC4xcyBlYXNlO1xuICAgICAgb3ZlcmZsb3c6IHZpc2libGU7XG4gICAgICBtaW4taGVpZ2h0OiAyMDBweDtcbiAgICAgIG1pbi13aWR0aDogMjAwcHg7XG5cbiAgICAgIHByZSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgfVxuXG4gICAgICBzdmcge1xuICAgICAgICBtYXgtd2lkdGg6IG5vbmU7XG4gICAgICAgIGhlaWdodDogYXV0bztcbiAgICAgIH1cbiAgICB9XG5cbiAgICAmID4gLm1lcm1haWQtY29udHJvbHMge1xuICAgICAgcG9zaXRpb246IGFic29sdXRlO1xuICAgICAgYm90dG9tOiAyMHB4O1xuICAgICAgcmlnaHQ6IDIwcHg7XG4gICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgZ2FwOiA4cHg7XG4gICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgICAgYm94LXNoYWRvdzogMCAycHggNHB4IHJnYmEoMCwgMCwgMCwgMC4xKTtcbiAgICAgIHotaW5kZXg6IDI7XG5cbiAgICAgIC5tZXJtYWlkLWNvbnRyb2wtYnV0dG9uIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XG4gICAgICAgIHdpZHRoOiAzMnB4O1xuICAgICAgICBoZWlnaHQ6IDMycHg7XG4gICAgICAgIHBhZGRpbmc6IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgICAgY29sb3I6IHZhcigtLWRhcmspO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgICAgZm9udC1zaXplOiAxNnB4O1xuICAgICAgICBmb250LWZhbWlseTogdmFyKC0tYm9keUZvbnQpO1xuICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4ycyBlYXNlO1xuXG4gICAgICAgICY6aG92ZXIge1xuICAgICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIH1cblxuICAgICAgICAmOmFjdGl2ZSB7XG4gICAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7XG4gICAgICAgIH1cblxuICAgICAgICAvLyBTdHlsZSB0aGUgcmVzZXQgYnV0dG9uIGRpZmZlcmVudGx5XG4gICAgICAgICY6bnRoLWNoaWxkKDIpIHtcbiAgICAgICAgICB3aWR0aDogYXV0bztcbiAgICAgICAgICBwYWRkaW5nOiAwIDEycHg7XG4gICAgICAgICAgZm9udC1zaXplOiAxNHB4O1xuICAgICAgICB9XG4gICAgICB9XG4gICAgfVxuICB9XG59XG4iXX0= */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript.js?v=mx3gccy6" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json?v=mx3gccy6").then(data => data.json())</script><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://notes.swasilewski.com/index.xml"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations-og-image.webp"/><meta property="og:image:url" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations-og-image.webp"/><meta name="twitter:image" content="https://notes.swasilewski.com/Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations-og-image.webp"/><meta property="og:image:type" content="image/.webp"/></head><body data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch13---Planning-for-Operations"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../../..">Study Notes</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-527"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-527" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/">Courses</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/EPRM/">Engineering Production Ready ML/AI Systems</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/EPRM/Book-Notes/">Book Notes</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>EPRM Book Ch13   Planning for Operations</a></div></nav><h1 class="article-title">EPRM-Book Ch13 - Planning for Operations</h1><p show-comma="true" class="content-meta"><time datetime="2026-11-30T15:57:53.859Z">Nov 30, 2026</time><span>18 min read</span></p></div></div><article class="popover-hint"><h1 id="eprm-book-ch13-planning-for-operations">EPRM-Book Ch13: Planning for Operations<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#eprm-book-ch13-planning-for-operations" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In short </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p><strong>Operations</strong> is everything involved in deploying, running and updating a system and its hardware in production. ML adds its own operational problems (keeping training and inference running, moving huge amounts of data, frequent updates because of experiments and drift), but Christian Kästner’s main point is that operations is a <strong>design concern</strong>: a system built to be hard to scale, update and observe is an operations nightmare, so developers and data scientists should plan for it early. The chapter surveys the ideas operators work with: <strong>service-level objectives</strong>, <strong>observability</strong> (instrument, collect, analyse), <strong>automated deployment</strong> (CI/CD, canary releases), <strong>containers and infrastructure as code</strong>, <strong>orchestration</strong> (Kubernetes), <strong>data engineering</strong>, <strong>incident response plans</strong>, and the principles and tools gathered under <strong>DevOps</strong> and <strong>MLOps</strong>.</p>
+<p>Chosen as the chapter matching <a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>, which covers the telemetry toolbox and CI/CD in more practical detail; not confirmed as an assigned week 5 reading.</p>
+</div>
+</blockquote>
+<p>The chapter’s running example: a popular <strong>blogging platform</strong> hosting fifty thousand authors, with a <strong>spam filter</strong> backed by an in-house fine-tuned large language model of fifty billion parameters. It is built as microservices (showing a blog, editing posts, comments, user accounts, the spam filter), and Apache Kafka queues spam-filtering tasks to absorb load spikes. The organisation owns a few servers, only one of which has a GPU good enough for the model, and rents cloud resources when needed, which it has learned can get expensive fast.</p>
+<h2 id="operations-is-a-design-concern">Operations is a design concern<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#operations-is-a-design-concern" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Operating a system reliably at scale takes skill, preparation and infrastructure, and is often done by specialists: system administrators, release engineers, site reliability engineers, DevOps and MLOps engineers, data engineers. When a project reaches a certain scale, Kästner advises bringing such people in.</p>
+<p>But operators can only run what developers give them. If observability is built into the infrastructure early and the software is packaged for easy deployment, operations goes smoothly, and operators can spend their time helping developers experiment faster instead of firefighting. So, in line with the book’s “T-shaped” team members (deep in one field, literate in the neighbouring ones), data scientists and engineers should understand what operators need, and operators need some ML literacy to pick the right infrastructure. ML adds uncertainty and tools to operations but does not change its basic strategies.</p>
+<h2 id="service-level-objectives">Service-level objectives<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#service-level-objectives" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Start with requirements. A <strong>service-level objective (SLO)</strong> is a quality requirement for operating a system or component, usually stated as an average or distribution:</p>
+<ul>
+<li>maximum response latency (“99 percent of requests answered within 100 milliseconds”);</li>
+<li>minimum throughput (“at least 5,000 requests per second”);</li>
+<li>minimum availability, maximum error rate, time to deploy an update;</li>
+<li>for storage, durability; for big-data processing, throughput and job latency.</li>
+</ul>
+<p>SLOs apply to the whole system and to each component separately, and a component can miss its SLO while the system as a whole meets its own. The blogging platform cares about the latency and availability of serving blogs and, separately, of the spam filter. Good error handling keeps the system up when a component fails: because spam-filter tasks sit in a queue, the platform keeps running while the filter is down and catches up later. Anticipating failure is what makes recovery possible.</p>
+<p>SLOs are <strong>negotiated</strong> between operators and other stakeholders as trade-offs. Going from 99.9 to 99.99 percent availability cuts acceptable downtime from about nine hours to fifty-two minutes a year; for a blog’s spam filter the infrastructure cost may outweigh the benefit, and even lower availability may be fine if it frees operators for more important work. Operations is <strong>risk management</strong>: deciding which risks are worth paying to reduce. When an SLO is written into a contract with penalties for missing it, it is a <strong>service-level agreement (SLA)</strong>, and SLAs can be part of a model inference service’s interface documentation (<a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model">EPRM-Book Ch10 - Deploying a Model</a>).</p>
+<h2 id="observability">Observability<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#observability" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Operators need to see how the system is doing, which the chapter calls <strong>observability</strong>. Monitoring hardware (CPU, memory, uptime) works out of the box. Beyond that, a system should at least track its SLOs (the spam filter’s response time, throughput and availability), and finer monitoring inside components finds bottlenecks: which components call the spam filter how often, and how much a slow filter slows them down.</p>
+<p>Observing a system takes <strong>three steps</strong>:</p>
+<ol>
+<li><strong>Instrumenting the system to produce telemetry.</strong> In the simplest case, print statements writing to log files: the spam filter logs each analysed comment with its analysis time and spam score. Libraries such as <strong>Prometheus</strong> and <strong>OpenTelemetry</strong> (an open standard and toolkit for telemetry) record counters and distributions from the code: count requests and predicted spam, track inference latency as a distribution. Much infrastructure logs events by itself: web servers log every request, and remote-procedure-call libraries for microservices record which component calls which, how often, with what latency, so adopting one gives a lot of telemetry almost for free.</li>
+<li><strong>Collecting telemetry</strong> from many instances and places into one store. Prometheus pulls metrics from the systems it monitors (explained in <a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>); <strong>statsd</strong> is the opposite, <strong>push</strong> design: a server that systems send their metrics to. <strong>Apache Flume</strong> and <strong>LogStash</strong> collect and process logs at scale. The focus is moving large volumes efficiently and with low latency.</li>
+<li><strong>Analysing telemetry</strong>: extracting and aggregating measures (average response time from a server log) for dashboards and threshold alerts (<a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>), for example phoning a developer if the whole blog has been unreachable for more than three minutes. Specialised tools trace latency through networks of microservices.</li>
+</ol>
+<p>On print statements the two sources differ: Kästner describes them as the simplest case of logging, while the lecture says never to use <code>print</code>, because a print has no level or timestamp and cannot be filtered or redirected by configuration (<a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>).</p>
+<p><strong>Plan it early.</strong> Modern telemetry systems are flexible, but deciding early what to observe makes analysis much simpler, and building on infrastructure that is observable out of the box is easy at the start and a large undertaking later. Early investment also builds a habit of data-driven decisions and catches problems in the first releases. Telemetry also serves more than operators: developers see what features are used, and telemetry can track business goals such as sign-ups and renewals. It is the basis for testing and experimenting in production (<a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production">EPRM-Book Ch19 - Testing and Experimenting in Production</a>). See <a href="../../../Concepts/ML-Monitoring" class="internal alias" data-slug="Concepts/ML-Monitoring">ML Monitoring</a>.</p>
+<h2 id="automating-deployments">Automating deployments<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#automating-deployments" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Many organisations now release weekly or several times a day, which lets developers see features in production quickly and fix issues without waiting months. On the blogging platform, the spam-filter prompt will change often (new spam strategies) and the blog layout will be experimented with constantly, while the large model itself changes rarely.</p>
+<p>Deployment is a core operator job and a frequent source of frustration; an urgent hotfix applied by hand, inconsistently or without testing, easily breaks the system. Automation removes manual steps, so it avoids mistakes, speeds up updates and makes rollback possible.</p>
+<ul>
+<li><strong>Continuous integration:</strong> automatically build and test every change pushed to version control. A dedicated machine downloads the source after every change, runs the build scripts and all tests and other checks (such as static analysis), and reports problems. Each version must build on its own, not just on the developer’s machine, and nobody can “forget” a dependency or skip the tests in a rush.</li>
+<li><strong>Continuous deployment:</strong> once checks pass, deploy automatically. At its simplest a script uploads binaries or models to a server; usually it packages artifacts in a container, uploads it to a cloud service, launches new instances, adjusts network routing and shuts down the old ones. Artifacts are versioned so nothing still running or needed for a rollback is overwritten. Some organisations deploy every commit that passes.</li>
+<li><strong>Canary releases</strong> roll a release out gradually and decide from telemetry whether to continue (<a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production">EPRM-Book Ch19 - Testing and Experimenting in Production</a>).</li>
+</ul>
+<p>The lecture adds how this connects to branches and environments (<a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a>, <a href="../../../Concepts/CI-CD" class="internal" data-slug="Concepts/CI-CD">CI-CD</a>).</p>
+<h2 id="containers-and-infrastructure-as-code">Containers and infrastructure as code<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#containers-and-infrastructure-as-code" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>The classic complaint: a release that worked on the developer’s machine fails to install because of undocumented dependencies or configuration. With hundreds of machines it gets worse: every instance needs the same code, model and library versions, and the same accounts, permissions, network services and firewall settings. When the language model’s API key changes, every spam-filter instance must get the new one at once, or some of them fail.</p>
+<p><strong>Virtualisation.</strong> Lightweight containers such as <a href="../../../Concepts/Docker" class="internal" data-slug="Concepts/Docker">Docker</a> moved the installation work to developers: they set up and test their code in a container, on a minimal fresh operating system, so missing dependencies show up immediately, and system configuration is set once in the container. The operator ships the container as one large artifact and focuses on hardware and networking. Every machine runs the same environment, the code is isolated from anything else on the machine, and <strong>rolling back is switching to the previous container</strong>. The cost is a small runtime overhead and some setup complexity. Infrastructure components (the MongoDB database, Kafka, the Grafana dashboard) are containerised too, often from ready-made images.</p>
+<p><strong>Infrastructure as code.</strong> Instead of logging into a machine and editing a configuration file, the operator writes a script that makes the change, so the setup can be repeated later and applied identically to many machines. Tools such as <strong>Ansible</strong> and <strong>Puppet</strong> provide ready-made steps. An excerpt of an Ansible playbook that installs Docker on every host:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="yaml" data-theme="github-light github-dark"><code data-language="yaml" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">- </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">hosts</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">all</span></span>
+<span data-line><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">  become</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">true</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">            # run as administrator</span></span>
+<span data-line><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">  tasks</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    - </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">name</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">Add Docker Repository</span></span>
+<span data-line><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">      apt_repository</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">        repo</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">deb https://download.docker.com/linux/ubuntu bionic stable</span></span>
+<span data-line><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">        state</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">present</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    - </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">name</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">Update apt and install docker-ce</span></span>
+<span data-line><span style="--shiki-light:#22863A;--shiki-dark:#85E89D;">      apt</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">update_cache=yes name=docker-ce state=latest</span></span></code></pre></figure>
+<p>The scripts and their configuration values are kept in version control like any code. With containers, such scripts now mostly set up the machines containers run on (installing the container runtime, configuring the network, installing hardware-monitoring tools), and less the applications themselves.</p>
+<h2 id="orchestration-and-scaling">Orchestration and scaling<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#orchestration-and-scaling" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Once everything runs in containers, someone still decides how many instances of each to run, on which hardware, and how to route requests. On the blogging platform, blog rendering runs anywhere, while the language model needs the one local GPU machine or rented GPU cloud capacity. Automating these decisions is <strong>orchestration</strong>.</p>
+<p><strong>Kubernetes</strong> is the best-known tool. Given containers and machines (local or cloud), it allocates containers to machines and starts or kills instances on operator commands or automatically based on load. It also restarts unresponsive containers, moves containers between machines, routes and balances requests, and manages container updates. When a blog post goes viral, Kubernetes can scale up the web servers without also scaling the spam filter. To decide when to scale, orchestration integrates with monitoring, and with cloud providers to buy and release machines. <strong>Serverless</strong> functions (code the cloud provider runs on demand, with no servers to manage) hand the whole scaling job to the provider. The same infrastructure allocates resources for large training jobs and scales inference services (Kubeflow is built on Kubernetes). Using ML to make these decisions is fashionable as <strong>AIOps</strong>.</p>
+<p>Orchestration is complex and hard to learn (commercial cloud offerings hide much of it), so Kästner suggests most organisations wait until they really need many machines and frequent reallocation, while designing the architecture from the start so it <strong>can</strong> be scaled by adding machines.</p>
+<h2 id="data-engineering-in-operations">Data engineering in operations<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#data-engineering-in-operations" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>ML systems move and store large amounts of training, inference and telemetry data, which stresses storage and processing. <strong>Data engineers</strong>, specialists in big-data systems and in moving data between systems, build pipelines and also keep them running. Tools exist for data quality and data monitoring, such as <strong>Evidently</strong> for drift detection and <strong>Datafold</strong> for data regression testing; they would catch a new wave of spam unlike anything in training, or a small change to data-cleaning code that silently discards 90 percent of the spam detector’s test data. See <a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a>.</p>
+<h2 id="incident-response-planning">Incident response planning<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#incident-response-planning" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Even well-designed systems fail eventually, and models will surprise you. An <strong>incident response plan</strong> prepares the response to bad events before they happen. For each class of problem you can anticipate:</p>
+<ul>
+<li><strong>Channels to report problems,</strong> inside and outside the organisation, that reach someone who can act: a feedback button for missed spam or discriminatory filtering decisions, feeding a ticket system.</li>
+<li><strong>Experts on call:</strong> someone with technical knowledge on call, and a list of who to contact for which part of the system (for a broken update, a suspected security breach, a safety concern).</li>
+<li><strong>Processes and infrastructure for anticipated problems:</strong> a tool that scans dependencies for known vulnerabilities, with someone responsible for each report; a flag that switches spam filtering off without taking the whole platform down.</li>
+<li><strong>Recovery:</strong> ways to roll back updates and restore backups, and to rerun the filter on recent comments after rolling back a bad model.</li>
+<li><strong>Telemetry collected in advance,</strong> so the scope and origin of a problem can be diagnosed later: how long attackers have been getting spam past the filter, and what else they tried.</li>
+<li><strong>Investigation afterwards:</strong> find the root cause, learn, and change things so the same incident cannot recur.</li>
+<li><strong>Public communication:</strong> who speaks to the public, whether there is a status page, when lawyers or the CEO get involved.</li>
+</ul>
+<p>Many of these rest on technical design: telemetry, versioning, fast and robust deployment pipelines. Automation speeds up the response, though faulty automation can also cause incidents.</p>
+<h2 id="devops-and-mlops-principles">DevOps and MLOps principles<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#devops-and-mlops-principles" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p><strong>DevOps</strong> brings developers and operators together to run software better; <strong>MLOps</strong> is its newer variant for ML pipelines and model deployment (see <a href="../../../Concepts/MLOps" class="internal" data-slug="Concepts/MLOps">MLOps</a>). Neither has one agreed definition, but both share principles meant to reduce friction:</p>
+<ul>
+<li><strong>Look at the whole process and toolchain,</strong> from creating to deploying to operating, and remove barriers between steps (containers between development and operations, data versioning inside ML pipelines).</li>
+<li><strong>Automate everything that can be automated,</strong> from packaging and firewall configuration to drift detection and hyperparameter tuning: more reliable, more reproducible, faster.</li>
+<li><strong>Elastic infrastructure:</strong> loosely coupled components that can be scaled independently.</li>
+<li><strong>Document, test and version everything:</strong> scripts, configurations, data, transformations and models as well as code, with rapid rollback. Test model latency before deployment, and test the deployment scripts themselves.</li>
+<li><strong>Iterate and release frequently</strong> in small increments for fast feedback: try several spam-detection prompts a day instead of one big monthly release.</li>
+<li><strong>Emphasise observability,</strong> and decide from data, possibly automatically: roll back a model deployment if complaints about spam suddenly rise.</li>
+<li><strong>Shared goals and responsibilities</strong> across developers, operators, data scientists and data engineers, for example making data scientists and operators jointly responsible for deploying models successfully and often.</li>
+</ul>
+<p>An interview study of MLOps practitioners (Shankar et al., 2022) summarised their goals as <strong>velocity</strong> (fast iteration through automation), <strong>validation</strong> (automated testing and monitoring, quick feedback on models) and <strong>versioning</strong> (managing versions of models and data to recover from problems).</p>
+<p>Two caveats. DevOps and MLOps are as much about changing culture toward collaboration as about tools, and the tools come second to the process. And they do not fit every project: they pay off most for web-deployed systems that evolve fast and experiment constantly, while autonomous trains or models shipped inside mobile apps need differently tailored infrastructure.</p>
+<h2 id="the-tooling-market">The tooling market<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-tooling-market" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>A crowded, fast-moving market; the categories matter more than the names.</p>
+<p><strong>DevOps:</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Category</th><th>Examples</th></tr></thead><tbody><tr><td>Communication</td><td>Jira, Trello, Slack, wikis</td></tr><tr><td>Version control</td><td>git, GitHub, Bitbucket</td></tr><tr><td>Build and test</td><td>make, maven, JUnit, Selenium, pip, Docker</td></tr><tr><td>CI/CD</td><td>Jenkins, TeamCity, CircleCI, GitHub Actions, Azure DevOps</td></tr><tr><td>Infrastructure as code</td><td>Ansible, Puppet, Chef, Terraform</td></tr><tr><td>Infrastructure as a service</td><td>AWS, Google Cloud, Azure, Heroku, OpenStack</td></tr><tr><td>Orchestration</td><td>Kubernetes, Docker Swarm, Apache Mesos</td></tr><tr><td>Logs</td><td>Logstash, Fluentd, Loki</td></tr><tr><td>Metrics</td><td>Prometheus, statsd, Graphite, InfluxDB</td></tr><tr><td>Dashboards</td><td>Grafana, Kibana</td></tr><tr><td>End-to-end observability</td><td>Datadog, New Relic, AppDynamics, Dynatrace</td></tr></tbody></table></div>
+<p><strong>MLOps:</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Category</th><th>Examples</th></tr></thead><tbody><tr><td>Pipelines and workflows</td><td>Apache Airflow, Luigi, Kubeflow, Argo, DVC</td></tr><tr><td>Data versioning and catalogs</td><td>lakeFS, Delta Lake, DVC, DataHub</td></tr><tr><td>Data validation and drift</td><td>Great Expectations, TFDV, Alibi Detect</td></tr><tr><td>Scalable training, autoML</td><td>dask, Ray, hyperopt, NNI</td></tr><tr><td>Prompts and fine-tuning</td><td>LangChain, DSPy, Lakera Guard</td></tr><tr><td>Experiment tracking, model registry</td><td>MLflow, Neptune, Weights and Biases</td></tr><tr><td>Model serving</td><td>BentoML, TensorFlow Serving, Cortex</td></tr><tr><td>Model and data monitoring</td><td>Fiddler, Arize, Aporia</td></tr><tr><td>Feature stores</td><td>Feast, Tecton</td></tr><tr><td>Integrated platforms</td><td>SageMaker, Databricks, Azure ML</td></tr></tbody></table></div>
+<p>The course stack sits in this map: <a href="../../../Concepts/Apache-Airflow" class="internal alias" data-slug="Concepts/Apache-Airflow">Apache Airflow</a> for pipelines, <a href="../../../Concepts/MLflow" class="internal" data-slug="Concepts/MLflow">MLflow</a> for experiments and models, Docker for packaging, Prometheus for metrics, GitHub Actions for CI/CD.</p>
+<h2 id="what-to-be-able-to-do">What to be able to do<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-be-able-to-do" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>Define operations and explain why it should be planned during system design.</li>
+<li>Define service-level objectives and agreements, give examples, and explain why they are negotiated trade-offs.</li>
+<li>Describe the three steps of observability, and pull (Prometheus) against push (statsd) collection.</li>
+<li>Explain continuous integration, continuous deployment and canary releases in Kästner’s terms.</li>
+<li>Explain how containers and infrastructure as code make deployments consistent and rollback easy.</li>
+<li>Say what orchestration and Kubernetes do, and when to adopt them.</li>
+<li>List the parts of an incident response plan.</li>
+<li>Name the DevOps and MLOps principles and the velocity, validation and versioning goals.</li>
+</ul>
+<h2 id="flashcards">Flashcards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#flashcards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does &quot;operations&quot; cover, per Kästner? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>All tasks, infrastructure and processes for deploying, running and updating a system in production.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why should operations be considered during system design? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A system hard to scale, update or observe is an operations nightmare.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a service-level objective? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A quality requirement for operating a system, such as maximum latency or minimum availability.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name typical service-level objectives. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Maximum latency, minimum throughput, minimum availability, maximum error rate, time to deploy.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does a service-level agreement differ from a service-level objective? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>An SLA is a contract with consequences or penalties if objectives are missed.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Roughly how much yearly downtime do 99.9 and 99.99 percent availability allow? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>About nine hours and about fifty-two minutes.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How can a system stay up when a component fails? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Error handling, such as queueing work until the component recovers.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are Kästner's three steps of observability? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Instrument the system, collect the telemetry, analyse it.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a push design for telemetry collection? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Systems send metrics to a collecting server, as with statsd.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why can remote-procedure-call libraries give telemetry almost for free? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>They record which component calls which, how often and with what latency.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is telemetry analysed into, per Kästner? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Aggregated measures for dashboards and threshold alerts.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why plan observability early? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Infrastructure with built-in telemetry is easy to adopt at the start, hard to switch to later.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does continuous integration guarantee about each version, per Kästner? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It builds independently and passes all tests and checks, not just on the developer’s machine.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why are deployed artifacts versioned in continuous deployment? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>So nothing still running or needed for a rollback is overwritten.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How do containers make rollback easy? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Rolling back means switching to the previous container.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is infrastructure as code? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Scripted, version-controlled configuration of machines, with tools like Ansible or Puppet.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>With containers, what are infrastructure-as-code scripts mostly used for? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Setting up the machines containers run on: runtime, network, monitoring tools.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does Kubernetes do? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Allocates containers to machines, scales, restarts, routes and updates them.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>When does Kästner suggest adopting orchestration? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>When you really need many machines and frequent reallocation; design for scaling earlier.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is AIOps? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Using machine learning to automate operations decisions such as scaling.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name the preparation parts of an incident response plan. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Reporting channels, experts on call, processes for anticipated problems, recovery, telemetry collected in advance.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does an incident response plan cover after an incident? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Investigating the root cause, and public communication.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why collect telemetry before an incident happens? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>To diagnose the scope and origin of a problem afterwards.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is MLOps, relative to DevOps? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The variant of DevOps focused on operating ML pipelines and deploying models.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Name five DevOps and MLOps principles. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Whole-process view, automation, elastic infrastructure, versioning everything, frequent releases.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Besides automation and frequent releases, which two DevOps principles concern people and visibility? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Emphasising observability, and shared goals and responsibilities.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What three goals did MLOps practitioners name in Shankar et al.'s interview study? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Velocity, validation, versioning.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>For which projects do DevOps and MLOps pay off most? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Web-deployed systems that evolve fast and experiment constantly.</p>
+</div>
+</blockquote>
+<h2 id="links">Links<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#links" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Course:</strong> <a href="../../../Courses/EPRM/EPRM---Overview" class="internal alias" data-slug="Courses/EPRM/EPRM---Overview">Course overview</a></li>
+<li><strong>Lecture:</strong> <a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal alias" data-slug="Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD">EPRM-L05 - Telemetry and CI-CD</a> (logs, metrics, dashboards, alerts, what to monitor, CI/CD with GitFlow)</li>
+<li><strong>Next chapter used for this week:</strong> <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production">EPRM-Book Ch19 - Testing and Experimenting in Production</a></li>
+<li><strong>Earlier readings by the same author:</strong> <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch10---Deploying-a-Model">EPRM-Book Ch10 - Deploying a Model</a> · <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch21---Interdisciplinary-Teams" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch21---Interdisciplinary-Teams">EPRM-Book Ch21 - Interdisciplinary Teams</a> · <a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch22---Technical-Debt" class="internal alias" data-slug="Courses/EPRM/Book-Notes/EPRM-Book-Ch22---Technical-Debt">EPRM-Book Ch22 - Technical Debt</a></li>
+<li><strong>Concepts:</strong> <a href="../../../Concepts/ML-Monitoring" class="internal alias" data-slug="Concepts/ML-Monitoring">ML Monitoring</a> · <a href="../../../Concepts/CI-CD" class="internal" data-slug="Concepts/CI-CD">CI-CD</a> · <a href="../../../Concepts/Data-Drift" class="internal alias" data-slug="Concepts/Data-Drift">Data Drift</a> · <a href="../../../Concepts/Docker" class="internal" data-slug="Concepts/Docker">Docker</a> · <a href="../../../Concepts/MLOps" class="internal" data-slug="Concepts/MLOps">MLOps</a> · <a href="../../../Concepts/Apache-Airflow" class="internal alias" data-slug="Concepts/Apache-Airflow">Apache Airflow</a> · <a href="../../../Concepts/MLflow" class="internal" data-slug="Concepts/MLflow">MLflow</a></li>
+<li><strong>Source:</strong> Christian Kästner, <em>Machine Learning in Production: From Models to Products</em> (MIT Press), Chapter 13 “Planning for Operations”, online edition, <a href="https://mlip-cmu.github.io/book/13-planning-for-operations.html" class="external">https://mlip-cmu.github.io/book/13-planning-for-operations.html<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> (CC BY-NC-ND 4.0). The Ansible excerpt is the chapter’s, shortened. Chosen as the chapter matching the week 5 lecture; the Canvas readings page was not checked.</li>
+<li><strong>Further (cited in the chapter):</strong> Beyer et al., <em>Site Reliability Engineering</em> (O’Reilly, 2016), <a href="https://sre.google/" class="external">https://sre.google/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>; Kim et al., <em>The DevOps Handbook</em> (IT Revolution, 2021); Shankar et al., “Operationalizing Machine Learning: An Interview Study” (arXiv 2209.09125, 2022); Treveil et al., <em>Introducing MLOps</em> (O’Reilly, 2020); Lewis, Ozkaya and Xu, “Software Architecture Challenges for ML Systems” (ICSME 2021).</li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-364" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#eprm-book-ch13-planning-for-operations" data-for="eprm-book-ch13-planning-for-operations">EPRM-Book Ch13: Planning for Operations</a></li><li class="depth-1"><a href="#operations-is-a-design-concern" data-for="operations-is-a-design-concern">Operations is a design concern</a></li><li class="depth-1"><a href="#service-level-objectives" data-for="service-level-objectives">Service-level objectives</a></li><li class="depth-1"><a href="#observability" data-for="observability">Observability</a></li><li class="depth-1"><a href="#automating-deployments" data-for="automating-deployments">Automating deployments</a></li><li class="depth-1"><a href="#containers-and-infrastructure-as-code" data-for="containers-and-infrastructure-as-code">Containers and infrastructure as code</a></li><li class="depth-1"><a href="#orchestration-and-scaling" data-for="orchestration-and-scaling">Orchestration and scaling</a></li><li class="depth-1"><a href="#data-engineering-in-operations" data-for="data-engineering-in-operations">Data engineering in operations</a></li><li class="depth-1"><a href="#incident-response-planning" data-for="incident-response-planning">Incident response planning</a></li><li class="depth-1"><a href="#devops-and-mlops-principles" data-for="devops-and-mlops-principles">DevOps and MLOps principles</a></li><li class="depth-1"><a href="#the-tooling-market" data-for="the-tooling-market">The tooling market</a></li><li class="depth-1"><a href="#what-to-be-able-to-do" data-for="what-to-be-able-to-do">What to be able to do</a></li><li class="depth-1"><a href="#flashcards" data-for="flashcards">Flashcards</a></li><li class="depth-1"><a href="#links" data-for="links">Links</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../../Concepts/Apache-Airflow" class="internal">Apache Airflow</a></li><li><a href="../../../Concepts/CI-CD" class="internal">CI-CD</a></li><li><a href="../../../Concepts/Data-Drift" class="internal">Data Drift</a></li><li><a href="../../../Concepts/Docker" class="internal">Docker</a></li><li><a href="../../../Concepts/ML-Monitoring" class="internal">ML Monitoring</a></li><li><a href="../../../Concepts/MLOps" class="internal">MLOps</a></li><li><a href="../../../Concepts/MLflow" class="internal">MLflow</a></li><li><a href="../../../Courses/EPRM/Book-Notes/EPRM-Book-Ch19---Testing-and-Experimenting-in-Production" class="internal">EPRM-Book Ch19 - Testing and Experimenting in Production</a></li><li><a href="../../../Courses/EPRM/EPRM---Flashcards" class="internal">EPRM - Flashcards</a></li><li><a href="../../../Courses/EPRM/EPRM---Overview" class="internal">EPRM - Overview</a></li><li><a href="../../../Courses/EPRM/Lectures/EPRM-L05---Telemetry-and-CI-CD" class="internal">EPRM-L05 - Telemetry and CI-CD</a></li><li><a href="../../../Courses/EPRM/" class="internal">Engineering Production-Ready ML/AI Systems</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://github.com/jackyzha0/quartz">GitHub</a></li><li><a href="https://discord.gg/cRFFHYye7t">Discord Community</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript.js?v=mx3gccy6" type="module" data-persist="true"></script></html>

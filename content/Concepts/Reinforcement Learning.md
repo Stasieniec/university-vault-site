@@ -46,3 +46,6 @@ graph TD
 - [[RL-Book Ch1 - Introduction]]
 - [[RS-L03b - From LLMs to LRMs]]
 - [[AGAI-L03 - Intro to Multi-Agent Reinforcement Learning]] (recap for multi-agent RL)
+- [[AGAI-L07b - Reasoning in LLMs]]
+- [[AGAI-L09 - Agentic Retrieval]]
+- [[AGAI-Paper - Reflexion]]

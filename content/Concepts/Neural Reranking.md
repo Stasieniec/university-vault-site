@@ -41,3 +41,4 @@ Neural rerankers typically follow one of two paradigms, balancing performance an
 ## Appears In
 
 - [[IR-L05 - Neural IR Intro & Reranking]]
+- [[AGAI-L09 - Agentic Retrieval]]

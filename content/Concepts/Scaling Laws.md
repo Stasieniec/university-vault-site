@@ -79,3 +79,4 @@ The payoff is efficiency that frees compute to *spend on scale*: ragged fused-GE
 
 - [[RS-L03b - From LLMs to LRMs]]
 - [[RS-L04 - Generative Recommendation]]
+- [[AGAI-L07b - Reasoning in LLMs]]

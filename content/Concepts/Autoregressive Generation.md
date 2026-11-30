@@ -81,3 +81,4 @@ return decode-ids(beams)                      # B complete, valid item ids
 ## Appears In
 
 - [[RS-L04 - Generative Recommendation]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]
