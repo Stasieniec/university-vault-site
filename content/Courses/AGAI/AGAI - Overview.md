@@ -58,7 +58,7 @@ Two hours, closed book, 100 points; the grade is points divided by 10, pass 5.5.
 
 ## Final exam
 
-Fri 18 Dec, 13:00-15:00, 40%. It covers the material after the midterm: Sileno's guest lecture (Lecture 6b) onwards, with the post-midterm labs and readings. Format and mock not announced yet; the notes assume it looks like the midterm (multiple choice plus short open questions). Since 2026-11-30 the uvarena questions cover only this material; the midterm banks are retired.
+Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure does not list: Lecture 1 and Russell and Norvig Ch 2, Sileno's guest lecture (Lecture 6b), and everything from week 4 on, with its labs and readings. Lectures 2-6a and Labs 1-2 were the midterm. Format and mock not announced yet; the notes assume it looks like the midterm (multiple choice plus short open questions). Since 2026-11-30 the uvarena questions cover only this material; the midterm banks are retired.
 
 ## Readings
 
