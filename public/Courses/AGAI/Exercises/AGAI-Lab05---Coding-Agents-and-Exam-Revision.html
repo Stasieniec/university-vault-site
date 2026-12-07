@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>AGAI-Lab05 - Coding Agents and Exam Revision — notes.swasilewski.com</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Archivo:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=IBM Plex Mono:wght@400;500;600&amp;display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Study Notes"/><meta property="og:title" content="AGAI-Lab05 - Coding Agents and Exam Revision — notes.swasilewski.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="AGAI-Lab05 - Coding Agents and Exam Revision — notes.swasilewski.com"/><meta name="twitter:description" content="AGAI-Lab05: Coding Agents and Exam Revision In short What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a coding agent of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is ReAct (thought, one com..."/><meta property="og:description" content="AGAI-Lab05: Coding Agents and Exam Revision In short What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a coding agent of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is ReAct (thought, one com..."/><meta property="og:image:alt" content="AGAI-Lab05: Coding Agents and Exam Revision In short What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a coding agent of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is ReAct (thought, one com..."/><meta property="twitter:domain" content="notes.swasilewski.com"/><meta property="og:url" content="https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision"/><meta property="twitter:url" content="https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="AGAI-Lab05: Coding Agents and Exam Revision In short What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a coding agent of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is ReAct (thought, one com..."/><meta name="generator" content="Quartz"/><link href="../../../index.css?v=mxdjwvoy" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvdXNlci91bml2ZXJzaXR5LXZhdWx0LXNpdGUvcXVhcnR6L2NvbXBvbmVudHMvc3R5bGVzIiwic291cmNlcyI6WyJtZXJtYWlkLmlubGluZS5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFHRjtFQUNFOzs7QUFLRjtFQUNFO0VBQ0E7OztBQUlKO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTs7QUFJRjtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5leHBhbmQtYnV0dG9uIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbG9hdDogcmlnaHQ7XG4gIHBhZGRpbmc6IDAuNHJlbTtcbiAgbWFyZ2luOiAwLjNyZW07XG4gIHJpZ2h0OiAwOyAvLyBOT1RFOiByaWdodCB3aWxsIGJlIHNldCBpbiBtZXJtYWlkLmlubGluZS50c1xuICBjb2xvcjogdmFyKC0tZ3JheSk7XG4gIGJvcmRlci1jb2xvcjogdmFyKC0tZGFyayk7XG4gIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWxpZ2h0KTtcbiAgYm9yZGVyOiAxcHggc29saWQ7XG4gIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgb3BhY2l0eTogMDtcbiAgdHJhbnNpdGlvbjogMC4ycztcblxuICAmID4gc3ZnIHtcbiAgICBmaWxsOiB2YXIoLS1saWdodCk7XG4gICAgZmlsdGVyOiBjb250cmFzdCgwLjMpO1xuICB9XG5cbiAgJjpob3ZlciB7XG4gICAgY3Vyc29yOiBwb2ludGVyO1xuICAgIGJvcmRlci1jb2xvcjogdmFyKC0tc2Vjb25kYXJ5KTtcbiAgfVxuXG4gICY6Zm9jdXMge1xuICAgIG91dGxpbmU6IDA7XG4gIH1cbn1cblxucHJlIHtcbiAgJjpob3ZlciA+IC5leHBhbmQtYnV0dG9uIHtcbiAgICBvcGFjaXR5OiAxO1xuICAgIHRyYW5zaXRpb246IDAuMnM7XG4gIH1cbn1cblxuI21lcm1haWQtY29udGFpbmVyIHtcbiAgcG9zaXRpb246IGZpeGVkO1xuICBjb250YWluOiBsYXlvdXQ7XG4gIHotaW5kZXg6IDk5OTtcbiAgbGVmdDogMDtcbiAgdG9wOiAwO1xuICB3aWR0aDogMTAwdnc7XG4gIGhlaWdodDogMTAwdmg7XG4gIG92ZXJmbG93OiBoaWRkZW47XG4gIGRpc3BsYXk6IG5vbmU7XG4gIGJhY2tkcm9wLWZpbHRlcjogYmx1cig0cHgpO1xuICBiYWNrZ3JvdW5kOiByZ2JhKDAsIDAsIDAsIDAuNSk7XG5cbiAgJi5hY3RpdmUge1xuICAgIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgfVxuXG4gICYgPiAjbWVybWFpZC1zcGFjZSB7XG4gICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICB0b3A6IDUwJTtcbiAgICBsZWZ0OiA1MCU7XG4gICAgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTUwJSwgLTUwJSk7XG4gICAgaGVpZ2h0OiA4MHZoO1xuICAgIHdpZHRoOiA4MHZ3O1xuICAgIG92ZXJmbG93OiBoaWRkZW47XG5cbiAgICAmID4gLm1lcm1haWQtY29udGVudCB7XG4gICAgICBwb3NpdGlvbjogcmVsYXRpdmU7XG4gICAgICB0cmFuc2Zvcm0tb3JpZ2luOiAwIDA7XG4gICAgICB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC4xcyBlYXNlO1xuICAgICAgb3ZlcmZsb3c6IHZpc2libGU7XG4gICAgICBtaW4taGVpZ2h0OiAyMDBweDtcbiAgICAgIG1pbi13aWR0aDogMjAwcHg7XG5cbiAgICAgIHByZSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgfVxuXG4gICAgICBzdmcge1xuICAgICAgICBtYXgtd2lkdGg6IG5vbmU7XG4gICAgICAgIGhlaWdodDogYXV0bztcbiAgICAgIH1cbiAgICB9XG5cbiAgICAmID4gLm1lcm1haWQtY29udHJvbHMge1xuICAgICAgcG9zaXRpb246IGFic29sdXRlO1xuICAgICAgYm90dG9tOiAyMHB4O1xuICAgICAgcmlnaHQ6IDIwcHg7XG4gICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgZ2FwOiA4cHg7XG4gICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgICAgYm94LXNoYWRvdzogMCAycHggNHB4IHJnYmEoMCwgMCwgMCwgMC4xKTtcbiAgICAgIHotaW5kZXg6IDI7XG5cbiAgICAgIC5tZXJtYWlkLWNvbnRyb2wtYnV0dG9uIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XG4gICAgICAgIHdpZHRoOiAzMnB4O1xuICAgICAgICBoZWlnaHQ6IDMycHg7XG4gICAgICAgIHBhZGRpbmc6IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgICAgY29sb3I6IHZhcigtLWRhcmspO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgICAgZm9udC1zaXplOiAxNnB4O1xuICAgICAgICBmb250LWZhbWlseTogdmFyKC0tYm9keUZvbnQpO1xuICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4ycyBlYXNlO1xuXG4gICAgICAgICY6aG92ZXIge1xuICAgICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIH1cblxuICAgICAgICAmOmFjdGl2ZSB7XG4gICAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7XG4gICAgICAgIH1cblxuICAgICAgICAvLyBTdHlsZSB0aGUgcmVzZXQgYnV0dG9uIGRpZmZlcmVudGx5XG4gICAgICAgICY6bnRoLWNoaWxkKDIpIHtcbiAgICAgICAgICB3aWR0aDogYXV0bztcbiAgICAgICAgICBwYWRkaW5nOiAwIDEycHg7XG4gICAgICAgICAgZm9udC1zaXplOiAxNHB4O1xuICAgICAgICB9XG4gICAgICB9XG4gICAgfVxuICB9XG59XG4iXX0= */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript.js?v=mxdjwvoy" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json?v=mxdjwvoy").then(data => data.json())</script><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://notes.swasilewski.com/index.xml"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image" content="https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision-og-image.webp"/><meta property="og:image:url" content="https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision-og-image.webp"/><meta name="twitter:image" content="https://notes.swasilewski.com/Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision-og-image.webp"/><meta property="og:image:type" content="image/.webp"/></head><body data-slug="Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../../..">Study Notes</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-523"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-523" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/">Courses</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/AGAI/">Agentic Artificial Intelligence</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/AGAI/Exercises/">Exercises</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>AGAI Lab05   Coding Agents and Exam Revision</a></div></nav><h1 class="article-title">AGAI-Lab05 - Coding Agents and Exam Revision</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-07T17:35:32.436Z">Dec 07, 2026</time><span>32 min read</span></p></div></div><article class="popover-hint"><h1 id="agai-lab05-coding-agents-and-exam-revision">AGAI-Lab05: Coding Agents and Exam Revision<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#agai-lab05-coding-agents-and-exam-revision" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In short </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a <a href="../../../Concepts/Coding-Agent" class="internal alias" data-slug="Concepts/Coding-Agent">coding agent</a> of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a> (thought, one command, observation) until the model runs a “submit” command or a limit is hit. The lab runs it on a toy repository with two bugs, subclasses it to switch how reasoning is prompted (chain-of-thought, none, a plan) and how memory is built (full history, trimming, notes written by code), and tries a stronger model. The last questions revise tool calling, memory policies, MCP, orchestration and the evaluation of coding agents on <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a>.</p>
+<p>Revises <a href="../../../Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs">Lecture 7b</a> (CoT, plan-and-solve), <a href="../../../Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning">Lecture 8</a> (tools, memory, MCP flow), <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a> (MCP, orchestration, the harness) and <a href="../../../Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation">Lecture 11</a> (SWE-bench, pass@k).</p>
+</div>
+</blockquote>
+<blockquote class="callout warning" data-callout="warning">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>About the numbers </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>The results are from one run of the notebook on 2026-12-07 through the UvA API, with <code>gpt-4o-mini</code> and then <code>gpt-5.4-mini</code>, at temperature 0. Runs vary even at temperature 0: another run can need more or fewer calls, or fail where this one succeeded.</p>
+</div>
+</blockquote>
+<h2 id="mini-swe-agent-model-environment-agent">mini-swe-agent: model, environment, agent<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#mini-swe-agent-model-environment-agent" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Three components, combined by the user:</p>
+<ul>
+<li>a <strong>model</strong>, which sends the messages to the LLM and turns the reply into <strong>actions</strong> (bash commands);</li>
+<li>an <strong>environment</strong>, which executes them. <code>LocalEnvironment</code> runs each command in a new shell on the local machine, in the repository’s folder. Nothing stops a command from touching files elsewhere, so real use runs in a container (a <a href="../../../Concepts/Docker" class="internal" data-slug="Concepts/Docker">Docker</a> environment);</li>
+<li>an <strong>agent</strong>, <code>DefaultAgent</code>, which runs the loop and keeps the messages.</li>
+</ul>
+<p>What keeps it small:</p>
+<ul>
+<li><strong>Bash is the only tool.</strong> A shell can already list, read, edit and run everything, so the model works as a developer at a terminal would.</li>
+<li><strong>Memory is a plain list of messages</strong> (system prompt, task, then replies and observations), all resent at every call: the “growing prompt” of <a href="../../../Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning">Lecture 8</a>.</li>
+<li><strong>Two ways to call the tool</strong>, set by configuration files. In <code>mini_textbased.yaml</code> the model writes its command as text in a fenced block marked <code>mswea_bash_command</code>, found by a regular expression: <strong>prompt-based tool calling</strong>, as in Lab 3. In <code>mini.yaml</code> the command comes back as a <strong>native tool call</strong> to a function <code>bash(command)</code> with a JSON schema. See <a href="../../../Concepts/Tool-Calling" class="internal alias" data-slug="Concepts/Tool-Calling">Tool Calling</a>.</li>
+</ul>
+<p>With strong models it resolves more than 74% of SWE-bench Verified (the project’s figure). <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a> is a benchmark of real GitHub issues: the agent gets a repository and an issue and must produce a patch that resolves it; Verified is a subset checked by humans to be solvable (Q6).</p>
+<h2 id="the-tiny-buggy-repository">The tiny buggy repository<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-tiny-buggy-repository" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Each run gets a fresh temporary folder with <code>stats.py</code>:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> mean</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs):</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;&quot;&quot;Average of a list of numbers; 0.0 for an empty list.&quot;&quot;&quot;</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> sum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> len</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs)</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> median</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs):</span></span>
+<span data-line><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &quot;&quot;&quot;Middle value of a list of numbers.&quot;&quot;&quot;</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    xs </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> sorted</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    mid </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> len</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">//</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 2</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    if</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> len</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(xs) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">%</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 2</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> ==</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> (xs[mid] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> xs[mid </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">]) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> 2</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> xs[mid]</span></span></code></pre></figure>
+<p>and <code>test_stats.py</code>, which asserts <code>mean([1, 2, 3]) == 2</code>, <code>mean([]) == 0.0</code>, <code>median([3, 1, 2]) == 2</code> and <code>median([4, 1, 3, 2]) == 2.5</code>, then prints <code>ALL TESTS PASSED</code>. Task: fix <code>stats.py</code> (not the tests) so that the tests pass.</p>
+<ul>
+<li><strong><code>mean([])</code></strong> divides by <code>len([]) = 0</code>: <code>ZeroDivisionError</code>, although the docstring promises 0.0.</li>
+<li><strong><code>median</code> of an even-length list</strong> is off by one. For <code>[1, 2, 3, 4]</code>, <code>mid = 2</code>, so it averages <code>xs[2] + xs[3] = 3 + 4</code> and returns 3.5 instead of 2.5. The middle elements are <code>xs[mid - 1]</code> and <code>xs[mid]</code>.</li>
+</ul>
+<p>The test file stops at the first failing <code>assert</code>, so the <code>median</code> failure only shows once <code>mean</code> is fixed. After each run the notebook runs the tests itself, so the results have two columns that can disagree: the <strong>exit status</strong> (what the agent claims) and <strong>tests pass</strong> (what is true).</p>
+<h2 id="the-defaultagent-loop">The DefaultAgent loop<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-defaultagent-loop" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="pseudo" data-theme="github-light github-dark"><code data-language="pseudo" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>run(task):</span></span>
+<span data-line><span>  messages ← [system prompt, instance prompt with the task]</span></span>
+<span data-line><span>  loop:</span></span>
+<span data-line><span>    try: step()</span></span>
+<span data-line><span>    on FormatError: append the error message; 3 in a row → exit &quot;RepeatedFormatError&quot;</span></span>
+<span data-line><span>    on Submitted / LimitsExceeded: append the exit message</span></span>
+<span data-line><span>    stop when the last message has role &quot;exit&quot;</span></span>
+<span data-line> </span>
+<span data-line><span>step():  execute_actions(query())</span></span>
+<span data-line> </span>
+<span data-line><span>query():</span></span>
+<span data-line><span>  if n_calls ≥ step_limit or cost ≥ cost_limit: raise LimitsExceeded</span></span>
+<span data-line><span>  n_calls ← n_calls + 1</span></span>
+<span data-line><span>  message ← model.query(messages)       // LLM call, then parse the actions</span></span>
+<span data-line><span>  append message</span></span>
+<span data-line> </span>
+<span data-line><span>execute_actions(message):</span></span>
+<span data-line><span>  for each action: output ← env.execute(action)</span></span>
+<span data-line><span>  append one observation message per output</span></span></code></pre></figure>
+<p><strong>The observation template</strong> turns each result into the next user message: <code>&lt;returncode>0&lt;/returncode></code> and <code>&lt;output>...&lt;/output></code>. Very long outputs are cut to their beginning and end, with a warning to use a narrower command.</p>
+<p><strong>A run ends</strong> in one of three ways (with this lab’s settings; a wall-time limit also exists, unset here):</p>
+<ul>
+<li><strong>Submitted:</strong> the model runs <code>echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code>. The environment sees that the first output line is the sentinel (with return code 0) and stops the run. The model alone decides the task is done; nothing in the loop runs the tests.</li>
+<li><strong>LimitsExceeded:</strong> the step limit (here 15 LLM calls) or the cost limit. A rejected reply also counts as a call.</li>
+<li><strong>RepeatedFormatError:</strong> three replies in a row without a valid action.</li>
+</ul>
+<p><code>FormatError</code>, <code>Submitted</code> and <code>LimitsExceeded</code> are Python exceptions raised inside a step; <code>run</code> catches them and appends a message with role “exit”, which ends the loop.</p>
+<p>This is the <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a> loop: THOUGHT, command, observation. Everything except the model call is the <a href="../../../Concepts/Agent-Harness" class="internal alias" data-slug="Concepts/Agent-Harness">harness</a>.</p>
+<h3 id="the-original-agent-on-the-toy-task">The original agent on the toy task<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-original-agent-on-the-toy-task" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The original prompt asks for a THOUGHT and exactly one command, recommends a workflow (read, reproduce, edit, verify, test edge cases, submit) and shows example commands, including edits with <code>sed -i 's/old/new/'</code>.</p>
+<p>With <code>gpt-4o-mini</code> this run <strong>failed</strong>: 15 calls, <code>LimitsExceeded</code>, tests failing, 30,120 prompt tokens in total. It read <code>stats.py</code>, diagnosed both bugs correctly, and edited with <code>sed</code>, a command-line tool that replaces text matching a pattern (<code>s/pattern/replacement/</code>).</p>
+<ul>
+<li>The first edit failed visibly: the pattern contains <code>/</code> (the division), which clashes with sed’s <code>/</code> delimiter, so sed stopped with an error and return code 1. The model read the error and switched the delimiter to <code>|</code> at once.</li>
+<li>The second edit returned 0 and printed nothing, but changed only <code>mean</code>: the <code>median</code> pattern matched nothing. (Outside the course material: in sed, <code>[...]</code> is a character class, so the pattern <code>xs[mid]</code> matches “xsm”, “xsi” or “xsd” and never the literal text.)</li>
+<li>For the remaining calls it alternated between running the tests (the median assertion fails) and running “the fix” again, six times. In three of the six repeats the pattern was the already-corrected line, <code>xs[mid - 1] + xs[mid]</code>: it searched for text it believed it had written.</li>
+</ul>
+<p>It never read the file again, so it never saw that the edit had not happened. A return code of 0 only says that the command ran. Each of the 15 calls also resent the whole history, long instructions included.</p>
+<blockquote class="callout question" data-callout="question">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Q1 Tools. (a) In the text-based mode, how does the harness find the command in the model's reply? What happens if a reply contains no command, or two? (b) With native tool calling, where is the command in the model's reply? Give one advantage of native tool calling. </p></div>
+                  
+                </div>
+</blockquote>
+<p><strong>(a)</strong> A regular expression finds the fenced block marked <code>mswea_bash_command</code>; exactly one is required. With zero or two, nothing runs: parsing raises a <code>FormatError</code>, and the model gets a message saying how many actions were found, with an example of the right format. The rejected reply still counts towards the step limit, and three format errors in a row end the run.</p>
+<p><strong>(b)</strong> In the <code>tool_calls</code> field of the assistant message, separate from the text: an id, the function name <code>bash</code> and the arguments as a JSON string, <code>{&quot;command&quot;: &quot;...&quot;}</code>. The result goes back as a <code>tool</code> message with the matching <code>tool_call_id</code>. Advantage: nothing has to be dug out of free text; name and arguments come in a fixed structure that code can check, and models are trained to produce it.</p>
+<p>Native calling does not force the model to call the tool. In this run <code>gpt-4o-mini</code> with native tools answered three times in plain text with a <code>```bash</code> block and no tool call, and the run ended after 3 calls with <code>RepeatedFormatError</code>. Replies 2 and 3 repeat the native prompt’s example response word for word, then add the <code>```bash</code> block. On a format error only the error message is appended to the history; the rejected reply is dropped, so the model never sees what it wrote.</p>
+<h2 id="extending-the-agent-by-subclassing">Extending the agent by subclassing<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#extending-the-agent-by-subclassing" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>mini-swe-agent is changed by <strong>subclassing</strong>. <code>RevisionAgent(DefaultAgent)</code> adds two switches and keeps the loop, parsing, environment and limits. Its system prompt is short: one bash command per reply, <strong>edit a file by rewriting it completely with <code>cat &lt;&lt;'EOF' > file.py ... EOF</code></strong>, submit with the sentinel when done.</p>
+<p><strong>Reasoning switch</strong> (fills <code>{{reasoning_instructions}}</code> in the system prompt, by overriding <code>get_template_vars</code>):</p>
+<ul>
+<li><code>cot</code>: before the command, a short THOUGHT (what you have learned, why this command is next);</li>
+<li><code>none</code>: the command block only;</li>
+<li><code>plan</code>: a numbered PLAN of 3 to 5 steps in the first reply, then which step each command is for.</li>
+</ul>
+<p><strong>Memory switch</strong> (overrides <code>query</code>): the model receives <code>build_context(history)</code>, while <code>self.messages</code> keeps the full history; the last context sent is kept in <code>self.last_context</code> (the model’s reply is appended to that same list, so its last message is the reply to the context). A step is a reply plus its observation; all runs keep 1 step.</p>
+<ul>
+<li><code>full</code>: the whole history;</li>
+<li><code>trim</code>: system prompt, task, “(k earlier messages were removed from your context.)” and the last step;</li>
+<li><code>notes</code>: like <code>trim</code>, with the removed messages replaced by notes written by code: every command already run (first line, with return code) and the last content seen of every file printed with <code>cat &lt;file></code>.</li>
+</ul>
+<h3 id="results">Results<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#results" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Columns: the exit status; whether the tests pass (checked by the notebook afterwards); LLM calls; <strong>prompt tokens</strong> summed over all calls (the history is resent every time, so this grows much faster than the conversation); <strong>output tokens</strong>, what the model wrote.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>run (gpt-4o-mini)</th><th>exit</th><th>tests</th><th>calls</th><th>prompt tok</th><th>output tok</th></tr></thead><tbody><tr><td>original</td><td>LimitsExceeded</td><td>fail</td><td>15</td><td>30,120</td><td>1,695</td></tr><tr><td>original, native tools</td><td>RepeatedFormatError</td><td>fail</td><td>3</td><td>2,622</td><td>180</td></tr><tr><td>cot / full</td><td>Submitted</td><td>pass</td><td>4</td><td>1,879</td><td>394</td></tr><tr><td>none / full</td><td>Submitted</td><td>pass</td><td>2</td><td>572</td><td>195</td></tr><tr><td>plan / full</td><td>Submitted</td><td>pass</td><td>5</td><td>2,798</td><td>324</td></tr><tr><td>cot / trim</td><td>Submitted</td><td>pass</td><td>4</td><td>1,305</td><td>378</td></tr><tr><td>cot / notes</td><td>Submitted</td><td>pass</td><td>4</td><td>1,570</td><td>391</td></tr></tbody></table></div>
+<p>The model that failed with the original prompt succeeded in every <code>RevisionAgent</code> configuration. The most visible difference is the editing instruction: rewriting the whole file cannot silently match nothing. (The prompts also differ in length and workflow, so one run does not isolate the cause.)</p>
+<ul>
+<li><strong>cot:</strong> read the file, rewrite it, run the tests, submit. Its THOUGHT said “the mean function seems correct”, and the rewrite fixed <code>mean</code> anyway: reasoning and action did not match.</li>
+<li><strong>none:</strong> it <strong>never read the file</strong>. It wrote a new <code>stats.py</code> from memory (renamed arguments, no docstrings, an unrequested <code>mode</code> function, <code>mean([])</code> returning the integer 0) and <strong>submitted without running the tests</strong>. They passed, because the model knows what a mean and a median are and <code>0 == 0.0</code> in Python. Correct this time, unverified.</li>
+<li><strong>plan:</strong> a five-step plan (read, run tests, fix, rerun, submit), then “I am now on step 2” and so on; one call more than cot.</li>
+</ul>
+<blockquote class="callout question" data-callout="question">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Q2 Reasoning. (a) Which prompting techniques of the course do the modes <code>cot</code> and <code>plan</code> correspond to? (b) Did <code>cot</code> need fewer LLM calls than <code>none</code>? Give one reason why a written THOUGHT can be useful even when it does not reduce the number of calls.</p></div>
+                  
+                </div>
+</blockquote>
+<p><strong>(a)</strong> <code>cot</code> is zero-shot <a href="../../../Concepts/Chain-of-Thought-Prompting" class="internal alias" data-slug="Concepts/Chain-of-Thought-Prompting">chain-of-thought</a> (an instruction to reason first, with no worked examples); inside the loop it is the Thought of <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a>. <code>plan</code> is <strong>plan-and-solve</strong> (<a href="../../../Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs">Lecture 7b</a>): first a plan that splits the task into subtasks, then its execution, so fewer steps are skipped. Here the plan is followed inside the ReAct loop, which can still react to observations.</p>
+<p><strong>(b)</strong> No: 4 calls against 2. <code>none</code> saved calls by skipping the reading and the testing, so it submitted without evidence. A THOUGHT is useful because it makes the trajectory <strong>inspectable</strong>: a person can see why each command was chosen and where it went wrong (the original run’s thoughts show it believed its <code>sed</code> edit had worked). It also ties each observation to the next action (“the tests pass, so submit”), and it can expose a mismatch between reasoning and action, as in the cot run. The price is output tokens: 394 against 195.</p>
+<p><strong>What <code>trim</code> and <code>notes</code> sent at the last call:</strong> both sent the system prompt, the task, a note in place of the removed messages, and the last step (the test run with ALL TESTS PASSED); the model answered with the submit command. <code>trim</code>’s note was “(4 earlier messages were removed from your context.)“. The note of <code>notes</code> (file content abridged):</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>NOTES kept by the harness (older messages were removed).</span></span>
+<span data-line><span>Commands already run:</span></span>
+<span data-line><span>- cat stats.py   (returncode 0)</span></span>
+<span data-line><span>- cat &lt;&lt;'EOF' > stats.py   (returncode 0)</span></span>
+<span data-line><span>Last content seen of stats.py:</span></span>
+<span data-line><span>def mean(xs): ... return sum(xs) / len(xs)</span></span>
+<span data-line><span>def median(xs): ... return (xs[mid] + xs[mid + 1]) / 2</span></span></code></pre></figure>
+<p>That “last content seen” is the <strong>old, buggy file</strong>: the notes only parse <code>cat &lt;file></code> outputs, and the heredoc rewrite is a different command.</p>
+<blockquote class="callout question" data-callout="question">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Q3 Memory. (a) Which context policy of the course does each of <code>full</code>, <code>trim</code> and <code>notes</code> implement? (b) In your run with <code>trim</code>, what did the agent lose, and what did it do as a consequence? (c) Name one benefit and one drawback of notes written by code, compared with an LLM-generated summary.</p></div>
+                  
+                </div>
+</blockquote>
+<p><strong>(a)</strong> In <a href="../../../Concepts/Agent-Memory" class="internal alias" data-slug="Concepts/Agent-Memory">Lecture 8</a>’s terms: <code>full</code> is the unmanaged growing prompt, which on a long task outgrows the context window and suffers from context rot (recall gets worse as the context grows), besides costing more every call. <code>trim</code> is <strong>trimming</strong>, which differs from truncation: the system prompt and the task always stay, and only older steps are cut by age. <code>notes</code> is <strong>note-taking</strong> by code, on top of trimming.</p>
+<p><strong>(b)</strong> From the third call it lost the original file content, then its own rewrite; at the last call it saw only the test run. Here that changed nothing: the file was already fixed and tested, and “ALL TESTS PASSED” was enough to submit, in 4 calls like <code>full</code> but with fewer prompt tokens (1,305 against 1,879). On a longer task, an agent that needs an older observation must run the command again, or acts without it.</p>
+<p><strong>(c)</strong> Benefit: <strong>exact and cheap</strong>. A parser copies commands, return codes and file contents verbatim, cannot invent a fact and needs no LLM call. Drawback: it captures <strong>only what it was written for</strong>, so it needs maintenance and someone has to decide which facts count, as with the Coin House notes of Lecture 8. Here it kept the stale buggy file as fact, and it records what was seen without what it meant (no “median is off by one”). An LLM summary handles open-ended content and keeps the meaning, but costs a call and can drop or invent details.</p>
+<h2 id="a-stronger-model-and-your-own-agent">A stronger model, and your own agent<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#a-stronger-model-and-your-own-agent" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>The same experiments with <code>gpt-5.4-mini</code>, one of the models the mini-swe-agent developers recommend:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>run (gpt-5.4-mini)</th><th>exit</th><th>tests</th><th>calls</th><th>prompt tok</th><th>output tok</th></tr></thead><tbody><tr><td>original</td><td>Submitted</td><td>pass</td><td>4</td><td>4,404</td><td>467</td></tr><tr><td>cot / full</td><td>Submitted</td><td>pass</td><td>3</td><td>1,546</td><td>356</td></tr><tr><td>none / full</td><td>Submitted</td><td>pass</td><td>3</td><td>1,038</td><td>217</td></tr><tr><td>plan / full</td><td>Submitted</td><td>pass</td><td>4</td><td>2,043</td><td>387</td></tr><tr><td>cot / trim</td><td>Submitted</td><td>pass</td><td>4</td><td>1,465</td><td>427</td></tr><tr><td>cot / notes</td><td>Submitted</td><td>pass</td><td>4</td><td>1,527</td><td>410</td></tr></tbody></table></div>
+<p>Neither model made a format error in the text-based runs. <code>gpt-5.4-mini</code> usually read <strong>the tests as well as the code</strong>, often <strong>chained the rewrite and the test run in one command</strong>, and ran the tests before submitting in every configuration, <code>none</code> included. With the original prompt it rewrote the file through a short Python script and passed in 4 calls. The switches hardly mattered for it (3 or 4 calls each): the task is too short for trimming to remove anything still needed.</p>
+<p><strong>MyAgent</strong> is an empty subclass for one’s own experiments; each overridden method changes one part of the harness:</p>
+<ul>
+<li><code>execute_actions</code>: a <strong>gate</strong> that blocks or asks about dangerous commands (<code>rm -rf</code>, <code>git push</code>), the allow, block or ask gate of <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a>;</li>
+<li><code>build_context</code>: an LLM-written summary of old steps (summarisation);</li>
+<li>end of <code>run</code> plus <code>get_template_vars</code>: write a lesson after a task and read it before the next, as in <a href="../../../Concepts/Reflexion" class="internal" data-slug="Concepts/Reflexion">Reflexion</a>;</li>
+<li>a second agent that reviews the fix (Q5).</li>
+</ul>
+<h2 id="mcp-multi-agent-systems-and-evaluation">MCP, multi-agent systems and evaluation<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#mcp-multi-agent-systems-and-evaluation" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout question" data-callout="question">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Q4 MCP. The tests of a large project can only be run through an MCP server offering a tool <code>run_tests(path)</code>, and we add MCP support to mini-swe-agent. (a) What are the MCP host, client and server? (b) Which requests does the client send to learn that <code>run_tests</code> exists, and to run it?</p></div>
+                  
+                </div>
+</blockquote>
+<p><strong>(a)</strong> <strong>Host:</strong> mini-swe-agent, the application that runs the loop, contains the model and decides what to call. <strong>Client:</strong> a connection inside it to that one server. <strong>Server:</strong> the separate program in front of the test infrastructure, which exposes <code>run_tests(path)</code> and runs it. The LLM never speaks MCP: the host describes the tool to it, parses its call and hands it to the client.</p>
+<p><strong>(b)</strong> After the <code>initialize</code> handshake, <strong><code>tools/list</code></strong> (the response describes <code>run_tests</code> and its input schema), then <strong><code>tools/call</code></strong>. Both are JSON-RPC 2.0 requests of <a href="../../../Concepts/Model-Context-Protocol-(MCP)" class="internal alias" data-slug="Concepts/Model-Context-Protocol-(MCP)">MCP</a> (ids illustrative):</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="json" data-theme="github-light github-dark"><code data-language="json" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">{</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;jsonrpc&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;2.0&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;id&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;method&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;tools/list&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;params&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {}}</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">{</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;jsonrpc&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;2.0&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;id&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;method&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;tools/call&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;params&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;name&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;run_tests&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;arguments&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: {</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">&quot;path&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;tests/test_stats.py&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}}}</span></span></code></pre></figure>
+<p>The response carries the same id and a <code>result</code> with the test output as text content, which becomes the next observation.</p>
+<blockquote class="callout question" data-callout="question">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Q5 Multi-agent systems. A developer <code>RevisionAgent</code> edits <code>stats.py</code>; a tester may only run the tests and reports failures to the developer. Our Python code passes the messages between them. (a) Is this orchestration centralised or decentralised? Who should decide that the task is done? (b) One advantage over the single agent, and one way it can fail.</p></div>
+                  
+                </div>
+</blockquote>
+<p><strong>(a)</strong> <strong>Centralised</strong>: our code is the orchestrator, deciding who acts when and carrying every message. In <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a>’s terms that buys easy coordination, monitoring and control, at the price of a bottleneck and a single point of failure. It is also sequential, and static (roles and order are fixed; only the number of rounds depends on results). The developer should not decide on its own work: the single-agent runs show a model submitting untested (<code>none</code>) and one convinced a failed edit worked (<code>sed</code>). “Done” should rest on the tester’s report of a passing run, or better on the orchestrating code running the tests itself, a check that depends on no model.</p>
+<p><strong>(b)</strong> Advantage: <strong>separated roles</strong>. The verifier is independent of the author, so “done” is backed by a test run. “Fix stats.py (not the tests)” is a rule in the prompt that nothing enforces. The tester has the restriction built into its tools (it can only run the tests), and a gate could block the developer’s commands that touch the test file: Lecture 10’s rule in the prompt against rule in the gate.</p>
+<p>Failures, in the categories of MAST (the Multi-Agent System Failure Taxonomy of Cemri et al., <a href="../../../Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems">Lab 4</a>: system design, inter-agent misalignment, task verification):</p>
+<ul>
+<li>the report loses the key detail (“tests fail” without the traceback): inter-agent misalignment;</li>
+<li>endless back and forth because nobody knows when to stop: system design (unclear termination conditions);</li>
+<li>both accept a partial fix too early: task verification (premature termination).</li>
+</ul>
+<p>Outside MAST, it also costs about twice the calls.</p>
+<blockquote class="callout question" data-callout="question">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Q6 Evaluation and leaderboards. (a) What does SWE-bench measure, and when is a task counted as solved? (b) Why does running every model in the same minimal harness make the bash-only leaderboard a fairer comparison of models? One thing it does not tell you. (c) The same configuration can need 6 calls in one run and 10 in another, or fail. Besides a single success rate, what would you report? (d) Compare the two models' rows: two differences, and why the table is not enough to call one the better coding agent. </p></div>
+                  
+                </div>
+</blockquote>
+<p><strong>(a)</strong> <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a> (Jimenez et al., ICLR 2024) gives a model a codebase and a real GitHub issue and asks for a patch that resolves it; the score is the issue resolution rate. A task is solved when the patch, applied to the repository, makes the tests that check the issue pass. (From the SWE-bench paper: the tests the real fix made pass must now pass, and those that passed before must still pass.) Verified is a human-verified subset of solvable tasks.</p>
+<p><strong>(b)</strong> With the harness (prompt, tool, memory, limits) held fixed, score differences come from the model alone; no model gets tools or prompts tuned to it, and a minimal harness is easy to reproduce. It does not tell how well a model does in the best harness for it, the cost and time per task, reliability across runs, or performance on other kinds of tasks. Lecture 11’s Holistic Agent Leaderboard evaluates agents along three separate dimensions (model, harness and benchmark).</p>
+<p><strong>(c)</strong> Lecture 11 separates three things to evaluate (<a href="../../../Concepts/Agent-Evaluation" class="internal alias" data-slug="Concepts/Agent-Evaluation">Agent Evaluation</a>), and a fair comparison reports all three over several runs per configuration:</p>
+<ul>
+<li><strong>Outcome:</strong> the success rate over the runs. On outcome alone, <code>none</code> (tests pass) scores as well as <code>cot</code>.</li>
+<li><strong>Process:</strong> whether the steps were sensible, read from the trajectories. <code>none</code> fails here: it never read the file and never ran the tests, so its success was unverified luck. Outcome-only scoring hides exactly that.</li>
+<li><strong>Reliability:</strong> <strong>pass@k</strong>, the probability that at least one of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> attempts succeeds, and <strong>pass^k</strong>, that all <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> succeed. Frontier models mostly report pass@1. As <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> grows, pass@k rises and pass^k falls; at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> both equal the single-attempt success rate <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>.</li>
+</ul>
+<p>Also <strong>cost</strong>: the spread of calls and tokens. “AI Agents That Matter” (Lecture 11) criticises benchmarks that do not report costs, because a slightly more accurate agent at many times the cost then looks strictly better.</p>
+<p>(Outside the course material, assuming independent attempts that each succeed with probability <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>:)</p>
+<p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">pass@</span></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mord text"><span class="mord">pass</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span></span></span></span></p>
+<p>For <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.6</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>: pass@3 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">4</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.936</span></span></span></span>, pass^3 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.216</span></span></span></span>. An assistant someone relies on every time needs a high pass^k; pass@k suffices when a correct attempt can be recognised, for example by running the tests.</p>
+<p><strong>(d)</strong> In this run: with the original agent <code>gpt-4o-mini</code> failed (15 calls, stuck on <code>sed</code>) and <code>gpt-5.4-mini</code> passed in 4; <code>gpt-5.4-mini</code> always tested before submitting, <code>gpt-4o-mini</code> with <code>none</code> did not; <code>gpt-5.4-mini</code> usually read the tests too and chained edit and test. Not enough for a verdict: one run per row on one toy task; the original-agent gap comes from one <code>sed</code> mistake another run may not make; with <code>RevisionAgent</code> both solved everything in similar numbers of calls; token prices differ, so equal tokens are not equal cost. A claim needs many tasks (a benchmark), several runs each, and reliability and cost reported.</p>
+<h2 id="what-to-be-able-to-answer">What to be able to answer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-be-able-to-answer" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>The three components; bash as the only tool; memory as a message list; text-based against native tool calling.</li>
+<li>The two bugs and why the tests fail.</li>
+<li><code>run</code>, <code>step</code>, <code>query</code>, <code>execute_actions</code>; the observation; the three exits; who decides “done”.</li>
+<li>Format errors: what the model gets back, what they cost.</li>
+<li>cot as zero-shot CoT and ReAct’s thought, plan as plan-and-solve; what <code>none</code> skips.</li>
+<li>full, trim, notes as the growing prompt, trimming and note-taking; code notes against an LLM summary.</li>
+<li>MCP host, client, server; <code>tools/list</code> and <code>tools/call</code>.</li>
+<li>Developer and tester: centralised orchestration, who decides done, failure modes.</li>
+<li>SWE-bench, the bash-only leaderboard; outcome, process and reliability; pass@k and pass^k; cost.</li>
+</ul>
+<h2 id="exam-questions">Exam questions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#exam-questions" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Open question: A coding agent runs a loop in which the model writes a short thought and one bash command in a fenced block, a harness executes the command and returns its return code and output, and the model ends the run by printing a special sentinel string. (a) Which loop of the course is this, and what plays the role of each of its three parts? (3 points) (b) A reply contains two command blocks. What does the harness do, and what does it cost? (2 points) (c) Name the ways a run can end, and say who decides that the task is done. Why can that be a problem? (3 points) (d) Give one advantage of native tool calling over this text-based format. (2 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> ReAct: thought = reasoning text, action = the bash command, observation = return code and output; two blocks: nothing executed, a format error message goes back to the model, the call counts towards the step limit, three in a row end the run; ends: model submits the sentinel, step or cost limit, repeated format errors; the model decides done and nothing checks the tests, so it can submit unverified or after a failed edit; native: structured tool call with name and JSON arguments, no parsing of free text.</p>
+<p><strong>(a)</strong> <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a>: thought, action, observation. The thought is the written reasoning before the command; the action is the single bash command; the observation is the formatted result (<code>&lt;returncode></code> and <code>&lt;output></code>), added to the messages for the next call.</p>
+<p><strong>(b)</strong> Exactly one command is required, so no command is executed. Parsing raises a format error, and the harness sends the model a message saying it found 2 actions and showing the right format. The rejected reply still uses one LLM call of the step limit, and three format errors in a row end the run.</p>
+<p><strong>(c)</strong> The model runs the sentinel command (submitted); the step limit or cost limit is reached; three consecutive format errors. Only the first is a claimed success, and the model alone decides it: nothing in the loop runs the tests, so an agent can submit without testing, or after an edit that silently did nothing (a return code of 0 only means the command ran). An external check, such as running the tests in the harness, is needed to know.</p>
+<p><strong>(d)</strong> The command comes back as a structured tool call (function name, JSON arguments, an id) separate from the text, so no command has to be found in free text and code can validate it. (It does not force the model to call the tool.)</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Open question: A coding agent resends its whole message history at every call. Three alternatives are tested: trim (system prompt, task and the last step), notes (trim plus notes written by code: the commands already run with their return codes, and the last output of every <code>cat &lt;file></code> command), and an LLM-written summary of the old steps. (a) Name the context policy each implements. (2 points) (b) What does trim lose, and when does that change the agent's behaviour? (3 points) (c) The agent first reads the file with <code>cat stats.py</code>, then rewrites it with a heredoc (<code>cat &lt;&lt;'EOF' > stats.py</code>). What do the code notes now show about stats.py, and what does this illustrate? (3 points) (d) When would you prefer the LLM summary? (2 points)</p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> full: unmanaged growing prompt; trim: trimming; notes: note-taking by code; summary: summarisation; trim loses older observations such as file contents and error messages, harmless when the last step suffices, otherwise re-running commands or acting blind; notes show the old buggy file because only <code>cat &lt;file></code> is parsed: code notes are exact but capture only what the parser was written for, and can be stale; summary when observations are open-ended and no parser can be written, at the cost of an LLM call and possible errors.</p>
+<p><strong>(a)</strong> Resending everything: the unmanaged growing prompt. Trim: trimming. Notes: note-taking with notes written by code (on top of trimming). The LLM summary: summarisation.</p>
+<p><strong>(b)</strong> Every observation older than the last step: the original file content, earlier error messages, its own edits. If the last step is enough for the next decision (for example “ALL TESTS PASSED”, then submit), nothing changes and the prompts are smaller. If the agent needs an older fact, it must run the command again or act without it: editing blind, or repeating work it can no longer see.</p>
+<p><strong>(c)</strong> The content seen by the first <code>cat stats.py</code>, the buggy version, labelled as the last content seen. The heredoc rewrite is not a <code>cat &lt;file></code> command, so the parser never updated the note. Code notes are exact for what they parse but only capture what the parser was written for; they can show stale information as fact.</p>
+<p><strong>(d)</strong> When observations are open-ended and no fixed parser can capture what matters (for example long logs or free-text discussion), or when the meaning matters (“median is off by one”). The summary costs an extra LLM call and can drop or invent details.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Open question: A coding agent is extended with MCP: the project's tests can only be run through an MCP server offering a tool run_tests(path). (a) Name the MCP host, client and server in this setup. Does the LLM talk to the server? (3 points) (b) Which JSON-RPC requests does the client send to discover the tool and to run it? Write the second one. (3 points) (c) Two agents now work together: a developer edits the code and a tester only runs the tests, with Python code passing their messages. Is the orchestration centralised or decentralised, and who should decide that the task is done? (4 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> host: the coding agent application running the loop, containing the model and the client; client: one connection inside it to that server; server: the program exposing run_tests; the LLM never speaks MCP, the host relays; tools/list, then tools/call with name and arguments; centralised (the code is the orchestrator); done decided by a verified test result, by the orchestrating code, never by the developer alone.</p>
+<p><strong>(a)</strong> Host: the coding agent (the application that runs the loop, contains the model and decides what to call). Client: a connection inside the host to that one server. Server: the separate program that exposes <code>run_tests(path)</code> and runs the tests. The LLM does not talk to the server: the host describes the tool to the model, parses the model’s call, and the client sends the request.</p>
+<p><strong>(b)</strong> <code>tools/list</code> to discover the tools (after <code>initialize</code>), then <code>tools/call</code>:
+<code>{&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 3, &quot;method&quot;: &quot;tools/call&quot;, &quot;params&quot;: {&quot;name&quot;: &quot;run_tests&quot;, &quot;arguments&quot;: {&quot;path&quot;: &quot;tests/&quot;}}}</code>
+The response has the same id and a <code>result</code> with the output as text content.</p>
+<p><strong>(c)</strong> Centralised: the Python code is the orchestrator, deciding who acts when and carrying every message. The developer should not decide alone, because it judges its own work and can submit untested or after a failed edit. The decision should rest on the tester’s report of a passing test run, or on the orchestrating code running the tests itself, which does not depend on any model.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Open question: (a) What does SWE-bench measure, and what is its score? (2 points) (b) A leaderboard runs every model inside the same minimal bash-only agent. Why is this a fairer comparison of models, and name one thing it does not tell you. (3 points) (c) An agent configuration succeeds on a task with probability 0.6 per attempt, independently. Compute pass@3 and pass^3 and explain what each measures. (3 points) (d) Which of the two matters more for a coding assistant a developer relies on every day? (2 points) </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> real GitHub issues: given a codebase and an issue, generate a patch that resolves it; issue resolution rate; same harness, so score differences come from the model, nothing tuned per model, reproducible; does not tell best harness performance, cost and tokens, reliability, other task types; pass@3 = 1 - 0.4^3 = 0.936 (at least one success), pass^3 = 0.6^3 = 0.216 (all succeed); pass^k for daily reliance.</p>
+<p><strong>(a)</strong> Whether a model (agent) can resolve real software issues: given a codebase and a GitHub issue, it must generate a patch that resolves the described problem, checked by running the repository’s tests (from the SWE-bench paper). Score: the issue resolution rate (%).</p>
+<p><strong>(b)</strong> The harness (prompt, tool, memory, limits) is the same for all, so differences in score come from the models alone, and no model gets a harness tuned to it. It does not tell how well a model does in the best harness for it, what a solved task costs in tokens and time, or how reliable the model is across repeated runs.</p>
+<p><strong>(c)</strong> pass@3 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">0.6</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.064</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.936</span></span></span></span>: the probability that at least one of three attempts succeeds. pass^3 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.216</span></span></span></span>: the probability that all three succeed.</p>
+<p><strong>(d)</strong> pass^k: a developer relying on the assistant every time needs it to succeed consistently, and pass^k drops fast when single attempts are unreliable. pass@k fits when a correct attempt can be recognised and picked (for example by running the tests).</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice: A text-based coding agent requires exactly one command block per reply. The model replies with an explanation and two command blocks. What happens? (a) Both commands run, in order (b) Only the first command runs (c) No command runs; the model gets a format error message and the call counts towards the step limit (d) The run ends immediately with an error </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Answer: (c).</strong> The parser requires exactly one action; the reply is rejected and the model is told the right format. Only three format errors in a row end the run.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice (select all that apply): Which statements about pass@k and pass^k are correct? (a) pass@k is the probability that at least one of k attempts succeeds (b) pass^k is the probability that all k attempts succeed (c) For independent attempts, k > 1 and a per-attempt success probability strictly between 0 and 1, pass^k is lower than pass@k (d) pass@k decreases as k grows </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Answer: (a), (b) and (c).</strong> More attempts make at least one success more likely, so pass@k grows with k, while pass^k shrinks; under those conditions they differ.</p>
+</div>
+</blockquote>
+<h2 id="flashcards">Flashcards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#flashcards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the three components of mini-swe-agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A model (calls the LLM, parses actions), an environment (runs them), an agent (the loop and messages).</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is bash enough as the only tool for a coding agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A shell can already list, read, edit and run everything a developer needs.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How is mini-swe-agent's memory stored? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>As a plain list of messages, resent in full at every LLM call.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In text-based mode, how does mini-swe-agent find the command in a reply? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A regular expression finds the one fenced block marked mswea_bash_command.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What happens when a text-based reply contains zero or two command blocks? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Nothing runs; a format error message goes back to the model.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How many consecutive format errors end a mini-swe-agent run? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Three, with Lab 5’s settings (RepeatedFormatError).</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>With native tool calling, where is the command in the model's reply? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>In the tool_calls field: function bash with JSON arguments {“command”: …} and an id.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Does native tool calling guarantee that the model calls the tool? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>No: a model can still answer in plain text, which the harness rejects.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does a mini-swe-agent run end with Submitted? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The model runs echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT; the environment detects it and stops.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Who decides that a mini-swe-agent task is done? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The model, by submitting; nothing in the loop runs the tests.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does a return code of 0 not prove that a sed edit worked? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It only says the command ran; a pattern that matches nothing also returns 0.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which course technique does a THOUGHT before each command implement? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Zero-shot chain-of-thought, which is the Thought of ReAct.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which course technique does &quot;write a numbered plan first, then follow it&quot; implement? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Plan-and-solve.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why can a written THOUGHT help even when it does not save calls? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It makes the trajectory inspectable and links each observation to the next action.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What can a coding agent skip when told not to reason? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Reading the code and running the tests, so it can submit unverified.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which context policies do RevisionAgent's full, trim and notes modes implement? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The growing prompt, trimming, and note-taking by code.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why did Lab 5's code notes show the old, buggy stats.py? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Their file contents come only from cat <file> outputs; the heredoc rewrite is not one.</file></p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In mini-swe-agent with an MCP test server, what are host, client and server? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Host: the agent application; client: its connection to the server; server: the program offering run_tests.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Which MCP requests discover and run a tool? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>tools/list, then tools/call with the tool’s name and arguments.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Developer and tester agents with Python passing messages: what kind of orchestration? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Centralised: the code is the orchestrator.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Who should decide that a developer and tester team is done? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A verified test run, ideally checked by the orchestrating code itself.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What does SWE-bench measure? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Whether an agent can produce a patch that resolves a real GitHub issue in a codebase.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does a bash-only leaderboard compare models more fairly? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Every model runs in the same harness, so score differences come from the model.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does outcome-only scoring miss an agent that submitted without running the tests? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It scores only the result; process evaluation of the trajectory shows the work was unverified.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the difference between pass@k and pass^k? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>pass@k: at least one of k attempts succeeds; pass^k: all k succeed.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: in mini-swe-agent, the harness runs the tests before accepting a submission. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> The model’s sentinel command ends the run; nothing checks the tests.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: a rejected reply without a valid command still counts towards the step limit. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>True.</strong> The LLM call happened, so it is counted.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: in RevisionAgent's trim mode, older messages are deleted from self.messages. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> Only what is sent changes; self.messages keeps everything.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which end a mini-swe-agent run? (A) the submit sentinel (B) the step limit (C) three format errors in a row (D) a failing test </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>A, B and C.</strong> A failing test is just an observation.</p>
+</div>
+</blockquote>
+<h2 id="links">Links<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#links" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Course:</strong> <a href="../../../Courses/AGAI/AGAI---Overview" class="internal alias" data-slug="Courses/AGAI/AGAI---Overview">Agentic AI overview</a></li>
+<li><strong>Lectures:</strong> <a href="../../../Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L07b---Reasoning-in-LLMs">AGAI-L07b - Reasoning in LLMs</a> (zero-shot CoT, plan-and-solve) · <a href="../../../Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning">AGAI-L08 - Tools, Memory and Planning</a> (tool calling, memory policies, MCP flow) · <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems</a> (MCP roles and messages, orchestration, the harness and its gate) · <a href="../../../Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation">AGAI-L11 - Agentic AI Evaluation</a> (SWE-bench, pass@k, pass^k)</li>
+<li><strong>Labs:</strong> <a href="../../../Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab03---Reasoning,-Memory-and-Tools">AGAI-Lab03 - Reasoning, Memory and Tools</a> (prompting techniques, memory strategies, prompt-based and native tool calling) · <a href="../../../Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab04---Agent-Loops-and-Multi-Agent-Systems">AGAI-Lab04 - Agent Loops and Multi-Agent Systems</a> (ReAct, MCP over JSON-RPC, MAST)</li>
+<li><strong>Concepts:</strong> <a href="../../../Concepts/Coding-Agent" class="internal alias" data-slug="Concepts/Coding-Agent">Coding Agent</a> · <a href="../../../Concepts/LLM-Agent" class="internal alias" data-slug="Concepts/LLM-Agent">LLM Agent</a> · <a href="../../../Concepts/Agent-Harness" class="internal alias" data-slug="Concepts/Agent-Harness">Agent Harness</a> · <a href="../../../Concepts/Tool-Calling" class="internal alias" data-slug="Concepts/Tool-Calling">Tool Calling</a> · <a href="../../../Concepts/Agent-Memory" class="internal alias" data-slug="Concepts/Agent-Memory">Agent Memory</a> · <a href="../../../Concepts/Chain-of-Thought-Prompting" class="internal alias" data-slug="Concepts/Chain-of-Thought-Prompting">Chain-of-Thought Prompting</a> · <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a> · <a href="../../../Concepts/Reflexion" class="internal" data-slug="Concepts/Reflexion">Reflexion</a> · <a href="../../../Concepts/Model-Context-Protocol-(MCP)" class="internal alias" data-slug="Concepts/Model-Context-Protocol-(MCP)">Model Context Protocol (MCP)</a> · <a href="../../../Concepts/Multi-Agent-System" class="internal alias" data-slug="Concepts/Multi-Agent-System">Multi-Agent System</a> · <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a> · <a href="../../../Concepts/Agent-Evaluation" class="internal alias" data-slug="Concepts/Agent-Evaluation">Agent Evaluation</a> · <a href="../../../Concepts/Docker" class="internal" data-slug="Concepts/Docker">Docker</a></li>
+<li><strong>Source:</strong> <code>Lab5.ipynb</code>, Agentic AI 2026/2027 (UvA MSc AI), Lab 5, “Wrapping up the course: Coding Agents and Exam revision”, werkcollege 9 Dec 2026; mini-swe-agent 2.4.6 (mini-swe-agent.com). Run on 2026-12-07 with gpt-4o-mini and gpt-5.4-mini through the UvA AI API. SWE-agent: Yang et al. (2024); SWE-bench: Jimenez et al. (ICLR 2024).</li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-359" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#agai-lab05-coding-agents-and-exam-revision" data-for="agai-lab05-coding-agents-and-exam-revision">AGAI-Lab05: Coding Agents and Exam Revision</a></li><li class="depth-1"><a href="#mini-swe-agent-model-environment-agent" data-for="mini-swe-agent-model-environment-agent">mini-swe-agent: model, environment, agent</a></li><li class="depth-1"><a href="#the-tiny-buggy-repository" data-for="the-tiny-buggy-repository">The tiny buggy repository</a></li><li class="depth-1"><a href="#the-defaultagent-loop" data-for="the-defaultagent-loop">The DefaultAgent loop</a></li><li class="depth-2"><a href="#the-original-agent-on-the-toy-task" data-for="the-original-agent-on-the-toy-task">The original agent on the toy task</a></li><li class="depth-1"><a href="#extending-the-agent-by-subclassing" data-for="extending-the-agent-by-subclassing">Extending the agent by subclassing</a></li><li class="depth-2"><a href="#results" data-for="results">Results</a></li><li class="depth-1"><a href="#a-stronger-model-and-your-own-agent" data-for="a-stronger-model-and-your-own-agent">A stronger model, and your own agent</a></li><li class="depth-1"><a href="#mcp-multi-agent-systems-and-evaluation" data-for="mcp-multi-agent-systems-and-evaluation">MCP, multi-agent systems and evaluation</a></li><li class="depth-1"><a href="#what-to-be-able-to-answer" data-for="what-to-be-able-to-answer">What to be able to answer</a></li><li class="depth-1"><a href="#exam-questions" data-for="exam-questions">Exam questions</a></li><li class="depth-1"><a href="#flashcards" data-for="flashcards">Flashcards</a></li><li class="depth-1"><a href="#links" data-for="links">Links</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../../Concepts/Agent-Harness" class="internal">Agent Harness</a></li><li><a href="../../../Concepts/Coding-Agent" class="internal">Coding Agent</a></li><li><a href="../../../Courses/AGAI/AGAI---Exam-Questions" class="internal">AGAI - Exam Questions</a></li><li><a href="../../../Courses/AGAI/AGAI---Flashcards" class="internal">AGAI - Flashcards</a></li><li><a href="../../../Courses/AGAI/AGAI---Overview" class="internal">AGAI - Overview</a></li><li><a href="../../../Courses/AGAI/" class="internal">Agentic Artificial Intelligence</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://github.com/jackyzha0/quartz">GitHub</a></li><li><a href="https://discord.gg/cRFFHYye7t">Discord Community</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript.js?v=mxdjwvoy" type="module" data-persist="true"></script></html>

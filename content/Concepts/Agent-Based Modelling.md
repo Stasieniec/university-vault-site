@@ -36,3 +36,4 @@ status: complete
 ## Appears In
 
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]]
+- [[AGAI-L12 - Agentic Societies]] (Schelling's segregation model; generative agent-based modelling)

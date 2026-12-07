@@ -9,7 +9,7 @@ status: complete
 
 # EPRM - Exam Questions
 
-All 35 exam-style questions for Engineering Production-Ready ML/AI Systems, one set per note. Each answer opens with the key points a grader looks for, then a full model answer. Write or say your answer before revealing. The short drilling cards are on the [[EPRM - Flashcards|flashcards]] page.
+All 39 exam-style questions for Engineering Production-Ready ML/AI Systems, one set per note. Each answer opens with the key points a grader looks for, then a full model answer. Write or say your answer before revealing. The short drilling cards are on the [[EPRM - Flashcards|flashcards]] page.
 
 Back to the [[Courses/EPRM/index|Engineering Production-Ready ML/AI Systems home]].
 
@@ -28,3 +28,7 @@ Back to the [[Courses/EPRM/index|Engineering Production-Ready ML/AI Systems home
 ## L05 Telemetry and CI-CD
 
 ![[EPRM-L05 - Telemetry and CI-CD#Exam questions]]
+
+## L06 Kubernetes and Orchestration
+
+![[EPRM-L06 - Kubernetes and Orchestration#Exam questions]]

@@ -58,7 +58,7 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | 3 (11 Nov) | Containerization and software engineering processes (containers, MLflow, testing, GitFlow) | A3, due Tue 17 Nov |
 | 4 (18 Nov) | Deployment patterns, APIs (batch with Airflow, Flask APIs) | A4, due Tue 24 Nov |
 | 5 (25 Nov) | Telemetry and CI/CD | A5, due Tue 1 Dec |
-| 6 | Kubernetes and orchestration | A6, optional, due Tue 8 Dec |
+| 6 (2 Dec) | Kubernetes and orchestration | A6, optional, due Tue 8 Dec |
 | 8 | Course project presentations | Project, due Tue 15 Dec 06:00 |
 
 ### Week 1: Roles, lifecycle, clean code, unit testing
@@ -95,6 +95,12 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | Lecture 5 (Wed 25 Nov) | Telemetry (logs, metrics, dashboards, alerts, Prometheus), what to monitor (system, data and drift, business), dev/acc/prod and GitFlow, continuous integration and deployment | [[EPRM-L05 - Telemetry and CI-CD]] |
 | Readings | The Canvas readings page could not be read from here. Matching chapters of Kästner, *Machine Learning in Production*, not confirmed as the assigned ones | [[EPRM-Book Ch13 - Planning for Operations]], [[EPRM-Book Ch19 - Testing and Experimenting in Production]] |
 
+### Week 6: Kubernetes and orchestration
+
+| | Topic | Notes |
+|---|---|---|
+| Lecture 6 (Wed 2 Dec) | Why orchestration, what Kubernetes provides (rollouts and rollbacks, bin packing, self-healing), control plane and worker nodes, pods, kubectl, contexts and namespaces. The live-coding half is not covered | [[EPRM-L06 - Kubernetes and Orchestration]] |
+
 ---
 
 ## Status
@@ -112,9 +118,10 @@ Weights are not published. Each Canvas item is worth 10 points. Assignments 1-3 
 | [[EPRM-L05 - Telemetry and CI-CD]] | complete |
 | [[EPRM-Book Ch13 - Planning for Operations]] | complete |
 | [[EPRM-Book Ch19 - Testing and Experimenting in Production]] | complete |
+| [[EPRM-L06 - Kubernetes and Orchestration]] | complete |
 
 ---
 
 ## Concept Index
 
-[[MLOps]] · [[Clean Code]] · [[Unit Testing]] · [[Apache Spark]] · [[Apache Parquet]] · [[OLTP vs OLAP]] · [[Lazy Evaluation]] · [[Containerization]] · [[Docker]] · [[MLflow]] · [[Integration Testing]] · [[Development, Acceptance and Production Environments]] · [[GitFlow]] · [[ML Deployment Patterns]] · [[Apache Airflow]] · [[HTTP API]] · [[Training-Serving Skew]] · [[Feature Store]] · [[ML Monitoring]] · [[Data Drift]] · [[CI-CD|CI/CD]]
+[[MLOps]] · [[Clean Code]] · [[Unit Testing]] · [[Apache Spark]] · [[Apache Parquet]] · [[OLTP vs OLAP]] · [[Lazy Evaluation]] · [[Containerization]] · [[Docker]] · [[MLflow]] · [[Integration Testing]] · [[Development, Acceptance and Production Environments]] · [[GitFlow]] · [[ML Deployment Patterns]] · [[Apache Airflow]] · [[HTTP API]] · [[Training-Serving Skew]] · [[Feature Store]] · [[ML Monitoring]] · [[Data Drift]] · [[CI-CD|CI/CD]] · [[Kubernetes]]

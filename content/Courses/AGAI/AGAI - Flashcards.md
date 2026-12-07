@@ -9,7 +9,7 @@ status: complete
 
 # AGAI - Flashcards
 
-All 837 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[AGAI - Exam Questions|exam questions]] page.
+All 968 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[AGAI - Exam Questions|exam questions]] page.
 
 Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
@@ -61,6 +61,14 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
 ![[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems#Flashcards]]
 
+## L11 Agentic AI Evaluation
+
+![[AGAI-L11 - Agentic AI Evaluation#Flashcards]]
+
+## L12 Agentic Societies
+
+![[AGAI-L12 - Agentic Societies#Flashcards]]
+
 ## Book Ch2: Intelligent Agents
 
 ![[AGAI-Book Ch2 - Intelligent Agents#Flashcards]]
@@ -88,3 +96,7 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 ## Lab04: Agent Loops and Multi-Agent Systems
 
 ![[AGAI-Lab04 - Agent Loops and Multi-Agent Systems#Flashcards]]
+
+## Lab05: Coding Agents and Exam Revision
+
+![[AGAI-Lab05 - Coding Agents and Exam Revision#Flashcards]]

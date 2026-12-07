@@ -79,7 +79,7 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | 4 | 16-20 Nov | How do agents decide? (Annet Onnes); reasoning in LLMs; tools, memory and planning | Lab 3: reasoning, memory and tools | Midterm Fri 20 Nov |
 | 5 | 23-27 Nov | Agentic retrieval (Evangelos Kanoulas); ReAct, Reflexion, MCP, multi-agent systems and A2A | Lab 4: agent loops and multi-agent systems | A2 out Tue 24 Nov |
 | 6 | 30 Nov-4 Dec | Agentic AI evaluations (Tue 1 Dec); agentic AI social simulations (Dimitris Michailidis, Thu 3 Dec) | Assignment 2 only, no notebook | A2 due Mon 7 Dec |
-| 7 | 7-11 Dec | Unpacking real-world applications: coding, Paprika (Andrea); challenges and risks of multi-agent advanced systems; the Hugging Face incident; exam preparation | Lab 5: exam preparation | |
+| 7 | 7-11 Dec | Coding agents; governance of agentic processes and the Paprika framework (guest, Andrea Marino); the Hugging Face incident; agentic AI risks and compliance (guest, Rodrigo Sarroeira, Humanos); wrap-up | Lab 5: coding agents and exam revision | |
 | 8 | 14-18 Dec | | | Final exam |
 
 ### Week 1: Agents, games and populations
@@ -130,6 +130,22 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | Reading | Yao et al., ReAct (ICLR 2023) | [[AGAI-Paper - ReAct]] |
 | Reading | Shinn et al., Reflexion (NeurIPS 2023) | [[AGAI-Paper - Reflexion]] |
 
+### Week 6: Evaluation and agentic societies
+
+| | Topic | Notes |
+|---|---|---|
+| L11 (Tue 1 Dec) | Evaluating agents: public benchmarks by domain, outcome, process and reliability (pass@k, pass^k), human evaluation and LLM-as-a-judge, multi-agent evaluation and why multi-agent systems fail, critiques of leaderboards | [[AGAI-L11 - Agentic AI Evaluation]] |
+| Lab (Wed 2 Dec) | Assignment 2 only, no notebook | |
+| L12 (Thu 3 Dec) | Guest lecture, Dimitris Michailidis: agentic societies, from agent-based models to generative agents, Social Simulacra, Generative Agents, Concordia, social network simulations (S³, OASIS), personas and their failure modes, verification and validation | [[AGAI-L12 - Agentic Societies]] |
+
+### Week 7: Real-world applications and wrap-up
+
+| | Topic | Notes |
+|---|---|---|
+| L13 (Tue 8 Dec) | Coding agents; guest part by Andrea Marino on governance of agentic processes and the Paprika framework | Slides not on Canvas yet |
+| Lab 5 (Wed 9 Dec) | mini-swe-agent: the agent loop, switching reasoning and memory, then MCP, multi-agent and evaluation revision questions | [[AGAI-Lab05 - Coding Agents and Exam Revision]] |
+| L14 (Thu 10 Dec) | The Hugging Face incident; guest part by Rodrigo Sarroeira (Humanos) on agentic AI risks and compliance; course wrap-up | Slides not on Canvas yet |
+
 ---
 
 ## Status
@@ -156,6 +172,9 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] | complete |
 | [[AGAI-Paper - ReAct]] | complete |
 | [[AGAI-Paper - Reflexion]] | complete |
+| [[AGAI-L11 - Agentic AI Evaluation]] | complete |
+| [[AGAI-L12 - Agentic Societies]] | complete |
+| [[AGAI-Lab05 - Coding Agents and Exam Revision]] | complete |
 
 ---
 
@@ -163,11 +182,15 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 
 **Agents:** [[Intelligent Agent]] · [[Rational Agent]] · [[Task Environment]] · [[Agent Program]] · [[Multi-Agent System]]
 
-**LLM agents:** [[LLM Agent]] · [[ReAct]] · [[Reflexion]] · [[Agent Harness]] · [[Agent Memory]] · [[Tool Calling]] · [[Toolformer]] · [[Model Context Protocol (MCP)]] · [[Agent2Agent Protocol (A2A)]] · [[Large Language Models (LLM)]]
+**LLM agents:** [[LLM Agent]] · [[ReAct]] · [[Reflexion]] · [[Agent Harness]] · [[Agent Memory]] · [[Tool Calling]] · [[Toolformer]] · [[Model Context Protocol (MCP)]] · [[Agent2Agent Protocol (A2A)]] · [[Large Language Models (LLM)]] · [[Coding Agent]]
 
 **Reasoning:** [[Chain-of-Thought Prompting]] · [[In-Context Learning]] · [[Self-Consistency]] · [[Self-Refine]] · [[Tree of Thoughts]] · [[Test-Time Compute Scaling]] · [[Scaling Laws]] · [[DeepSeek-R1]] · [[GRPO]]
 
 **Retrieval:** [[Retrieval-Augmented Generation]] · [[Agentic Search]] · [[Self-RAG]] · [[SEARCH-R1]] · [[Dense Retrieval]] · [[BM25]]
+
+**Evaluation:** [[Agent Evaluation]] · [[SWE-bench]] · [[LLM-as-a-Judge]]
+
+**Agentic societies:** [[Generative Agent-Based Modelling]] · [[Generative Agents]] · [[Simulation Validation]]
 
 **Symbolic agents:** [[Knowledge-Based Agent]] · [[Belief State]]
 

@@ -52,3 +52,5 @@ Russell and Norvig give the test for when another entity has to be treated as an
 - [[AGAI-L07a - How Agents Decide]]
 - [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
 - [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]]
+- [[AGAI-L11 - Agentic AI Evaluation]] (multi-agent evaluation; why multi-agent LLM systems fail)
+- [[AGAI-L12 - Agentic Societies]] (social simulation)

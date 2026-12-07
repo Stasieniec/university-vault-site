@@ -60,3 +60,4 @@ The [[Prisoner's Dilemma]] ($T > R > P > S$) has both, the [[Stag Hunt]] ($R > T
 - [[AGAI-Lab01 - Simple Agents, Complex Dynamics]]
 - [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
 - [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]]
+- [[AGAI-L11 - Agentic AI Evaluation]] (Cooperate or Collapse: LLM agents sharing a common resource)

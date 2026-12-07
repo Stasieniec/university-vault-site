@@ -73,3 +73,4 @@ A `docker-compose.yml` lists **services**, each an image or a build, with its en
 - [[EPRM-L04 - Deployment Patterns]] (DockerOperator tasks in Airflow, a Flask API in a container)
 - [[EPRM-L05 - Telemetry and CI-CD]]
 - [[EPRM-Book Ch13 - Planning for Operations]]
+- [[EPRM-L06 - Kubernetes and Orchestration]]

@@ -9,7 +9,7 @@ status: complete
 
 # EPRM - Flashcards
 
-All 374 flashcards for Engineering Production-Ready ML/AI Systems, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[EPRM - Exam Questions|exam questions]] page.
+All 404 flashcards for Engineering Production-Ready ML/AI Systems, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[EPRM - Exam Questions|exam questions]] page.
 
 Back to the [[Courses/EPRM/index|Engineering Production-Ready ML/AI Systems home]].
 
@@ -32,6 +32,10 @@ Back to the [[Courses/EPRM/index|Engineering Production-Ready ML/AI Systems home
 ## L05 Telemetry and CI-CD
 
 ![[EPRM-L05 - Telemetry and CI-CD#Flashcards]]
+
+## L06 Kubernetes and Orchestration
+
+![[EPRM-L06 - Kubernetes and Orchestration#Flashcards]]
 
 ## Book Ch10: Deploying a Model
 

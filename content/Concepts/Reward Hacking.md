@@ -66,3 +66,4 @@ where:
 - [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]]
 - [[AGAI-Book Ch2 - Intelligent Agents]]
 - [[AGAI-L09 - Agentic Retrieval]]
+- [[AGAI-L11 - Agentic AI Evaluation]] (agents searching for benchmark answers instead of solving the tasks)

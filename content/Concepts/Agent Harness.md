@@ -46,3 +46,5 @@ Components named in the course:
 
 - [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
 - [[AGAI-L06b - What Would Make a Chatbot an Agent]]
+- [[AGAI-Lab05 - Coding Agents and Exam Revision]]
+- [[AGAI-L11 - Agentic AI Evaluation]] (model, harness and benchmark as the dimensions of agent evaluation)

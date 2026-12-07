@@ -51,3 +51,4 @@ status: complete
 ## Appears In
 
 - [[EPRM-L03 - Containerization and Software Engineering Processes]]
+- [[EPRM-L06 - Kubernetes and Orchestration]] (containers orchestrated by Kubernetes)

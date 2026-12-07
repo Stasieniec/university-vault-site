@@ -54,3 +54,4 @@ status: complete
 ## Appears In
 
 - [[AGAI-L08 - Tools, Memory and Planning]]
+- [[AGAI-L12 - Agentic Societies]] (memory stream with retrieval in Generative Agents; components in Concordia)
