@@ -6,65 +6,65 @@
       <description>Last 10 notes on Study Notes</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
+    <title>Agent Memory</title>
+    <link>https://notes.swasilewski.com/Concepts/Agent-Memory</link>
+    <guid>https://notes.swasilewski.com/Concepts/Agent-Memory</guid>
+    <description><![CDATA[ Agent Memory Definition Memory (for an agent) Information that can be retained or retrieved to guide decisions. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
+  </item><item>
+    <title>Coding Agent</title>
+    <link>https://notes.swasilewski.com/Concepts/Coding-Agent</link>
+    <guid>https://notes.swasilewski.com/Concepts/Coding-Agent</guid>
+    <description><![CDATA[ Coding Agent Definition Coding agent An LLM that autonomously interacts with a software environment through an iterative cycle of actions and feedback (“ReAct where the environment is software and bash are the tools”). ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
+  </item><item>
     <title>Conformance Checking</title>
     <link>https://notes.swasilewski.com/Concepts/Conformance-Checking</link>
     <guid>https://notes.swasilewski.com/Concepts/Conformance-Checking</guid>
     <description><![CDATA[ Conformance Checking Definition Conformance checking Using a process model to identify deviations from expected behaviour in an event log. ]]></description>
-    <pubDate>Wed, 09 Dec 2026 16:10:15 GMT</pubDate>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
   </item><item>
     <title>Petri Net</title>
     <link>https://notes.swasilewski.com/Concepts/Petri-Net</link>
     <guid>https://notes.swasilewski.com/Concepts/Petri-Net</guid>
     <description><![CDATA[ Petri Net Definition Petri net A graphical notation and formal semantics for process execution. ]]></description>
-    <pubDate>Wed, 09 Dec 2026 16:10:15 GMT</pubDate>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
+  </item><item>
+    <title>AGAI - Exam Questions</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Exam-Questions</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Exam-Questions</guid>
+    <description><![CDATA[  AGAI - Exam Questions All 143 exam-style questions for Agentic Artificial Intelligence, one set per note. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
+  </item><item>
+    <title>AGAI - Flashcards</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Flashcards</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Flashcards</guid>
+    <description><![CDATA[  AGAI - Flashcards All 917 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
+  </item><item>
+    <title>AGAI - Overview</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Overview</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Overview</guid>
+    <description><![CDATA[ Agentic Artificial Intelligence - Overview Course: Agentic Artificial Intelligence (5204AGAI6Y), 2026/27 Semester 1, Period 2. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
+  </item><item>
+    <title>Agentic Artificial Intelligence</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/</guid>
+    <description><![CDATA[  Exam: Fri 18 Dec 2026 · Lecture notes: 16 · Flashcards: 917 · Exam questions: 143 Schedule, assessment and deadlines live in the course overview. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
   </item><item>
     <title>AGAI-L13a - Coding Agents</title>
     <link>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents</link>
     <guid>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents</guid>
-    <description><![CDATA[ AGAI-L13a: Coding Agents In short What is a coding agent, once the products around it are stripped away? It is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command. ]]></description>
+    <description><![CDATA[ AGAI-L13a: Coding Agents In short A coding agent is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command. ]]></description>
     <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
   </item><item>
     <title>AGAI-L13b - Governance of Agentic Processes</title>
     <link>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes</link>
     <guid>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes</guid>
-    <description><![CDATA[ AGAI-L13b: Governance of Agentic Processes In short A guest lecture by Andrea Marino (UvA), the second part of Lecture 13: how do you keep a system of many LLM agents auditable and under control? Agents drift as their context changes, pick up collective biases when they talk freely, and fail at hand... ]]></description>
+    <description><![CDATA[ AGAI-L13b: Governance of Agentic Processes In short How do you keep a system of many LLM agents auditable and under control? Agents drift as their context changes, pick up group biases when they talk freely, and fail at hand-offs. ]]></description>
     <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-  </item><item>
-    <title>B Testing</title>
-    <link>https://notes.swasilewski.com/Concepts/A/B-Testing</link>
-    <guid>https://notes.swasilewski.com/Concepts/A/B-Testing</guid>
-    <description><![CDATA[ A/B Testing Definition A/B Testing A/B testing is the standard method for Online Evaluation of a recommender system: a live experiment that compares a new system (variant) against the currently deployed one (control) by randomly splitting live traffic into groups and measuring a business objective o... ]]></description>
-    <pubDate>Mon, 07 Dec 2026 17:37:11 GMT</pubDate>
-  </item><item>
-    <title>A3C</title>
-    <link>https://notes.swasilewski.com/Concepts/A3C</link>
-    <guid>https://notes.swasilewski.com/Concepts/A3C</guid>
-    <description><![CDATA[ A3C Definition A3C (Asynchronous Advantage Actor-Critic) A3C is an on-policy, deep Actor-Critic algorithm (Mnih et al., 2016) that runs many actor-learners in parallel, each on its own copy of the environment, asynchronously updating a shared set of global parameters. ]]></description>
-    <pubDate>Mon, 07 Dec 2026 17:37:11 GMT</pubDate>
-  </item><item>
-    <title>Action-Value Methods</title>
-    <link>https://notes.swasilewski.com/Concepts/Action-Value-Methods</link>
-    <guid>https://notes.swasilewski.com/Concepts/Action-Value-Methods</guid>
-    <description><![CDATA[ Action-Value Methods Definition Action-Value Methods Action-value methods estimate the value of each action — the expected reward (or return) of selecting it — and then use those estimates to drive action selection. ]]></description>
-    <pubDate>Mon, 07 Dec 2026 17:37:11 GMT</pubDate>
-  </item><item>
-    <title>Actor-Critic</title>
-    <link>https://notes.swasilewski.com/Concepts/Actor-Critic</link>
-    <guid>https://notes.swasilewski.com/Concepts/Actor-Critic</guid>
-    <description><![CDATA[ Actor-Critic Definition Actor-Critic Methods Actor-Critic methods are a class of Reinforcement Learning algorithms that combine both policy-based and value-based approaches. ]]></description>
-    <pubDate>Mon, 07 Dec 2026 17:37:11 GMT</pubDate>
-  </item><item>
-    <title>Adagrad</title>
-    <link>https://notes.swasilewski.com/Concepts/Adagrad</link>
-    <guid>https://notes.swasilewski.com/Concepts/Adagrad</guid>
-    <description><![CDATA[ Adagrad Definition Adagrad (Adaptive Gradient Algorithm) Adagrad is an adaptive learning-rate optimization method that gives each parameter its own learning rate, scaled inversely to the square root of the sum of all past squared gradients for that parameter. ]]></description>
-    <pubDate>Mon, 07 Dec 2026 17:37:11 GMT</pubDate>
-  </item><item>
-    <title>Adam</title>
-    <link>https://notes.swasilewski.com/Concepts/Adam</link>
-    <guid>https://notes.swasilewski.com/Concepts/Adam</guid>
-    <description><![CDATA[ Adam Definition Adam (Adaptive Moment Estimation) Adam is an optimization algorithm for gradient-based optimization of stochastic objective functions. ]]></description>
-    <pubDate>Mon, 07 Dec 2026 17:37:11 GMT</pubDate>
   </item>
     </channel>
   </rss>
