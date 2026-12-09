@@ -201,6 +201,8 @@ A server responds to specific method names. It lists what it has (for example `t
 - **Resources:** information the server provides (`resources/read`).
 - **Prompts:** templates that help the AI perform a task (`prompts/get`).
 
+Besides these three, a server answers lifecycle requests (`initialize`, `ping`), can send requests the other way, to the host (`sampling/createMessage` asks the host's LLM to generate text, `elicitation/create` asks the user for input), and sends notifications that expect no answer (`notifications/tools/list_changed` when its tool list changes, `notifications/progress` on a long task). [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems|Lab 4]] goes through them over JSON-RPC.
+
 In Python, a server can be a few lines with the FastMCP helper from the official MCP library:
 
 ```python
@@ -295,7 +297,7 @@ In strategic interactions, AI agents have **different, perhaps competing objecti
 
 ### Social simulation
 
-Social simulation uses multiple AI agents to **simulate the behaviour of individuals or groups within a society**, to reproduce complex social phenomena or help researchers study them. The best-known example is **Generative Agents** (Park et al.): a small town of LLM agents going about their day and talking to each other. Other work studies how polarisation emerges in such simulations; this continues in the lecture after next.
+Social simulation uses multiple AI agents to **simulate the behaviour of individuals or groups within a society**, to reproduce complex social phenomena or help researchers study them. The best-known example is **Generative Agents** (Park et al.): a small town of LLM agents going about their day and talking to each other, where gossip and coordinating on a shared event emerged without being programmed. Other work studies how polarisation emerges in such simulations; this continues in the lecture after next.
 
 ## Agent2Agent: a standard for talking to other agents
 

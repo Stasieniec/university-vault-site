@@ -9,7 +9,7 @@ status: complete
 
 # AGAI - Exam Questions
 
-All 149 exam-style questions for Agentic Artificial Intelligence, one set per note. Each answer opens with the key points a grader looks for, then a full model answer. Write or say your answer before revealing. The short drilling cards are on the [[AGAI - Flashcards|flashcards]] page.
+All 164 exam-style questions for Agentic Artificial Intelligence, one set per note. Each answer opens with the key points a grader looks for, then a full model answer. Write or say your answer before revealing. The short drilling cards are on the [[AGAI - Flashcards|flashcards]] page.
 
 Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
@@ -68,6 +68,14 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 ## L12 Agentic Societies
 
 ![[AGAI-L12 - Agentic Societies#Exam questions]]
+
+## L13a Coding Agents
+
+![[AGAI-L13a - Coding Agents#Exam questions]]
+
+## L13b Governance of Agentic Processes
+
+![[AGAI-L13b - Governance of Agentic Processes#Exam questions]]
 
 ## Book Ch2: Intelligent Agents
 

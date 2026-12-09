@@ -32,7 +32,7 @@ status: complete
 **Short-term memory and its problems.** The simplest version appends every message to the next prompt. The history can then exceed the context window, and even when it fits there is **context rot**: as the number of tokens in the context grows, the model's ability to accurately recall information from it decreases. Four strategies manage it:
 
 - **Truncation:** cut everything beyond a token limit. Simple and bounded; loses information indiscriminately and can drop critical instructions such as the system prompt.
-- **Trimming:** keep the system prompt plus the last N turns. Always keeps the instructions and cuts the rest by age; the rule must be chosen, and relevant older facts still go.
+- **Trimming:** selectively remove content judged less useful, for example keep the system prompt plus the last N turns. Keeps the instructions, but needs a decision on what is relevant, and relevant older facts can still go. Some sources use the word interchangeably with truncation.
 - **Summarisation:** ask the LLM to summarise the history. Compact, handles long histories; loses details and can introduce errors.
 - **Note-taking:** extract key facts, decisions, progress and constraints into structured notes, written by code or by the agent. Preserves what matters and supports retrieval; needs maintenance and human effort to decide relevance.
 

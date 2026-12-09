@@ -58,7 +58,7 @@ Two hours, closed book, 100 points; the grade is points divided by 10, pass 5.5.
 
 ## Final exam
 
-Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure does not list: Lecture 1 and Russell and Norvig Ch 2, Sileno's guest lecture (Lecture 6b), and everything from week 4 on, with its labs and readings. Lectures 2-6a and Labs 1-2 were the midterm. Format and mock not announced yet; the notes assume it looks like the midterm (multiple choice plus short open questions). Since 2026-11-30 the uvarena questions cover only this material; the midterm banks are retired.
+Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure does not list: Lecture 1 and Russell and Norvig Ch 2, Sileno's guest lecture (Lecture 6b), and everything from week 4 on, with its labs and readings. Lectures 2-6a and Labs 1-2 were the midterm. Format and mock not announced yet: the Week 7 announcement (7 Dec) promises a mock exam and an exam structure similar to the midterm's by Thu 10 Dec. Until then the notes assume it looks like the midterm (multiple choice plus short open questions). Since 2026-11-30 the uvarena questions cover only this material; the midterm banks are retired.
 
 ## Readings
 
@@ -142,7 +142,8 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 
 | | Topic | Notes |
 |---|---|---|
-| L13 (Tue 8 Dec) | Coding agents; guest part by Andrea Marino on governance of agentic processes and the Paprika framework | Slides not on Canvas yet |
+| L13a (Tue 8 Dec) | Coding agents: what is and isn't one (static workflows, AlphaCode, Agentless), a short history, SWE-agent and the agent-computer interface, mini-SWE-agent dissected, comparison with Claude Code, Codex and OpenCode | [[AGAI-L13a - Coding Agents]] |
+| L13b (Tue 8 Dec) | Guest lecture, Andrea Marino: governance of agentic processes, Petri nets and normative monitoring, the Paprika framework, adaptive multi-agent systems | [[AGAI-L13b - Governance of Agentic Processes]] |
 | Lab 5 (Wed 9 Dec) | mini-swe-agent: the agent loop, switching reasoning and memory, then MCP, multi-agent and evaluation revision questions | [[AGAI-Lab05 - Coding Agents and Exam Revision]] |
 | L14 (Thu 10 Dec) | The Hugging Face incident; guest part by Rodrigo Sarroeira (Humanos) on agentic AI risks and compliance; course wrap-up | Slides not on Canvas yet |
 
@@ -175,6 +176,8 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | [[AGAI-L11 - Agentic AI Evaluation]] | complete |
 | [[AGAI-L12 - Agentic Societies]] | complete |
 | [[AGAI-Lab05 - Coding Agents and Exam Revision]] | complete |
+| [[AGAI-L13a - Coding Agents]] | complete |
+| [[AGAI-L13b - Governance of Agentic Processes]] | complete |
 
 ---
 
@@ -191,6 +194,8 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 **Evaluation:** [[Agent Evaluation]] · [[SWE-bench]] · [[LLM-as-a-Judge]]
 
 **Agentic societies:** [[Generative Agent-Based Modelling]] · [[Generative Agents]] · [[Simulation Validation]]
+
+**Governance of agentic processes:** [[Petri Net]] · [[Conformance Checking]]
 
 **Symbolic agents:** [[Knowledge-Based Agent]] · [[Belief State]]
 

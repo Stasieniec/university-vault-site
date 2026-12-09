@@ -64,7 +64,7 @@ So more context can mean worse answers.
 
 **Truncation** cuts the content beyond a fixed (token) limit, keeping the most recent part. It is simple, fast, predictable and bounded. But it loses information indiscriminately and can remove critical instructions: the oldest messages fall out first, and the system prompt is the oldest of all.
 
-**Trimming** keeps the system prompt plus the last N conversation turns. It is more selective than truncation: it decides what to keep (the instructions always stay) and cuts the rest by age. But the rule has to be chosen (how many turns, what counts as one), and relevant older information still goes: a door the agent saw ten steps ago is forgotten.
+**Trimming** selectively removes messages or content judged less useful, for example by keeping only N messages. Lab 3's version keeps the system prompt plus the last N steps: the instructions always stay and older steps go. It preserves more of what matters than truncation, but someone has to decide what counts as relevant, and a fixed rule still loses relevant older information: a door the agent saw ten steps ago is forgotten. Some sources use truncation and trimming interchangeably; in this course trimming means the more structured, relevance-based cut.
 
 **Summarisation** asks the LLM to summarise the history, and the prompt carries the summary plus the latest steps. It keeps task continuity compactly and handles long histories. But a summary loses details, and the LLM can introduce errors into it.
 
@@ -73,7 +73,7 @@ So more context can mean worse answers.
 | Strategy | Main advantage | Main risk |
 |---|---|---|
 | Truncation | simple, bounded | can drop the instructions |
-| Trimming | keeps the system prompt | drops older relevant facts |
+| Trimming | keeps what is judged relevant (the instructions) | requires deciding what is relevant |
 | Summarisation | compact, long histories | lost details, errors |
 | Note-taking | keeps key facts, retrievable | needs maintenance |
 
@@ -385,13 +385,13 @@ Full model answers are in the exam questions below.
 ## Exam questions
 
 > [!exam]- (a) Distinguish short-term from long-term memory in an LLM agent. (b) Give two reasons why keeping the full conversation history in the prompt is a problem. (c) Describe truncation, trimming, summarisation and note-taking, with one advantage and one disadvantage of each. (10 points)
-> **Key points:** short-term: the current session's conversation, possibly compressed; long-term: kept across sessions in an external store, retrieved when relevant; the history can exceed the context window, and context rot means more tokens give worse recall; truncation cuts at a token limit (bounded, can drop instructions); trimming keeps the system prompt plus last N turns (drops older facts); summarisation and note-taking compress (compact, but lose details or add errors, or need maintenance).
+> **Key points:** short-term: the current session's conversation, possibly compressed; long-term: kept across sessions in an external store, retrieved when relevant; the history can exceed the context window, and context rot means more tokens give worse recall; truncation cuts at a token limit (bounded, can drop instructions); trimming removes what is judged less useful, e.g. keeps the system prompt plus the last N turns (needs a relevance rule, drops older facts); summarisation and note-taking compress (compact, but lose details or add errors, or need maintenance).
 >
 > (a) Short-term memory is what the agent keeps from the current episode or session: the conversation so far, or a compressed version of it, sent back to the model with every call. Long-term memory is what the agent keeps across episodes or sessions, in an external store such as a database, and retrieves when it is relevant.
 >
 > (b) The history grows with every step and can exceed the context window. Even when it fits, the model's attention is a problem: context rot means that as the number of tokens in the context grows, the model's ability to accurately recall information from it decreases. So more context can make the agent worse.
 >
-> (c) **Truncation** cuts everything beyond a token limit. It is simple, fast, predictable and guarantees a bounded context, but it loses information indiscriminately and can remove critical instructions such as the system prompt. **Trimming** keeps the system prompt plus the last N turns. It always keeps the instructions and cuts the rest by age, but the rule has to be chosen and relevant older facts still go. **Summarisation** asks the LLM to summarise the history. It keeps task continuity compactly and handles long histories, but loses details and can introduce errors. **Note-taking** extracts important information into structured notes (facts, decisions, progress, constraints), written by code or by the agent. It preserves what matters and supports retrieval, but requires maintenance and human effort to decide what is relevant.
+> (c) **Truncation** cuts everything beyond a token limit. It is simple, fast, predictable and guarantees a bounded context, but it loses information indiscriminately and can remove critical instructions such as the system prompt. **Trimming** selectively removes content judged less useful, for example keeping the system prompt plus the last N turns. It preserves the instructions, but someone has to decide what is relevant, and relevant older facts can still go. **Summarisation** asks the LLM to summarise the history. It keeps task continuity compactly and handles long histories, but loses details and can introduce errors. **Note-taking** extracts important information into structured notes (facts, decisions, progress, constraints), written by code or by the agent. It preserves what matters and supports retrieval, but requires maintenance and human effort to decide what is relevant.
 
 > [!exam]- (a) Explain the four kinds of memory borrowed from human cognition and how each is implemented in an AI agent. (b) Give two advantages and two disadvantages of long-term memory, illustrated with an example. (10 points)
 > **Key points:** working, episodic, semantic, procedural with their agent implementations (procedural includes stored lessons); long-term memory: continuity, more than fits, updates without retraining; but outdated or misplaced memories, failed retrieval; Coin House renovation as outdated memory.
@@ -446,7 +446,7 @@ Full model answers are in the exam questions below.
 > [!exam]- Multiple choice: an agent keeps only the most recent messages that fit within 600 tokens, so the oldest ones, including the system prompt, are dropped first. Which strategy is this? (A) Trimming (B) Truncation (C) Summarisation (D) Note-taking
 > **Key points:** B; truncation cuts everything beyond a token limit and can remove critical instructions.
 >
-> **B, truncation.** Trimming would always keep the system prompt plus the last N turns. Summarisation and note-taking compress the history instead of cutting it.
+> **B, truncation.** Trimming would keep what is judged relevant, such as the system prompt plus the last N turns. Summarisation and note-taking compress the history instead of cutting it.
 
 > [!exam]- Multiple choice: which of Claude Code's context engineering techniques corresponds to summarising the history? (A) Compaction (B) Structured note-taking (C) Persistent .md files (Auto Memory) (D) Trimming
 > **Key points:** A; compaction summarises a long conversation and continues from the summary.
@@ -509,14 +509,14 @@ Full model answers are in the exam questions below.
 > [!card]- What does truncation do to short-term memory?
 > Cuts all content beyond a fixed token limit.
 
-> [!card]- Which short-term memory strategy keeps the system prompt plus the last N turns?
+> [!card]- Which short-term memory strategy selectively removes content judged less useful, for example keeping only N messages?
 > Trimming.
 
 > [!card]- Why can truncation be worse than trimming?
 > Truncation drops content indiscriminately and can remove the system prompt; trimming always keeps it.
 
-> [!card]- What can trimming still lose?
-> Relevant facts from older turns, since it cuts by age.
+> [!card]- What does trimming require that truncation does not?
+> Deciding what is relevant enough to keep.
 
 > [!card]- Which short-term memory strategy asks the LLM to summarise the history?
 > Summarisation.
@@ -662,8 +662,8 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: a short-term memory strategy that keeps more tokens always performs better.
 > **False.** Context rot lowers recall as the context grows.
 
-> [!card]- True or false: trimming keeps the system prompt.
-> **True.** It keeps the system prompt plus the last N turns.
+> [!card]- True or false: trimming drops older messages purely because they exceed a fixed token limit.
+> **False.** That is truncation; trimming removes what is judged less useful.
 
 > [!card]- True or false: with native tool calling, the model executes the function and returns its result.
 > **False.** The model returns a tool call; the application executes it.

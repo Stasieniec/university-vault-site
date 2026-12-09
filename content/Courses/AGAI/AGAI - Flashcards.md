@@ -9,7 +9,7 @@ status: complete
 
 # AGAI - Flashcards
 
-All 968 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[AGAI - Exam Questions|exam questions]] page.
+All 1058 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. Say the answer before you reveal it, and only press Got it if you had all of it. Study everything at once, a single lecture, or tick any mix. Progress lives only in this browser tab and disappears when you close it. The long-form questions are on the [[AGAI - Exam Questions|exam questions]] page.
 
 Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 
@@ -68,6 +68,14 @@ Back to the [[Courses/AGAI/index|Agentic Artificial Intelligence home]].
 ## L12 Agentic Societies
 
 ![[AGAI-L12 - Agentic Societies#Flashcards]]
+
+## L13a Coding Agents
+
+![[AGAI-L13a - Coding Agents#Flashcards]]
+
+## L13b Governance of Agentic Processes
+
+![[AGAI-L13b - Governance of Agentic Processes#Flashcards]]
 
 ## Book Ch2: Intelligent Agents
 

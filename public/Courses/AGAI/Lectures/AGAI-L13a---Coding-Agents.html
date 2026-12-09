@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>AGAI-L13a - Coding Agents — notes.swasilewski.com</title><meta charset="utf-8"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&amp;family=Archivo:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=IBM Plex Mono:wght@400;500;600&amp;display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Study Notes"/><meta property="og:title" content="AGAI-L13a - Coding Agents — notes.swasilewski.com"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="AGAI-L13a - Coding Agents — notes.swasilewski.com"/><meta name="twitter:description" content="AGAI-L13a: Coding Agents In short What is a coding agent, once the products around it are stripped away? It is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command."/><meta property="og:description" content="AGAI-L13a: Coding Agents In short What is a coding agent, once the products around it are stripped away? It is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command."/><meta property="og:image:alt" content="AGAI-L13a: Coding Agents In short What is a coding agent, once the products around it are stripped away? It is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command."/><meta property="twitter:domain" content="notes.swasilewski.com"/><meta property="og:url" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents"/><meta property="twitter:url" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents"/><link rel="icon" href="../../../static/icon.png"/><meta name="description" content="AGAI-L13a: Coding Agents In short What is a coding agent, once the products around it are stripped away? It is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command."/><meta name="generator" content="Quartz"/><link href="../../../index.css?v=mxgbqxwm" rel="stylesheet" type="text/css" data-persist="true"/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL2hvbWUvdXNlci91bml2ZXJzaXR5LXZhdWx0LXNpdGUvcXVhcnR6L2NvbXBvbmVudHMvc3R5bGVzIiwic291cmNlcyI6WyJtZXJtYWlkLmlubGluZS5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFHRjtFQUNFOzs7QUFLRjtFQUNFO0VBQ0E7OztBQUlKO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBOztBQUdGO0VBQ0U7RUFDQTs7QUFJSjtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7O0FBRUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTs7QUFJRjtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5leHBhbmQtYnV0dG9uIHtcbiAgcG9zaXRpb246IGFic29sdXRlO1xuICBkaXNwbGF5OiBmbGV4O1xuICBmbG9hdDogcmlnaHQ7XG4gIHBhZGRpbmc6IDAuNHJlbTtcbiAgbWFyZ2luOiAwLjNyZW07XG4gIHJpZ2h0OiAwOyAvLyBOT1RFOiByaWdodCB3aWxsIGJlIHNldCBpbiBtZXJtYWlkLmlubGluZS50c1xuICBjb2xvcjogdmFyKC0tZ3JheSk7XG4gIGJvcmRlci1jb2xvcjogdmFyKC0tZGFyayk7XG4gIGJhY2tncm91bmQtY29sb3I6IHZhcigtLWxpZ2h0KTtcbiAgYm9yZGVyOiAxcHggc29saWQ7XG4gIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgb3BhY2l0eTogMDtcbiAgdHJhbnNpdGlvbjogMC4ycztcblxuICAmID4gc3ZnIHtcbiAgICBmaWxsOiB2YXIoLS1saWdodCk7XG4gICAgZmlsdGVyOiBjb250cmFzdCgwLjMpO1xuICB9XG5cbiAgJjpob3ZlciB7XG4gICAgY3Vyc29yOiBwb2ludGVyO1xuICAgIGJvcmRlci1jb2xvcjogdmFyKC0tc2Vjb25kYXJ5KTtcbiAgfVxuXG4gICY6Zm9jdXMge1xuICAgIG91dGxpbmU6IDA7XG4gIH1cbn1cblxucHJlIHtcbiAgJjpob3ZlciA+IC5leHBhbmQtYnV0dG9uIHtcbiAgICBvcGFjaXR5OiAxO1xuICAgIHRyYW5zaXRpb246IDAuMnM7XG4gIH1cbn1cblxuI21lcm1haWQtY29udGFpbmVyIHtcbiAgcG9zaXRpb246IGZpeGVkO1xuICBjb250YWluOiBsYXlvdXQ7XG4gIHotaW5kZXg6IDk5OTtcbiAgbGVmdDogMDtcbiAgdG9wOiAwO1xuICB3aWR0aDogMTAwdnc7XG4gIGhlaWdodDogMTAwdmg7XG4gIG92ZXJmbG93OiBoaWRkZW47XG4gIGRpc3BsYXk6IG5vbmU7XG4gIGJhY2tkcm9wLWZpbHRlcjogYmx1cig0cHgpO1xuICBiYWNrZ3JvdW5kOiByZ2JhKDAsIDAsIDAsIDAuNSk7XG5cbiAgJi5hY3RpdmUge1xuICAgIGRpc3BsYXk6IGlubGluZS1ibG9jaztcbiAgfVxuXG4gICYgPiAjbWVybWFpZC1zcGFjZSB7XG4gICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gICAgYm9yZGVyLXJhZGl1czogNXB4O1xuICAgIHBvc2l0aW9uOiBmaXhlZDtcbiAgICB0b3A6IDUwJTtcbiAgICBsZWZ0OiA1MCU7XG4gICAgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTUwJSwgLTUwJSk7XG4gICAgaGVpZ2h0OiA4MHZoO1xuICAgIHdpZHRoOiA4MHZ3O1xuICAgIG92ZXJmbG93OiBoaWRkZW47XG5cbiAgICAmID4gLm1lcm1haWQtY29udGVudCB7XG4gICAgICBwb3NpdGlvbjogcmVsYXRpdmU7XG4gICAgICB0cmFuc2Zvcm0tb3JpZ2luOiAwIDA7XG4gICAgICB0cmFuc2l0aW9uOiB0cmFuc2Zvcm0gMC4xcyBlYXNlO1xuICAgICAgb3ZlcmZsb3c6IHZpc2libGU7XG4gICAgICBtaW4taGVpZ2h0OiAyMDBweDtcbiAgICAgIG1pbi13aWR0aDogMjAwcHg7XG5cbiAgICAgIHByZSB7XG4gICAgICAgIG1hcmdpbjogMDtcbiAgICAgICAgYm9yZGVyOiBub25lO1xuICAgICAgfVxuXG4gICAgICBzdmcge1xuICAgICAgICBtYXgtd2lkdGg6IG5vbmU7XG4gICAgICAgIGhlaWdodDogYXV0bztcbiAgICAgIH1cbiAgICB9XG5cbiAgICAmID4gLm1lcm1haWQtY29udHJvbHMge1xuICAgICAgcG9zaXRpb246IGFic29sdXRlO1xuICAgICAgYm90dG9tOiAyMHB4O1xuICAgICAgcmlnaHQ6IDIwcHg7XG4gICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgZ2FwOiA4cHg7XG4gICAgICBwYWRkaW5nOiA4cHg7XG4gICAgICBiYWNrZ3JvdW5kOiB2YXIoLS1saWdodCk7XG4gICAgICBib3JkZXI6IDFweCBzb2xpZCB2YXIoLS1saWdodGdyYXkpO1xuICAgICAgYm9yZGVyLXJhZGl1czogNnB4O1xuICAgICAgYm94LXNoYWRvdzogMCAycHggNHB4IHJnYmEoMCwgMCwgMCwgMC4xKTtcbiAgICAgIHotaW5kZXg6IDI7XG5cbiAgICAgIC5tZXJtYWlkLWNvbnRyb2wtYnV0dG9uIHtcbiAgICAgICAgZGlzcGxheTogZmxleDtcbiAgICAgICAgYWxpZ24taXRlbXM6IGNlbnRlcjtcbiAgICAgICAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XG4gICAgICAgIHdpZHRoOiAzMnB4O1xuICAgICAgICBoZWlnaHQ6IDMycHg7XG4gICAgICAgIHBhZGRpbmc6IDA7XG4gICAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgICAgY29sb3I6IHZhcigtLWRhcmspO1xuICAgICAgICBib3JkZXItcmFkaXVzOiA0cHg7XG4gICAgICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICAgICAgZm9udC1zaXplOiAxNnB4O1xuICAgICAgICBmb250LWZhbWlseTogdmFyKC0tYm9keUZvbnQpO1xuICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4ycyBlYXNlO1xuXG4gICAgICAgICY6aG92ZXIge1xuICAgICAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICAgIH1cblxuICAgICAgICAmOmFjdGl2ZSB7XG4gICAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVZKDFweCk7XG4gICAgICAgIH1cblxuICAgICAgICAvLyBTdHlsZSB0aGUgcmVzZXQgYnV0dG9uIGRpZmZlcmVudGx5XG4gICAgICAgICY6bnRoLWNoaWxkKDIpIHtcbiAgICAgICAgICB3aWR0aDogYXV0bztcbiAgICAgICAgICBwYWRkaW5nOiAwIDEycHg7XG4gICAgICAgICAgZm9udC1zaXplOiAxNHB4O1xuICAgICAgICB9XG4gICAgICB9XG4gICAgfVxuICB9XG59XG4iXX0= */</style><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../../prescript.js?v=mxgbqxwm" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../../static/contentIndex.json?v=mxgbqxwm").then(data => data.json())</script><link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://notes.swasilewski.com/index.xml"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents-og-image.webp"/><meta property="og:image:url" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents-og-image.webp"/><meta name="twitter:image" content="https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents-og-image.webp"/><meta property="og:image:type" content="image/.webp"/></head><body data-slug="Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../../..">Study Notes</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something" placeholder="Search for something"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-542"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-542" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/">Courses</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/AGAI/">Agentic Artificial Intelligence</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../../Courses/AGAI/Lectures/">Lectures</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>AGAI L13a   Coding Agents</a></div></nav><h1 class="article-title">AGAI-L13a - Coding Agents</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-08T00:00:00.000Z">Dec 08, 2026</time><span>27 min read</span></p></div></div><article class="popover-hint"><h1 id="agai-l13a-coding-agents">AGAI-L13a: Coding Agents<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#agai-l13a-coding-agents" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<blockquote class="callout abstract" data-callout="abstract">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>In short </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>What is a coding agent, once the products around it are stripped away? It is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command. In one line: <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a> where the environment is software and bash is the tool.</p>
+<p>Several well-known code systems do not count, because their model never picks its next step from feedback: code completion makes one call, and static workflows, AlphaCode and Agentless follow steps a developer fixed in advance. Agentless also carries a warning for evaluation: before crediting an agent’s autonomy, compare it with a strong fixed pipeline. The second half dissects mini-swe-agent, about 100 lines of Python with bash as its only tool and a plain message list as its memory, and shows that Claude Code, Codex and OpenCode run the same loop with more engineering around it.</p>
+<p>It feeds the final exam (multiple choice and short open questions); there is no mock exam for it yet. <a href="../../../Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision">Lab 5</a> runs mini-swe-agent at code level.</p>
+</div>
+</blockquote>
+<h2 id="what-makes-an-llm-a-coding-agent">What makes an LLM a coding agent<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-makes-an-llm-a-coding-agent" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Start from the general idea of an <a href="../../../Concepts/LLM-Agent" class="internal alias" data-slug="Concepts/LLM-Agent">LLM agent</a>. An LLM acts as an <strong>agent</strong> when it interacts <strong>autonomously</strong> with an environment, by taking actions and receiving feedback, again and again. A coding agent is the case where that environment is software: a code repository, a terminal, the files and tests in it.</p>
+<blockquote class="callout example" data-callout="example">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Fixing a ValueError (an illustration) </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>The task is “Help me fix the ValueError in main.py”. The agent runs <code>python main.py</code> and reads the traceback (the error report that names the failing line). It opens the file around that line, edits it, runs the script again, sees it finish cleanly, and declares the task done. Nobody told it to run the script first or how many times to try: each next step came from what the last one showed.</p>
+</div>
+</blockquote>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Coding agent </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>An LLM that <strong>autonomously</strong> interacts with a <strong>software environment</strong> through an <strong>iterative cycle of actions and feedback</strong>.</p>
+<p>“ReAct where the environment is software and <strong>bash</strong> are the <strong>tools</strong>.”</p>
+</div>
+</blockquote>
+<p>Each of the three phrases does work:</p>
+<ul>
+<li><strong>Autonomously</strong> means the model chooses the next action. A program written around it may run the loop, but it does not decide what happens at each step.</li>
+<li><strong>Software environment</strong> means the actions are things done to software: reading files, editing them, running code and tests.</li>
+<li><strong>Iterative cycle of actions and feedback</strong> means the output of each action (a test result, an error message) comes back to the model and shapes the next action.</li>
+</ul>
+<p>In ReAct (<a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a>) the model alternates a Thought (reasoning about what to do next), an Action and an Observation (what the action returned). For a coding agent the actions are <strong>bash</strong> commands (bash is the standard Unix shell, the command line for reading, editing and running files) and the observations are what they print.</p>
+<h2 id="what-is-not-a-coding-agent">What is not a coding agent<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-is-not-a-coding-agent" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>The definition is easiest to see through systems that write code but fail one of its three parts.</p>
+<h3 id="code-completion">Code completion<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#code-completion" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>An editor assistant such as Copilot’s inline suggestions sees a comment (“create a class in TypeScript to represent a student that has a name, an id, and a list of courses…”) and writes the class below it. That is <strong>code generation</strong>: one model call turns text into code. Nothing is run, no feedback comes back, and there is no next step to choose.</p>
+<h3 id="static-workflows">Static workflows<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#static-workflows" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<blockquote class="callout definition" data-callout="definition">
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Static workflow </p></div>
+                  
+                </div>
+<div class="callout-content">
+<p>The sequence of model calls and tools is <strong>specified by the developer in advance</strong>, with the LLM generating outputs at predefined stages rather than choosing its own sequence of actions.</p>
+</div>
+</blockquote>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">spec </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> user_problem</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">plan </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> LLM(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Create an implementation plan&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, spec)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">code </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> LLM(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Implement this plan&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, spec, plan)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">review </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> LLM(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Review this code for bugs&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, code)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">final_code </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> LLM(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Revise the code using this review&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, code, review)</span></span></code></pre></figure>
+<p>Every run makes these four calls in this order. The LLM writes each stage’s output, but never decides to run the tests, review again or stop early, and if the revised code still has bugs, nothing goes back. In the terms of Giovanni Sileno’s guest lecture (<a href="../../../Courses/AGAI/Lectures/AGAI-L06b---What-Would-Make-a-Chatbot-an-Agent" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L06b---What-Would-Make-a-Chatbot-an-Agent">Lecture 6b</a>), this is an agentic workflow, where the workflow governs the agent. An autonomous agent reverses that: the agent governs the workflow.</p>
+<h3 id="alphacode">AlphaCode<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#alphacode" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>AlphaCode (DeepMind, Li et al., <em>Science</em> 2022) solves competitive programming problems at competition level. It generates <strong>millions of diverse programs</strong> with specially trained transformer networks, then filters and clusters them down to <strong>at most 10 submissions</strong>. The pipeline has four steps:</p>
+<ol>
+<li><strong>Pretrain</strong> a language model on GitHub source code, then <strong>fine-tune</strong> it on CodeContests, DeepMind’s dataset of competitive programming problems and solutions.</li>
+<li><strong>Generate</strong> many candidate programs.</li>
+<li><strong>Cluster</strong>: programs that produce similar outputs are grouped into behavioural clusters.</li>
+<li><strong>Select</strong> representative programs from different clusters.</li>
+</ol>
+<p>Clustering exists because many of the generated programs behave identically. Picking one program per cluster spreads the 10 submissions over genuinely different behaviours instead of spending them on copies of the same solution. (Outside the course material: the filtering step keeps only programs that pass the example tests given in the problem statement.)</p>
+<p>The programs are run (their outputs decide the clusters), but the results go to the fixed selection step, never back to the model. So AlphaCode is search at scale through a fixed pipeline: the model never looks at what one of its programs did to decide what to try next.</p>
+<h3 id="agentless">Agentless<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#agentless" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Agentless (Xia, Deng, Dunn and Zhang, University of Illinois Urbana-Champaign, 2024) asks: <strong>do we actually need an autonomous coding agent to solve repository-level software engineering problems?</strong> Instead of giving an LLM a shell and letting it decide, it runs a <strong>predefined pipeline</strong>:</p>
+<ol>
+<li><strong>Localise:</strong> find where the bug is.</li>
+<li><strong>Generate patches:</strong> propose candidate fixes.</li>
+<li><strong>Select</strong> the best patch.</li>
+</ol>
+<p>Its point is about evaluation. In the lecture’s reading it does not say agents are useless: Agentless is a proof of concept that <strong>before attributing performance to agentic autonomy, we should compare against a strong, simple, fixed LLM pipeline</strong>. If a fixed pipeline scores about as well as an agent on a benchmark such as <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a>, the agent’s score shows what the model can do, and says little about the value of letting it choose its own steps. It fits <a href="../../../Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation">Lecture 11</a>’s caution about reading too much into a leaderboard score.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>System</th><th>Who decides the next step</th><th>Does the model act and read feedback?</th></tr></thead><tbody><tr><td>Code completion</td><td>nobody: one call</td><td>no</td></tr><tr><td>Static workflow</td><td>the developer</td><td>no: each stage reads the previous stage’s output, nothing is run</td></tr><tr><td>AlphaCode</td><td>the developer</td><td>no: programs are run, but only the pipeline uses the results</td></tr><tr><td>Agentless</td><td>the developer</td><td>no: localise, patch, select</td></tr><tr><td>Coding agent</td><td>the LLM</td><td>yes, every step</td></tr></tbody></table></div>
+<h2 id="why-code-became-a-key-area-for-llms">Why code became a key area for LLMs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#why-code-became-a-key-area-for-llms" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Since GPT-3 (2020), <strong>code generation</strong> has been a key investment area for LLMs, for two reasons:</p>
+<ul>
+<li><strong>Knowledge work can be expressed as code</strong>: software engineering, but also research, data analysis and visualisation. A model that writes good code can do much more than programming.</li>
+<li><strong>Code can be verified automatically</strong>, which makes it ideal to train on. Running a program or its tests says whether the output is right without a human grader, so correct and incorrect attempts can be told apart at scale.</li>
+</ul>
+<h3 id="before-2020-software-is-natural">Before 2020: software is natural<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#before-2020-software-is-natural" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>Generating code is older than LLMs: in compilers (Aho, Lam, Sethi and Ullman’s textbook <em>Compilers</em>), <strong>code generation</strong> is the phase that maps an intermediate representation of a program into the target language, such as machine code.</p>
+<p>The idea closest to LLMs is <strong>“On the Naturalness of Software”</strong> (Hindle, Barr, Gabel, Su and Devanbu). Natural language allows immense freedom, yet people mostly use sentences far simpler than Shakespeare’s. Is software the same? Their finding: <strong>code is also very regular, even more so than natural language.</strong> Regular text is predictable, and predictable text is what statistical language models learn well, so code suits them.</p>
+<h3 id="a-short-history-since-2020">A short history since 2020<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#a-short-history-since-2020" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>2021:</strong> Codex by OpenAI. (Outside the course material: this Codex was a code-generation model; the name came back in 2025 for an agent.)</li>
+<li><strong>2022:</strong> AlphaCode; <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a>.</li>
+<li><strong>2023:</strong> <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a>, the first widely adopted coding agent benchmark. The task changes from <em>generate code</em> to <em>solve an issue</em> in a real repository.</li>
+<li><strong>2024:</strong> SWE-agent; OpenDevin (now OpenHands); Agentless.</li>
+<li><strong>2025:</strong> Claude Code and OpenAI Codex, and models optimised for coding (for example GPT-5-Codex).</li>
+<li><strong>2025 to 2026:</strong> <a href="../../../Concepts/Agent-Harness" class="internal alias" data-slug="Concepts/Agent-Harness">agent harnesses</a> (the software around the model: the loop, tools, memory and checks), long-horizon agents (agents that keep working on one task over many steps), multi-agent orchestration (the Codex App).</li>
+</ul>
+<h2 id="swe-agent-and-the-agent-computer-interface">SWE-agent and the Agent-Computer Interface<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#swe-agent-and-the-agent-computer-interface" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>SWE-agent (Yang et al., NeurIPS 2024) starts from the observation that <strong>code generation alone is insufficient for real GitHub issues</strong>. Real software engineering means finding the relevant code, understanding its context, editing files, running tests and iterating. So the question becomes: can an LLM interact with a computer, iteratively, like a software engineer?</p>
+<p>Its answer introduced the <strong>Agent-Computer Interface (ACI)</strong>, a layer between the LM agent and the computer, designed for a language model the way a user interface is designed for a person (the SWE-agent paper’s analogy):</p>
+<pre><code>              LM-friendly commands
+LM agent  ──────────────────────────▶  Computer
+          navigate repo, search files,   (terminal,
+          view files, edit lines          filesystem)
+          ◀──────────────────────────
+           LM-friendly environment feedback
+</code></pre>
+<p>SWE-agent is itself an agent: the model picks each command, and the ACI shapes which commands exist and how feedback looks.</p>
+<p>SWE-agent is now in maintenance-only mode. Its creators say it has been superseded by <strong>mini-swe-agent</strong>, which is simpler and more flexible while being as performant.</p>
+<h2 id="mini-swe-agent-make-the-agent-minimal">mini-swe-agent: make the agent minimal<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#mini-swe-agent-make-the-agent-minimal" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>SWE-agent put its effort into a carefully designed ACI. But modern LLMs are increasingly capable of using <strong>standard developer tools directly</strong>, so a custom interface matters less. mini-swe-agent goes the other way and makes the agent minimal:</p>
+<ul>
+<li>about <strong>100 lines</strong> of core agent code;</li>
+<li><strong>bash</strong> as the main computer interface;</li>
+<li>minimal abstractions and scaffolding;</li>
+<li>a simple action-observation loop;</li>
+<li>easier to understand, modify, debug and research;</li>
+<li>strong performance despite the simplicity.</li>
+</ul>
+<p>It is the course’s example because it is simple, fully open source, part of a recent trend, competitive on leaderboards and able to run different models. The alternatives are harder to take apart: the lecture calls Codex a black box and model-dependent (tied to its provider’s models); Claude Code’s source code has leaked, but it is complex and model-dependent; OpenCode and SWE-agent are complex.</p>
+<h3 id="the-loop">The loop<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#the-loop" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The key loop is ReAct’s:</p>
+<ol>
+<li>Start with a prompt instructing the model to create or fix some code.</li>
+<li>Wrap the prompt (add a role, instructions).</li>
+<li><strong>Query</strong> the language model.</li>
+<li><strong>Parse</strong> the output to identify the action the model suggests.</li>
+<li>If it is the exit action, stop; otherwise continue.</li>
+<li><strong>Execute</strong> the action, and add its outcome to the context.</li>
+<li>Repeat.</li>
+</ol>
+<p>In code (the minimal-agent.com tutorial behind mini-swe-agent):</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="python" data-theme="github-light github-dark"><code data-language="python" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">task </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &quot;Help me fix the ValueError in main.py&quot;</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">messages </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> [{</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;role&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;user&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;content&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: task}]</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">while</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> True</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    lm_output </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> query_lm(messages)</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    # remember what the LM said</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    messages.append({</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;role&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;assistant&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;content&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: lm_output})</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    # separate the action from the output</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    action </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> parse_action(lm_output)</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> action </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">==</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &quot;exit&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">:</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">        break</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    output </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> execute_action(action)</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    # send the command output back</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    messages.append({</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;role&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;user&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;content&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: output})</span></span></code></pre></figure>
+<p>Each of the three calls is one part of the agent:</p>
+<ul>
+<li><strong>Query (the model).</strong> <code>query_lm</code> sends the message list to an LLM API and returns the reply text. With a library such as LiteLLM (one interface to over 100 providers) the model is a single string, so different models are easy to test.</li>
+<li><strong>Parse.</strong> The model writes some explanation, then its command inside markers, for example <code>&lt;bash_action>cd /path/to/project &amp;&amp; ls&lt;/bash_action></code> (XML-style) or a block between triple backticks. Triple backticks work for most models; some smaller or open-source models do better with one format or the other. A regular expression pulls the command out. With native <a href="../../../Concepts/Tool-Calling" class="internal alias" data-slug="Concepts/Tool-Calling">tool calling</a> the API returns the command in a structured field, so nothing needs parsing. Native tool calling has been mini-swe-agent’s default since <strong>v2 (February 2026)</strong>.</li>
+<li><strong>Execute (the environment).</strong> <code>execute_action</code> runs the command with Python’s <code>subprocess</code> module, in a shell, with a timeout (30 seconds in the tutorial), and returns what it printed, errors included.</li>
+</ul>
+<p>The real mini-swe-agent ends a run differently from the tutorial’s <code>&quot;exit&quot;</code>: the model submits by running <code>echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code>, and step and cost limits stop runaway runs. <a href="../../../Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision">Lab 5</a> goes through its classes, ending conditions and prompt variants.</p>
+<h3 id="tools-everything-is-a-shell-command">Tools: everything is a shell command<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#tools-everything-is-a-shell-command" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>mini-swe-agent deliberately exposes <strong>a single tool, bash</strong>. There are no dedicated <code>read_file</code>, <code>edit_file</code>, <code>search</code> or <code>run_tests</code> tools. Everything becomes a shell command:</p>
+<ul>
+<li><strong>inspect:</strong> <code>cat</code> (print a file), <code>sed</code> (print or rewrite lines), <code>grep</code> (search text in files), <code>find</code> (find files);</li>
+<li><strong>edit:</strong> <code>sed</code>, heredocs (a shell construct that writes multi-line text into a file), Python scripts;</li>
+<li><strong>test:</strong> <code>pytest</code> (Python’s test runner), build commands;</li>
+<li><strong>git:</strong> <code>git diff</code>, <code>git status</code>.</li>
+</ul>
+<p><strong>Execution:</strong> the environment runs <strong>each command independently in a new subprocess</strong> (a fresh shell). Its stdout and stderr (normal output and error output) and its <strong>return code</strong> (0 for success, anything else for failure) become the observation sent back to the model. (From mini-swe-agent’s own prompt, beyond the part shown in the lecture:) Because every command starts a fresh shell, a <code>cd</code> or a variable set in one command is gone by the next, which is why commands that need a directory chain it themselves (<code>cd /path &amp;&amp; ls</code>). Changes to files persist, since they live on disk.</p>
+<h3 id="memory-the-message-list-is-the-trajectory">Memory: the message list is the trajectory<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#memory-the-message-list-is-the-trajectory" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>There is <strong>no sophisticated memory system, just an append-only message history</strong>:</p>
+<ul>
+<li>the agent keeps a single <strong>messages list</strong> with the interaction so far;</li>
+<li>after every action, the action and the environment’s observation are appended, and on the next iteration the <strong>entire history is passed back to the LLM</strong> as context;</li>
+<li>there is <strong>no separate trajectory and memory</strong>: the message history <em>is</em> the trajectory (the full record of one run’s reasoning, actions and observations);</li>
+<li>unlike the full SWE-agent, there are <strong>no history processors</strong> that filter or restructure the context.</li>
+</ul>
+<p>In <a href="../../../Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning">Lecture 8</a>’s terms this is the growing prompt with no management (see <a href="../../../Concepts/Agent-Memory" class="internal alias" data-slug="Concepts/Agent-Memory">Agent Memory</a>): it keeps every step, but every call resends everything, so cost rises with each step and a long task can outgrow the context window.</p>
+<h3 id="reasoning-the-prompt-suggests-the-model-decides">Reasoning: the prompt suggests, the model decides<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#reasoning-the-prompt-suggests-the-model-decides" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<p>The loop is ReAct-like: the LLM reasons, takes a shell action, observes the result and reasons again. The loop itself is <strong>software-defined</strong> (written in code), but what happens inside it is not.</p>
+<p>The initial prompt (<code>mini.yaml</code>) gives the model a role (“You are a helpful assistant that can interact with a computer”), the task (“Please solve this issue: {{task}}”), and a <strong>recommended workflow</strong>:</p>
+<ol>
+<li>analyse the codebase by finding and reading relevant files;</li>
+<li>create a script to reproduce the issue;</li>
+<li>edit the source code to resolve the issue;</li>
+<li>verify the fix by running the script again;</li>
+<li>test edge cases;</li>
+<li>submit with <code>echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code>, on its own, after which the agent cannot continue.</li>
+</ol>
+<p>The prompt also explicitly encourages reasoning: “this workflow should be done step-by-step”, and “Your response SHOULD include reasoning text explaining what you’re doing”.</p>
+<p>The workflow is only a suggestion. Neither the prompt nor the loop decides <strong>which actions the model selects or how many cycles it runs</strong> (apart from the step and cost limits that cap a run): the LLM chooses each next action from the accumulated trajectory, and may skip, repeat or reorder steps. This is what separates mini-swe-agent from the static workflow above, whose four steps are enforced by code.</p>
+<h2 id="claude-code-codex-and-opencode-the-same-loop-with-more-engineering">Claude Code, Codex and OpenCode: the same loop with more engineering<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#claude-code-codex-and-opencode-the-same-loop-with-more-engineering" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>Production coding agents differ from mini-swe-agent in three places:</p>
+<ul>
+<li><strong>Tools.</strong> The harness exposes <strong>multiple semantically distinct tools</strong>. Claude Code separates file operations, search, shell execution, web access, code intelligence, and orchestration such as creating <strong>subagents</strong> (other agent instances it hands a subtask to).</li>
+<li><strong>Memory.</strong> They <strong>actively manage context</strong> as trajectories grow long. Claude Code automatically compacts long conversations and supports persistent project-level memory; OpenCode uses automatic compaction, replacing older context with structured summaries while keeping the recent conversation. (Compaction is summarisation, one of the context strategies of <a href="../../../Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning">Lecture 8</a>.)</li>
+<li><strong>The loop.</strong> The same basic loop, with additions: subagent delegation, <strong>permission and security checks</strong> before actions run (<a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">Lecture 10</a>’s gate: code that sees every tool call and decides to allow, block or ask), and retry and error handling.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th></th><th>mini-swe-agent</th><th>Claude Code, Codex, OpenCode</th></tr></thead><tbody><tr><td>Tools</td><td>bash only</td><td>many distinct tools, subagents</td></tr><tr><td>Memory</td><td>full history, append-only</td><td>compaction, project memory</td></tr><tr><td>Loop</td><td>query, parse, execute</td><td>same, plus permissions, retries, delegation</td></tr></tbody></table></div>
+<p>So mini-swe-agent is <strong>not fundamentally a different kind of agent</strong>. It strips away much of the engineering around the same core agentic loop, and that is what makes it useful for understanding what a coding agent <em>is</em>: an LLM, a shell, and a loop that feeds each result back.</p>
+<h2 id="what-to-be-able-to-answer">What to be able to answer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#what-to-be-able-to-answer" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>The definition of a coding agent and its three parts; why code completion, a static workflow, AlphaCode and Agentless fall outside it.</li>
+<li>AlphaCode’s four steps and why it clusters; Agentless’s three steps and its point about baselines.</li>
+<li>Why code is a key area for LLMs; the naturalness of software.</li>
+<li>SWE-agent’s motivation and the Agent-Computer Interface; why mini-swe-agent dropped it.</li>
+<li>mini-swe-agent’s loop (query, parse, execute), its single tool, how commands are executed, its memory, and what the prompt does and does not control.</li>
+<li>What Claude Code, Codex and OpenCode add to the same loop.</li>
+</ul>
+<p>Full model answers are in the exam questions below.</p>
+<h2 id="exam-questions">Exam questions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#exam-questions" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Define a coding agent. (b) Explain why each of the following is not a coding agent: Copilot inline suggestions, a plan-implement-review-revise pipeline of four LLM calls, AlphaCode. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> LLM that autonomously interacts with a software environment through an iterative cycle of actions and feedback (ReAct with software as environment, bash as tools); completion: one call, nothing executed, no feedback; static workflow: sequence fixed by the developer in advance, LLM fills predefined stages; AlphaCode: fixed generate, cluster, select pipeline, the model never chooses a next step from feedback.</p>
+<p>(a) A coding agent is an LLM that autonomously interacts with a software environment through an iterative cycle of actions and feedback: “ReAct where the environment is software and bash are the tools”. The model chooses each action (a shell command), the environment executes it, and the result comes back as an observation that shapes the next action.</p>
+<p>(b) <strong>Copilot inline suggestions</strong> are code completion: one model call turns a comment into code. Nothing is executed, so there is no feedback and no next step to choose. <strong>The four-call pipeline</strong> is a static workflow: the developer specified the sequence of calls in advance, and the LLM only generates outputs at the predefined stages. It always makes the same four calls in the same order, cannot decide to run tests or stop early, and nothing goes back if the revised code is still wrong. <strong>AlphaCode</strong> generates millions of programs, clusters those with similar outputs and selects representatives, at most 10 submissions. The selection is done by a fixed pipeline; the model never observes what one of its programs did and chooses what to try next.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Describe the pipeline of Agentless and how it differs from an autonomous coding agent. (b) A paper reports a high SWE-bench score for its autonomous coding agent. What does Agentless imply about how to read this result? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> predefined pipeline instead of a shell: localise the bug, generate patches, select the best patch; not “agents are useless”; before attributing performance to agentic autonomy, compare against a strong, simple, fixed LLM pipeline; the gain may come from the model.</p>
+<p>(a) Instead of giving an LLM a shell and letting it decide, Agentless runs a fixed pipeline: localise where the bug is, generate candidate patches, select the best patch. The LLM fills each step; it never chooses which step comes next.</p>
+<p>(b) A high score alone does not show that the agent’s autonomy is what helps. The same model in a strong, simple, fixed pipeline might score about as well, in which case the score reflects the model’s ability more than the agentic design. Agentless is a proof of concept that before attributing performance to agentic autonomy, one should compare against such a pipeline. The lecture’s reading is that the message is not “agents are useless”: the comparison may well show the agent ahead.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) Give two reasons why code became a key investment area for LLMs. (b) What did &quot;On the Naturalness of Software&quot; find, and why does it matter for language models of code? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> knowledge work can be expressed as code (software engineering, research, data analysis, visualisation); code can be verified automatically, ideal to train; code is very regular, even more so than natural language; regular means predictable, which language models capture.</p>
+<p>(a) Much knowledge work can be expressed as code (software engineering, research, data analysis, visualisation), so a good code model does far more than programming. And code can be verified automatically, by running it or its tests, which gives a training signal without human graders: ideal to train on.</p>
+<p>(b) Natural language allows immense freedom, yet people use far simpler sentences than Shakespeare’s. Hindle et al. asked whether software is the same and found that code is also very regular, even more so than natural language. Regular text is predictable, and statistical language models are built to learn predictable patterns, so code is a natural fit for them.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>(a) What problem did SWE-agent address, and what is its Agent-Computer Interface? (b) Why does mini-swe-agent manage without one? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> code generation alone is insufficient for real GitHub issues: find relevant code, understand context, edit, run tests, iterate; ACI: layer between LM agent and computer with LM-friendly commands (navigate, search, view, edit lines) and LM-friendly feedback; modern LLMs can use standard developer tools directly, so bash suffices; about 100 lines, as performant.</p>
+<p>(a) Solving a real GitHub issue needs more than generating code: the engineer finds the relevant code, understands its context, edits files, runs tests and iterates. SWE-agent asked whether an LLM can work with a computer like that, and introduced the Agent-Computer Interface: a layer between the LM agent and the computer (terminal and filesystem) offering LM-friendly commands (navigate the repository, search files, view files, edit lines) and LM-friendly environment feedback, designed for a model as a user interface is designed for a person.</p>
+<p>(b) Modern LLMs are increasingly capable of using standard developer tools directly, so a custom interface adds less. mini-swe-agent uses bash as its only interface, about 100 lines of core code and minimal scaffolding, and, by its creators’ account, is as performant as SWE-agent, which is now in maintenance-only mode.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Describe the loop of mini-swe-agent. For each of query, parse and execute, say what it does, and explain how mini-swe-agent's memory works. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> prompt wrapped with role and instructions; query: send the message list to the LLM; parse: extract the action from the output (regex on markers, unnecessary with native tool calling, the v2 default); exit action stops; execute: run the command in a new subprocess, stdout/stderr and return code become the observation; append-only message list, entire history resent, history is the trajectory, no history processors.</p>
+<p>The task prompt is wrapped with a role and instructions and put in a message list. Each iteration: <strong>query</strong> sends the whole list to the LLM and appends its reply; <strong>parse</strong> identifies the action in the reply, with a regular expression on markers such as triple backticks or <code>&lt;bash_action></code> tags in the text-based version, or from the structured tool call with native tool calling, the default since v2 (February 2026). If the action is the exit (in mini-swe-agent, <code>echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code>), the run stops. Otherwise <strong>execute</strong> runs the command independently in a new subprocess; its stdout, stderr and return code become the observation, appended to the list. Then repeat.</p>
+<p>Memory is that single append-only message list. After every action the action and its observation are appended, and the entire history is passed back to the LLM at the next call. There is no separate memory and trajectory: the history is the trajectory. Unlike SWE-agent, there are no history processors to filter or restructure it, so the context and the cost per call grow with every step.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>mini-swe-agent's prompt lists a six-step recommended workflow (analyse, reproduce, edit, verify, test edge cases, submit). (a) Does this make mini-swe-agent a static workflow? (b) Name three things Claude Code, Codex or OpenCode add to the same loop, and explain why mini-swe-agent is still useful to study. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> no: the workflow is a suggestion in the prompt; it does not control which actions are selected or how many cycles (only step and cost limits cap a run); the LLM chooses each action from the accumulated trajectory; additions: multiple semantically distinct tools, subagents, compaction and persistent memory, permission and security checks, retry and error handling; same core loop with the engineering stripped away, so it shows what a coding agent is.</p>
+<p>(a) No. In a static workflow code enforces the sequence of calls. In mini-swe-agent the workflow is only suggested in the prompt, which also encourages step-by-step reasoning; the prompt’s workflow does not control which actions the model selects or how many cycles it runs (only the step and cost limits cap a run). The LLM chooses each next action from the accumulated trajectory and may skip, repeat or reorder steps.</p>
+<p>(b) Any three: multiple semantically distinct tools (file operations, search, shell, web access, code intelligence); orchestration and subagent delegation; active context management (Claude Code compacts long conversations and keeps project-level memory, OpenCode replaces older context with structured summaries); permission and security checks; retry and error handling. mini-swe-agent is not a different kind of agent: it is the same core loop with most of this engineering stripped away, which makes it easy to see what a coding agent is.</p>
+</div>
+</blockquote>
+<blockquote class="callout exam is-collapsible is-collapsed" data-callout="exam" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple choice (one answer). Which system lets the LLM choose its own next step from the feedback of earlier steps? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>Key points:</strong> only mini-swe-agent’s loop leaves the next action to the model; Agentless, AlphaCode and the four-call pipeline are fixed in advance.</p>
+<p>(a) Agentless (b) AlphaCode (c) mini-swe-agent (d) a plan, implement, review, revise pipeline</p>
+<p><strong>Answer: (c).</strong> Agentless (localise, generate patches, select) and AlphaCode (generate, cluster, select) are fixed pipelines, and the four-call pipeline is a static workflow.</p>
+</div>
+</blockquote>
+<h2 id="flashcards">Flashcards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#flashcards" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a coding agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>An LLM that autonomously interacts with a software environment through an iterative cycle of actions and feedback.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Complete the one-line description of a coding agent: &quot;ReAct where the environment is ... and ... are the tools&quot;. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Software; bash.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is Copilot's inline code completion not a coding agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>One call turns text into code; nothing runs and no feedback comes back.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What defines a static workflow? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The developer fixes the sequence of model calls and tools in advance; the LLM fills predefined stages.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is a sequence of LLM calls fixed in advance by the developer called? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A static workflow.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does AlphaCode solve a programming problem? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Generates millions of programs, filters and clusters them, submits at most 10.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does AlphaCode form its clusters? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Programs producing similar outputs are grouped into behavioural clusters.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does AlphaCode select programs from different clusters? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>So the few submissions cover different behaviours instead of copies of one solution.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is AlphaCode not a coding agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A fixed pipeline selects programs; the model never chooses a next step from feedback.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the three steps of Agentless? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Localise the bug, generate patches, select the best patch.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What question does Agentless ask? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Do we need an autonomous agent to solve repository-level software engineering problems?</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the lesson of Agentless for evaluating coding agents? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Compare against a strong, simple, fixed LLM pipeline before crediting agentic autonomy.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why is code ideal for training LLMs? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>It can be verified automatically, by running it or its tests.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does a model that writes good code do more than programming? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Much knowledge work (research, data analysis, visualisation) can be expressed as code.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What changed in 2023 with SWE-bench? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The task moved from generating code to solving an issue in a real repository.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What did &quot;On the Naturalness of Software&quot; find? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Code is very regular, even more so than natural language.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does the regularity of code suit language models? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Regular text is predictable, and statistical language models learn predictable patterns well.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why did SWE-agent argue code generation is not enough for GitHub issues? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Real engineering needs finding code, understanding context, editing, running tests, iterating.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is SWE-agent's Agent-Computer Interface? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>A layer of LM-friendly commands and LM-friendly feedback between the LM agent and the computer.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is the layer of LM-friendly commands and feedback between an LM agent and the computer called? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The Agent-Computer Interface (ACI), introduced by SWE-agent.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why could mini-swe-agent drop SWE-agent's custom interface? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Modern LLMs can use standard developer tools, such as bash, directly.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What makes mini-swe-agent minimal? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>About 100 lines of core code, bash only, minimal scaffolding, a simple action-observation loop.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What are the three calls inside a coding agent's loop, as in mini-swe-agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Query the model, parse the action, execute it.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does native tool calling make the parse step unnecessary? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>The API returns the command in a structured field instead of free text.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What changed in mini-swe-agent v2 (February 2026)? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Native tool calling became the default.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How does mini-swe-agent execute each command? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Independently, in a new subprocess (a fresh shell).</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Why does a <code>cd</code> in one mini-swe-agent command not carry over to the next?</p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Each command runs in a fresh shell; only changes on disk persist.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What is mini-swe-agent's memory? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>An append-only message list, resent in full at every call.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How do trajectory and memory relate in mini-swe-agent? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>They are the same: the message history is the trajectory.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Does mini-swe-agent's recommended workflow fix the order of its actions? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>No. It is a suggestion in the prompt; the LLM picks each action and how many cycles to run.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>How do Claude Code and OpenCode manage long trajectories? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Automatic compaction into summaries; Claude Code also keeps persistent project memory.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>What do Claude Code, Codex and OpenCode add to the basic loop? </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>Distinct tools, subagent delegation, context management, permission and security checks, retries.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: mini-swe-agent has dedicated read_file, edit_file and run_tests tools. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> Its single tool is bash; reading, editing and testing are shell commands.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: mini-swe-agent uses history processors to filter its context. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> Full SWE-agent has history processors; mini-swe-agent keeps an append-only history.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: Agentless shows that coding agents are useless. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> It shows agents should be compared against a strong fixed pipeline.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: AlphaCode is not an agent because it never runs its programs. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> It runs them to cluster by output, but a fixed pipeline uses the results instead of the model.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>True or false: mini-swe-agent is fundamentally a different kind of agent from Claude Code. </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p><strong>False.</strong> Same core loop; it strips away the engineering around it.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which follow a sequence fixed in advance by a developer? (a) Agentless (b) AlphaCode (c) mini-swe-agent (d) a plan, implement, review, revise pipeline </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>(a), (b), (d). mini-swe-agent’s model chooses its own actions.</p>
+</div>
+</blockquote>
+<blockquote class="callout card is-collapsible is-collapsed" data-callout="card" data-callout-fold>
+<div class="callout-title">
+                  <div class="callout-icon"></div>
+                  <div class="callout-title-inner"><p>Multiple selection: which are in mini-swe-agent's observation? (a) stdout (b) stderr (c) the return code (d) a summary of older steps </p></div>
+                  <div class="fold-callout-icon"></div>
+                </div>
+<div class="callout-content">
+<p>(a), (b), (c). It keeps no summaries: the full history is resent.</p>
+</div>
+</blockquote>
+<h2 id="links">Links<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#links" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>Course:</strong> <a href="../../../Courses/AGAI/AGAI---Overview" class="internal alias" data-slug="Courses/AGAI/AGAI---Overview">Course overview</a></li>
+<li><strong>Lab:</strong> <a href="../../../Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision" class="internal alias" data-slug="Courses/AGAI/Exercises/AGAI-Lab05---Coding-Agents-and-Exam-Revision">AGAI-Lab05 - Coding Agents and Exam Revision</a> (mini-swe-agent at code level: classes, ending conditions, reasoning and memory variants)</li>
+<li><strong>Same day:</strong> <a href="../../../Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes">AGAI-L13b - Governance of Agentic Processes</a> (guest lecture, part II)</li>
+<li><strong>Related lectures:</strong> <a href="../../../Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L10---ReAct,-Reflexion,-MCP-and-Multi-Agent-Systems">AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems</a> (ReAct, the harness and its gate), <a href="../../../Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L08---Tools,-Memory-and-Planning">AGAI-L08 - Tools, Memory and Planning</a> (growing prompt, compaction), <a href="../../../Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L11---Agentic-AI-Evaluation">AGAI-L11 - Agentic AI Evaluation</a> (SWE-bench, leaderboards), <a href="../../../Courses/AGAI/Lectures/AGAI-L06b---What-Would-Make-a-Chatbot-an-Agent" class="internal alias" data-slug="Courses/AGAI/Lectures/AGAI-L06b---What-Would-Make-a-Chatbot-an-Agent">AGAI-L06b - What Would Make a Chatbot an Agent</a> (agentic workflow against autonomous agent)</li>
+<li><strong>Concepts:</strong> <a href="../../../Concepts/Coding-Agent" class="internal alias" data-slug="Concepts/Coding-Agent">Coding Agent</a>, <a href="../../../Concepts/ReAct" class="internal" data-slug="Concepts/ReAct">ReAct</a>, <a href="../../../Concepts/LLM-Agent" class="internal alias" data-slug="Concepts/LLM-Agent">LLM Agent</a>, <a href="../../../Concepts/Agent-Harness" class="internal alias" data-slug="Concepts/Agent-Harness">Agent Harness</a>, <a href="../../../Concepts/Agent-Memory" class="internal alias" data-slug="Concepts/Agent-Memory">Agent Memory</a>, <a href="../../../Concepts/Tool-Calling" class="internal alias" data-slug="Concepts/Tool-Calling">Tool Calling</a>, <a href="../../../Concepts/SWE-bench" class="internal" data-slug="Concepts/SWE-bench">SWE-bench</a>, <a href="../../../Concepts/Agent-Evaluation" class="internal alias" data-slug="Concepts/Agent-Evaluation">Agent Evaluation</a>, <a href="../../../Concepts/Large-Language-Models-(LLM)" class="internal alias" data-slug="Concepts/Large-Language-Models-(LLM)">Large Language Models (LLM)</a></li>
+<li><strong>Source:</strong> Agentic Artificial Intelligence, Lecture 13 part I, “Coding agent(s)”, F. P. Santos, UvA, 8 December 2026.</li>
+<li><strong>Works cited:</strong> Y. Li et al., “Competition-level code generation with AlphaCode”, <em>Science</em> 378(6624), 2022. C. S. Xia, Y. Deng, S. Dunn and L. Zhang, “Agentless: Demystifying LLM-based software engineering agents”, arXiv:2407.01489, 2024. A. Hindle, E. T. Barr, M. Gabel, Z. Su and P. Devanbu, “On the naturalness of software”, ICSE 2012. A. V. Aho, M. S. Lam, R. Sethi and J. D. Ullman, <em>Compilers: Principles, Techniques, &amp; Tools</em>, 2nd edition. J. Yang et al., “SWE-agent: Agent-computer interfaces enable automated software engineering”, NeurIPS 2024. mini-swe-agent, <a href="https://mini-swe-agent.com" class="external">https://mini-swe-agent.com<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>, and its prompt <code>src/minisweagent/config/mini.yaml</code>. The minimal agent tutorial, <a href="https://minimal-agent.com" class="external">https://minimal-agent.com<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>.</li>
+</ul></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc desktop-only"><button type="button" class="toc-header" aria-controls="toc-376" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-1" class="toc-content overflow"><li class="depth-0"><a href="#agai-l13a-coding-agents" data-for="agai-l13a-coding-agents">AGAI-L13a: Coding Agents</a></li><li class="depth-1"><a href="#what-makes-an-llm-a-coding-agent" data-for="what-makes-an-llm-a-coding-agent">What makes an LLM a coding agent</a></li><li class="depth-1"><a href="#what-is-not-a-coding-agent" data-for="what-is-not-a-coding-agent">What is not a coding agent</a></li><li class="depth-2"><a href="#code-completion" data-for="code-completion">Code completion</a></li><li class="depth-2"><a href="#static-workflows" data-for="static-workflows">Static workflows</a></li><li class="depth-2"><a href="#alphacode" data-for="alphacode">AlphaCode</a></li><li class="depth-2"><a href="#agentless" data-for="agentless">Agentless</a></li><li class="depth-1"><a href="#why-code-became-a-key-area-for-llms" data-for="why-code-became-a-key-area-for-llms">Why code became a key area for LLMs</a></li><li class="depth-2"><a href="#before-2020-software-is-natural" data-for="before-2020-software-is-natural">Before 2020: software is natural</a></li><li class="depth-2"><a href="#a-short-history-since-2020" data-for="a-short-history-since-2020">A short history since 2020</a></li><li class="depth-1"><a href="#swe-agent-and-the-agent-computer-interface" data-for="swe-agent-and-the-agent-computer-interface">SWE-agent and the Agent-Computer Interface</a></li><li class="depth-1"><a href="#mini-swe-agent-make-the-agent-minimal" data-for="mini-swe-agent-make-the-agent-minimal">mini-swe-agent: make the agent minimal</a></li><li class="depth-2"><a href="#the-loop" data-for="the-loop">The loop</a></li><li class="depth-2"><a href="#tools-everything-is-a-shell-command" data-for="tools-everything-is-a-shell-command">Tools: everything is a shell command</a></li><li class="depth-2"><a href="#memory-the-message-list-is-the-trajectory" data-for="memory-the-message-list-is-the-trajectory">Memory: the message list is the trajectory</a></li><li class="depth-2"><a href="#reasoning-the-prompt-suggests-the-model-decides" data-for="reasoning-the-prompt-suggests-the-model-decides">Reasoning: the prompt suggests, the model decides</a></li><li class="depth-1"><a href="#claude-code-codex-and-opencode-the-same-loop-with-more-engineering" data-for="claude-code-codex-and-opencode-the-same-loop-with-more-engineering">Claude Code, Codex and OpenCode: the same loop with more engineering</a></li><li class="depth-1"><a href="#what-to-be-able-to-answer" data-for="what-to-be-able-to-answer">What to be able to answer</a></li><li class="depth-1"><a href="#exam-questions" data-for="exam-questions">Exam questions</a></li><li class="depth-1"><a href="#flashcards" data-for="flashcards">Flashcards</a></li><li class="depth-1"><a href="#links" data-for="links">Links</a></li><li class="overflow-end"></li></ul></div><div class="backlinks"><h3>Backlinks</h3><ul id="list-2" class="overflow"><li><a href="../../../Concepts/Coding-Agent" class="internal">Coding Agent</a></li><li><a href="../../../Courses/AGAI/AGAI---Exam-Questions" class="internal">AGAI - Exam Questions</a></li><li><a href="../../../Courses/AGAI/AGAI---Flashcards" class="internal">AGAI - Flashcards</a></li><li><a href="../../../Courses/AGAI/AGAI---Overview" class="internal">AGAI - Overview</a></li><li><a href="../../../Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes" class="internal">AGAI-L13b - Governance of Agentic Processes</a></li><li><a href="../../../Courses/AGAI/" class="internal">Agentic Artificial Intelligence</a></li><li class="overflow-end"></li></ul></div></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul><li><a href="https://github.com/jackyzha0/quartz">GitHub</a></li><li><a href="https://discord.gg/cRFFHYye7t">Discord Community</a></li></ul></footer></div></div></body><script type="application/javascript" data-persist="true">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module" data-persist="true">function E(a,e){if(!a)return;function t(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function n(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}a?.addEventListener("click",t),window.addCleanup(()=>a?.removeEventListener("click",t)),document.addEventListener("keydown",n),window.addCleanup(()=>document.removeEventListener("keydown",n))}function f(a){for(;a.firstChild;)a.removeChild(a.firstChild)}var m=class{constructor(e,t){this.container=e;this.content=t;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),t=this.onMouseMove.bind(this),n=this.onMouseUp.bind(this),o=this.onTouchStart.bind(this),r=this.onTouchMove.bind(this),i=this.onTouchEnd.bind(this),s=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",t),document.addEventListener("mouseup",n),this.container.addEventListener("touchstart",o,{passive:!1}),document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",i),window.addEventListener("resize",s),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",t),()=>document.removeEventListener("mouseup",n),()=>this.container.removeEventListener("touchstart",o),()=>document.removeEventListener("touchmove",r),()=>document.removeEventListener("touchend",i),()=>window.removeEventListener("resize",s))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let t=this.createButton("+",()=>this.zoom(.1)),n=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(n),e.appendChild(o),e.appendChild(t),this.container.appendChild(e)}createButton(e,t){let n=document.createElement("button");return n.textContent=e,n.className="mermaid-control-button",n.addEventListener("click",t),window.addCleanup(()=>n.removeEventListener("click",t)),n}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}onTouchStart(e){if(e.touches.length!==1)return;this.isDragging=!0;let t=e.touches[0];this.startPan={x:t.clientX-this.currentPan.x,y:t.clientY-this.currentPan.y}}onTouchMove(e){if(!this.isDragging||e.touches.length!==1)return;e.preventDefault();let t=e.touches[0];this.currentPan={x:t.clientX-this.startPan.x,y:t.clientY-this.startPan.y},this.updateTransform()}onTouchEnd(){this.isDragging=!1}zoom(e){let t=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),n=this.content.getBoundingClientRect(),o=n.width/2,r=n.height/2,i=t-this.scale;this.currentPan.x-=o*i,this.currentPan.y-=r*i,this.scale=t,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){let t=this.content.querySelector("svg").getBoundingClientRect(),n=t.width/this.scale,o=t.height/this.scale;this.scale=1,this.currentPan={x:(this.container.clientWidth-n)/2,y:(this.container.clientHeight-o)/2},this.updateTransform()}},T=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],y;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;y||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let t=y.default,n=new WeakMap;for(let r of e)n.set(r,r.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let c=n.get(s);c&&(s.innerHTML=c)}let r=T.reduce((s,c)=>(s[c]=window.getComputedStyle(document.documentElement).getPropertyValue(c),s),{}),i=document.documentElement.getAttribute("saved-theme")==="dark";t.initialize({startOnLoad:!1,securityLevel:"loose",theme:i?"dark":"base",themeVariables:{fontFamily:r["--codeFont"],primaryColor:r["--light"],primaryTextColor:r["--darkgray"],primaryBorderColor:r["--tertiary"],lineColor:r["--darkgray"],secondaryColor:r["--secondary"],tertiaryColor:r["--tertiary"],clusterBkg:r["--light"],edgeLabelBackground:r["--highlight"]}}),await t.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let r=0;r<e.length;r++){let v=function(){let g=l.querySelector("#mermaid-space"),h=l.querySelector(".mermaid-content");if(!h)return;f(h);let w=i.querySelector("svg").cloneNode(!0);h.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new m(g,h)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},i=e[r],s=i.parentElement,c=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(c),L=c.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),E(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../../postscript.js?v=mxgbqxwm" type="module" data-persist="true"></script></html>

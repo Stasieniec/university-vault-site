@@ -11,7 +11,9 @@ status: complete
 ## Definition
 
 > [!definition] Coding agent
-> An [[LLM Agent|LLM agent]] that works on a code repository: it reads files, edits them and runs commands such as the tests, in a loop, until it decides the task (a bug fix, an issue) is done.
+> An LLM that autonomously interacts with a software environment through an iterative cycle of actions and feedback ("ReAct where the environment is software and bash are the tools").
+
+In plain words: an [[LLM Agent|LLM agent]] that works on a code repository. It reads files, edits them and runs commands such as the tests, in a loop, until it decides the task (a bug fix, an issue) is done.
 
 **mini-swe-agent** is a minimal coding agent used in the course (Lab 5). Its agent class is about 100 lines of Python, its only tool is bash, and its memory is a plain list of messages. With strong models it resolves more than 74% of [[SWE-bench]] Verified (the project's own figure).
 
@@ -30,6 +32,17 @@ status: complete
 - **Extending it**: by subclassing the agent class and overriding a method (the prompt variables, what the model sees, a gate before commands run). Everything around the model is the [[Agent Harness|harness]].
 - **Safety**: commands run directly on the machine unless the environment is a container; nothing enforces that the agent stays in its folder.
 
+## What is not a coding agent
+
+Systems that write code without letting the model choose its next step from feedback fall outside the definition:
+
+- **Code completion** (Copilot inline suggestions): one call turns text into code; nothing runs, no feedback.
+- **Static workflow**: the developer specifies the sequence of model calls in advance (plan, implement, review, revise); the LLM only fills predefined stages.
+- **AlphaCode**: generates millions of programs, clusters those with similar outputs and submits representatives, at most 10. The programs are run, but a fixed pipeline uses the results; nothing goes back to the model.
+- **Agentless**: a fixed pipeline for repository issues (localise the bug, generate patches, select the best). Lecture 13a's reading of its point: before attributing performance to agentic autonomy, compare against a strong, simple, fixed LLM pipeline.
+
+**SWE-agent** (Yang et al., NeurIPS 2024) introduced the **Agent-Computer Interface (ACI)**: LM-friendly commands (navigate the repository, search, view, edit lines) and LM-friendly feedback between the model and the computer. mini-swe-agent superseded it: modern LLMs can use standard developer tools directly, so bash is enough. Claude Code, Codex and OpenCode run the same core loop with more engineering: many distinct tools, subagents, compaction and persistent memory, permission checks, retries.
+
 ## Connections
 
 - An instance of: [[LLM Agent]], with a [[ReAct]] loop
@@ -39,4 +52,5 @@ status: complete
 
 ## Appears In
 
+- [[AGAI-L13a - Coding Agents]]
 - [[AGAI-Lab05 - Coding Agents and Exam Revision]]

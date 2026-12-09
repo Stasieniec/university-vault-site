@@ -113,7 +113,7 @@ It works because the user's request and the tool's output both reach the LLM as 
 
 ### Customer service: τ-bench
 
-**τ-bench** (tau-bench) evaluates agents handling **airline customer-service requests through conversations and API tool calls**. Later versions add retail, telecom with dual control (outside the course material: the customer also acts on the shared environment, such as their own phone), banking and voice.
+**τ-bench** (tau-bench) evaluates agents handling **airline customer-service requests through conversations and API tool calls**. The original τ-bench (2024) covers airline and retail. τ²-bench (2025) adds telecom with dual control (outside the course material: the customer also acts on the shared environment, such as their own phone), and τ³-bench (2026) adds further domains such as banking, voice evaluation and fixes to the benchmark.
 
 ## Evaluating an agent is more than evaluating an LLM
 
