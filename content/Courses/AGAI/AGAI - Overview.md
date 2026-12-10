@@ -17,7 +17,7 @@ exam_date: 2026-12-18
 > **Teaching team:** Fernando Santos, Annet Onnes, Ece Erdem, Roman Chiva Gil, Dimitris Michailidis, Madhura Pawar, Alexandre Pires
 > **Lectures:** Tuesdays and Thursdays 15:00-16:45
 > **Werkcollege (lab):** Wednesdays. Stas: Group 5, 13:00-14:45, SP G2.13 (lab TA Dimitris Michailidis)
-> **Exams:** midterm Fri 2026-11-20 13:00-15:00 (30%), final Fri 2026-12-18 13:00-15:00 (40%), resit Wed 2027-02-10 13:00-15:00. Midterm format below.
+> **Exams:** midterm Fri 2026-11-20 13:00-15:00 (30%), final Fri 2026-12-18 13:00-15:00 (40%), resit Wed 2027-02-10 13:00-15:00. Both exam structures below.
 
 ## What the course is about
 
@@ -32,7 +32,7 @@ Three parts, each building on the last:
 | Component | Weight | Dates | Notes |
 |---|---|---|---|
 | Midterm exam | 30% | Fri 20 Nov, 13:00-15:00 | Structure below. Mock exam and solutions on Canvas (Modules > Week 3, Midterm structure) |
-| Final exam | 40% | Fri 18 Dec, 13:00-15:00 | The week plan in Lecture 1 says 19 Dec, the assessment slide says 18 Dec. Check DataNose closer to the date |
+| Final exam | 40% | Fri 18 Dec, 13:00-15:00 | Structure below. Mock exam and solutions on Canvas (Modules > Week 7, Exam structure) |
 | Assignment 1: multi-agent RL | 15% | out Mon 2 Nov, due Fri 13 Nov 23:59 | Team of 4 |
 | Assignment 2: personal assistants and agentic societies | 15% | out Tue 24 Nov, due Mon 7 Dec 23:59 (moved from Fri 4 Dec) | Team of 4, uses LLM API keys. Baseline notebook `Assignment2-baseline.ipynb` in Modules > Week 5 |
 | Resit | | Wed 10 Feb 2027, 13:00-15:00 | |
@@ -58,7 +58,25 @@ Two hours, closed book, 100 points; the grade is points divided by 10, pass 5.5.
 
 ## Final exam
 
-Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure does not list: Lecture 1 and Russell and Norvig Ch 2, Sileno's guest lecture (Lecture 6b), and everything from week 4 on, with its labs and readings. Lectures 2-6a and Labs 1-2 were the midterm. Format and mock not announced yet: the Week 7 announcement (7 Dec) promises a mock exam and an exam structure similar to the midterm's by Thu 10 Dec. Until then the notes assume it looks like the midterm (multiple choice plus short open questions). Since 2026-11-30 the uvarena questions cover only this material; the midterm banks are retired.
+Fri 18 Dec, 13:00-15:00, 40%. Two hours, closed book, 100 points, grade = points divided by 10. The pass mark of 5.5 applies to the weighted average of both exams (midterm 0.3, final 0.4), so the final counts even after a midterm below 5.5. Structure and mock published on Canvas on 10 Dec (Modules > Week 7, Exam structure).
+
+| Topic | Questions | Material | Notes |
+|---|---|---|---|
+| Reasoning | 3 MC, 1 open | Lecture 7, Labs 3 and 4; chain-of-thought, Self-Refine, Tree of Thoughts papers | [[AGAI-L07b - Reasoning in LLMs\|L7b]], [[AGAI-L07a - How Agents Decide\|L7a]] |
+| Memory | 3 MC, 1 open | Lecture 8, Lab 3 | [[AGAI-L08 - Tools, Memory and Planning\|L8]], [[AGAI-Lab03 - Reasoning, Memory and Tools\|Lab 3]] |
+| Tools | 3 MC, 1 open | Lectures 8 and 10, Lab 3; Toolformer | [[AGAI-L08 - Tools, Memory and Planning\|L8]], [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems\|L10]] |
+| Agent loops and planning | 3 MC, 1 open | Lectures 8 and 10, Lab 4; ReAct, Reflexion | [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems\|L10]], [[AGAI-Paper - ReAct\|ReAct]], [[AGAI-Paper - Reflexion\|Reflexion]], [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems\|Lab 4]] |
+| RAG | 2 MC | Lecture 9; Search-R1 | [[AGAI-L09 - Agentic Retrieval\|L9]] |
+| Multi-agent systems | 2 MC, 1 open | Lecture 10, Lab 4; Cemri et al. (why multi-agent systems fail) | [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems\|L10]] |
+| Evaluation | 2 MC | Lecture 11; AI Agents That Matter, The Leaderboard Illusion, Holistic Agent Leaderboard | [[AGAI-L11 - Agentic AI Evaluation\|L11]] |
+| Agent societies | 3 MC | Lecture 12; Generative Agents, OASIS | [[AGAI-L12 - Agentic Societies\|L12]] |
+| Coding agents | 2 MC, 1 open | Lecture 13, Lab 5; mini-swe-agent | [[AGAI-L13a - Coding Agents\|L13a]], [[AGAI-Lab05 - Coding Agents and Exam Revision\|Lab 5]] |
+| Risks and governance | 2 MC | Lectures 13 and 14; OpenAI's Hugging Face incident report | [[AGAI-Reading - Hugging Face Incident\|Hugging Face incident]], [[AGAI-L13b - Governance of Agentic Processes\|L13b]] |
+| Assignment 2 | 1 open | Your own harness | [[AGAI - Final Prep#Assignment 2\|Final prep]] |
+
+Not on the final: Lecture 1, Russell and Norvig Ch 2, Sileno's guest lecture (Lecture 6b) and all midterm material. Their uvarena banks are retired (reversible in the YAML).
+
+**Prep page: [[AGAI - Final Prep]].** Every topic on one page, with the mock's open questions answered. Each lecture note holds its mock questions, verbatim with the official key, in its exam questions.
 
 ## Readings
 
@@ -124,7 +142,7 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 
 | | Topic | Notes |
 |---|---|---|
-| L9 (Tue 24 Nov) | Guest lecture, Evangelos Kanoulas: RAG and its limits, search agents trained with RL (SEARCH-R1), PPO and GRPO with a search engine, knowledge agents | [[AGAI-L09 - Agentic Retrieval]] |
+| L9 (Tue 24 Nov) | Guest lecture, Evangelos Kanoulas: RAG and its limits, search agents trained with RL (SEARCH-R1), PPO and GRPO with a search engine | [[AGAI-L09 - Agentic Retrieval]] |
 | Lab 4 (Wed 25 Nov) | ReAct in a smart-home assistant, MCP over JSON-RPC, multi-agent systems and A2A agent cards | [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]] |
 | L10 (Thu 26 Nov) | ReAct, Reflexion, MCP; multi-agent systems (orchestration, CAMEL, MetaGPT), the A2A protocol, harnesses and Assignment 2 | [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]] |
 | Reading | Yao et al., ReAct (ICLR 2023) | [[AGAI-Paper - ReAct]] |
@@ -145,7 +163,7 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | L13a (Tue 8 Dec) | Coding agents: what is and isn't one (static workflows, AlphaCode, Agentless), a short history, SWE-agent and the agent-computer interface, mini-SWE-agent dissected, comparison with Claude Code, Codex and OpenCode | [[AGAI-L13a - Coding Agents]] |
 | L13b (Tue 8 Dec) | Guest lecture, Andrea Marino: governance of agentic processes, Petri nets and normative monitoring, the Paprika framework, adaptive multi-agent systems | [[AGAI-L13b - Governance of Agentic Processes]] |
 | Lab 5 (Wed 9 Dec) | mini-swe-agent: the agent loop, switching reasoning and memory, then MCP, multi-agent and evaluation revision questions | [[AGAI-Lab05 - Coding Agents and Exam Revision]] |
-| L14 (Thu 10 Dec) | The Hugging Face incident; guest part by Rodrigo Sarroeira (Humanos) on agentic AI risks and compliance; course wrap-up | Slides not on Canvas yet |
+| L14 (Thu 10 Dec) | The Hugging Face incident; guest part by Rodrigo Sarroeira (Humanos) on agentic AI risks and compliance; course wrap-up | Slides not on Canvas yet. Reading: [[AGAI-Reading - Hugging Face Incident]] |
 
 ---
 
@@ -178,6 +196,8 @@ Fri 18 Dec, 13:00-15:00, 40%. Assumed to cover everything the midterm structure 
 | [[AGAI-Lab05 - Coding Agents and Exam Revision]] | complete |
 | [[AGAI-L13a - Coding Agents]] | complete |
 | [[AGAI-L13b - Governance of Agentic Processes]] | complete |
+| [[AGAI-Reading - Hugging Face Incident]] | complete |
+| [[AGAI - Final Prep]] | complete |
 
 ---
 

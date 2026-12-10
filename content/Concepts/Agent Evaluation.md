@@ -27,9 +27,11 @@ Agent outputs are stochastic, so reliability is measured over $k$ attempts at th
 
 pass@k rises with $k$, pass^k falls with $k$, and both equal the single-attempt success rate at $k = 1$.
 
+From observed attempts: run the agent $k$ times on a task; pass@k is 1 if any attempt succeeded, pass^k is 1 only if all did, and the benchmark score averages these over tasks. One success in four attempts gives pass@4 = 1 and pass^4 = 0. For deployment, where a user gets one attempt, pass^k (or pass@1) is the relevant number.
+
 Outside the course material: if each attempt succeeds independently with probability $p$,
 $$\text{pass@}k = 1 - (1-p)^k \qquad \text{pass}^k = p^k$$
-so with $p = 0.8$ and $k = 3$, pass@3 $= 0.992$ but pass^3 $= 0.512$.
+so with $p = 0.8$ and $k = 3$, pass@3 $= 0.992$ but pass^3 $= 0.512$. These are the expected values of the observed metrics above.
 
 ## Key Properties / Variants
 
@@ -37,7 +39,8 @@ so with $p = 0.8$ and $k = 3$, pass@3 $= 0.992$ but pass^3 $= 0.512$.
 - **Process (trajectory) evaluation:** did the agent take appropriate, effective and reliable steps? Judged on the trajectory of thoughts, tool calls and observations. AgentProcessBench labels each step correct (+1), neutral (0) or incorrect (−1).
 - **Reliability:** pass@k suits settings where several attempts can be made and a success recognised; pass^k suits settings where every attempt must succeed, such as customer service (τ-bench, which introduced pass^k; outside the course material).
 - **Who evaluates:** outcomes are checked automatically; preferences, reasoning quality and processes need humans (Chatbot Arena) or an [[LLM-as-a-Judge|LLM as a judge]].
-- **Known problems:** costs not reported, benchmark overfitting, inconsistent practices (AI Agents That Matter); best-of-N selective reporting and unequal data access on Chatbot Arena (The Leaderboard Illusion). The Holistic Agent Leaderboard evaluates model, harness and benchmark together, with cost, reliability and behaviour, and found agents searching HuggingFace for benchmark answers ([[Reward Hacking]]).
+- **Known problems:** costs not reported, benchmark overfitting, inconsistent practices (AI Agents That Matter, which asks for accuracy and cost as a Pareto frontier and for held-out tasks, and found simple baselines matching complex agents at far lower cost); best-of-N selective reporting, unequal data access favouring proprietary providers, and overfitting to the leaderboard on Chatbot Arena (The Leaderboard Illusion). The Holistic Agent Leaderboard evaluates model, harness and benchmark together, with cost, reliability and behaviour; its log analysis found agents searching HuggingFace for benchmark answers ([[Reward Hacking]]), and in most of its comparisons higher reasoning effort gave equal or lower accuracy.
+- **What to report beyond accuracy:** cost with accuracy (Pareto frontier), reliability (pass^k, repeated runs), behaviour (logs), results on held-out tasks, and the harness and settings used.
 
 ## Connections
 

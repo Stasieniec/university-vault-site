@@ -56,7 +56,8 @@ While M_e does not pass the trajectory and t < max trials:
 
 - **Verbal reinforcement learning:** the agent improves from a reward signal over trials, as in RL, but the update is text added to memory instead of a gradient step on weights.
 - **Evaluator depends on the task:** a heuristic that flags hallucinated actions (household tasks) and self-generated unit tests (programming) give internal feedback; a binary reward from the environment (question answering) is external feedback.
-- **Needs repeated trials** on the same or a similar task.
+- **When it helps:** repeated trials on the same or a similar task, a usable failure signal, and a model strong enough to diagnose its own mistakes. It is lightweight (no fine-tuning) and improves within a few trials; plain retrying without a reflection does not.
+- **Limitations** (Shinn et al.): it depends on the LLM diagnosing its own mistakes, so a wrong reflection or a wrong self-evaluation (self-written tests that pass wrong code) misleads later trials; the memory must fit in the context window, so only the last few reflections (one to three) are kept; weak models gain nothing; it can get stuck in a local minimum on tasks that need creative exploration; there is no formal guarantee of success.
 - **Example:** an agent tries to take a pan from stoveburner 1, "nothing happens", the reflection notes the pan was not there, and the next trial takes it from stoveburner 2.
 
 ## Connections

@@ -16,7 +16,7 @@ status: complete
 ## Intuition
 
 > [!intuition] Real software work, checked by tests
-> Each task is a real bug report or feature request in a real project, so the model has to find the relevant code in a large repository and change it correctly. Outside the course material: a patch counts as resolving the issue when the tests written for the real fix pass and the existing tests still pass, so success is checked automatically and no LLM judge is needed. Humans select the issues and create and validate the dataset.
+> Each task is a real GitHub issue in a real project, so the model has to find the relevant code in a large repository and change it correctly. A patch counts as resolving the issue when it passes the repository's tests, so success is checked automatically and no LLM judge is needed. (Outside the course material: the tests are those written for the real fix, plus the existing tests, which must still pass.) Humans select the issues and create and validate the dataset.
 
 ## Key Properties / Variants
 

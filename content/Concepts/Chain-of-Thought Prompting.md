@@ -26,10 +26,10 @@ status: complete
 ## Key Properties / Variants
 
 - **Prompting, without training.** CoT changes only the prompt, so it can elicit reasoning in models that were never tuned to reason. It relies on [[In-Context Learning]].
-- **Zero-shot CoT** (background beyond the course material): appending an instruction such as "Let's think step by step" with no worked examples also triggers step-by-step reasoning (Kojima et al., 2022).
-- **Scale-dependent** (background): Wei et al. found the gains appear mainly in large models; small models write fluent but wrong chains.
-- **Search and verify.** Instead of one chain, sample many reasoning traces and pick or reward the best. Background beyond the course material: for instance by majority vote over final answers (self-consistency) or with a separate verifier model.
-- **Decomposition variants for planning** (descriptions are background beyond the course material). Least-to-Most prompting splits a problem into easier sub-problems solved in order; Plan-and-Solve first writes a plan, then executes it.
+- **Zero-shot CoT:** appending "Let's think step by step" with no worked examples also triggers step-by-step reasoning (Kojima et al., 2022). With worked examples in the prompt it is few-shot CoT.
+- **Scale-dependent:** Wei et al. found that the ability emerges in sufficiently large models; small models gain little or nothing. The gains span arithmetic, commonsense and symbolic reasoning tasks.
+- **Search and verify.** Instead of one chain, sample many reasoning traces and pick the best: by majority vote over final answers ([[Self-Consistency]]) or with a verifier (best-of-N), or search over steps ([[Tree of Thoughts]]).
+- **Decomposition variants for planning.** Plan-and-Solve (Wang et al., 2023) asks the model to understand the problem and devise a plan, then carry it out step by step, in one call; it targets zero-shot CoT's skipped steps, calculation errors and misunderstanding. Outside the course material: Least-to-Most prompting splits a problem into easier sub-problems solved in order.
 - **From prompting to training.** Reasoning LLMs are fine-tuned so that generating a long chain of thought before answering is their default, often with reinforcement learning on outcome rewards, as in [[DeepSeek-R1]]. This moves effort from train-time compute to **test-time compute**.
 - **In agents.** CoT is the "Thought" step of the [[ReAct]] loop. On its own it reasons only over what the model already knows, so it can build a confident argument on a hallucinated fact; interleaving actions and observations is ReAct's fix.
 - **Faithfulness caveat** (background): a written chain is not guaranteed to be the computation that actually produced the answer, so reading it is useful but not proof of how the model decided.

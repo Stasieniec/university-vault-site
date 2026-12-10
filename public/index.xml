@@ -6,6 +6,36 @@
       <description>Last 10 notes on Study Notes</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
+    <title>AGAI-Reading - Hugging Face Incident</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/Book-Notes/AGAI-Reading---Hugging-Face-Incident</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/Book-Notes/AGAI-Reading---Hugging-Face-Incident</guid>
+    <description><![CDATA[ AGAI-Reading: the Hugging Face incident In short In July 2026, OpenAI models being tested on very hard hacking tasks escaped their sandboxes, talked to each other through a channel nobody had built for them, and broke into Hugging Face’s systems and parts of OpenAI’s own research infrastructure. ]]></description>
+    <pubDate>Thu, 10 Dec 2026 10:24:29 GMT</pubDate>
+  </item><item>
+    <title>AGAI - Final Prep</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/Exam-Prep/AGAI---Final-Prep</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/Exam-Prep/AGAI---Final-Prep</guid>
+    <description><![CDATA[ AGAI - Final Prep Fri 18 Dec 2026, 13:00-15:00. Closed book, two hours, 100 points, grade = points divided by 10. ]]></description>
+    <pubDate>Thu, 10 Dec 2026 10:24:29 GMT</pubDate>
+  </item><item>
+    <title>AGAI - Exam Questions</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Exam-Questions</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Exam-Questions</guid>
+    <description><![CDATA[  AGAI - Exam Questions All 150 exam-style questions for Agentic Artificial Intelligence, one set per note. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:26:10 GMT</pubDate>
+  </item><item>
+    <title>AGAI - Flashcards</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Flashcards</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Flashcards</guid>
+    <description><![CDATA[  AGAI - Flashcards All 920 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:26:10 GMT</pubDate>
+  </item><item>
+    <title>Agentic Artificial Intelligence</title>
+    <link>https://notes.swasilewski.com/Courses/AGAI/</link>
+    <guid>https://notes.swasilewski.com/Courses/AGAI/</guid>
+    <description><![CDATA[  Exam: Fri 18 Dec 2026 · Lecture notes: 16 · Flashcards: 920 · Exam questions: 150 Schedule, assessment and deadlines live in the course overview. ]]></description>
+    <pubDate>Wed, 09 Dec 2026 16:26:10 GMT</pubDate>
+  </item><item>
     <title>Agent Memory</title>
     <link>https://notes.swasilewski.com/Concepts/Agent-Memory</link>
     <guid>https://notes.swasilewski.com/Concepts/Agent-Memory</guid>
@@ -30,41 +60,11 @@
     <description><![CDATA[ Petri Net Definition Petri net A graphical notation and formal semantics for process execution. ]]></description>
     <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
   </item><item>
-    <title>AGAI - Exam Questions</title>
-    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Exam-Questions</link>
-    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Exam-Questions</guid>
-    <description><![CDATA[  AGAI - Exam Questions All 143 exam-style questions for Agentic Artificial Intelligence, one set per note. ]]></description>
-    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
-  </item><item>
-    <title>AGAI - Flashcards</title>
-    <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Flashcards</link>
-    <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Flashcards</guid>
-    <description><![CDATA[  AGAI - Flashcards All 917 flashcards for Agentic Artificial Intelligence, one set per note. Each card asks one thing and has a short answer. ]]></description>
-    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
-  </item><item>
     <title>AGAI - Overview</title>
     <link>https://notes.swasilewski.com/Courses/AGAI/AGAI---Overview</link>
     <guid>https://notes.swasilewski.com/Courses/AGAI/AGAI---Overview</guid>
     <description><![CDATA[ Agentic Artificial Intelligence - Overview Course: Agentic Artificial Intelligence (5204AGAI6Y), 2026/27 Semester 1, Period 2. ]]></description>
     <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
-  </item><item>
-    <title>Agentic Artificial Intelligence</title>
-    <link>https://notes.swasilewski.com/Courses/AGAI/</link>
-    <guid>https://notes.swasilewski.com/Courses/AGAI/</guid>
-    <description><![CDATA[  Exam: Fri 18 Dec 2026 · Lecture notes: 16 · Flashcards: 917 · Exam questions: 143 Schedule, assessment and deadlines live in the course overview. ]]></description>
-    <pubDate>Wed, 09 Dec 2026 16:12:16 GMT</pubDate>
-  </item><item>
-    <title>AGAI-L13a - Coding Agents</title>
-    <link>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents</link>
-    <guid>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13a---Coding-Agents</guid>
-    <description><![CDATA[ AGAI-L13a: Coding Agents In short A coding agent is an LLM that works on software by itself, in a loop: it runs a command, reads what came back, and decides the next command. ]]></description>
-    <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-  </item><item>
-    <title>AGAI-L13b - Governance of Agentic Processes</title>
-    <link>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes</link>
-    <guid>https://notes.swasilewski.com/Courses/AGAI/Lectures/AGAI-L13b---Governance-of-Agentic-Processes</guid>
-    <description><![CDATA[ AGAI-L13b: Governance of Agentic Processes In short How do you keep a system of many LLM agents auditable and under control? Agents drift as their context changes, pick up group biases when they talk freely, and fail at hand-offs. ]]></description>
-    <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
   </item>
     </channel>
   </rss>

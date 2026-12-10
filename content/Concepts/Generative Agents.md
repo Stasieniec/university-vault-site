@@ -11,7 +11,9 @@ status: complete
 ## Definition
 
 > [!definition] Generative agents (Park et al., 2023)
-> LLM agents built to produce **believable human behaviour** in a simulated town (25 agents who sleep, work, talk, remember, plan, form relationships and pass on information; the paper calls the town Smallville).
+> LLM agents built to produce **believable human behaviour** in a simulated town (25 agents who sleep, work, talk, remember, plan, form relationships and pass on information, in **Smallville**, a sandbox town inspired by The Sims).
+
+Everything is natural language: each agent starts from a one-paragraph identity description, and its plans, actions and memories are sentences. Nothing is trained: the agents are a prompted chat model (gpt-3.5-turbo) with the architecture below, with no reinforcement learning, reward or fine-tuning.
 
 The architecture, as summarised in the Agentic AI course:
 
@@ -38,9 +40,10 @@ $$\text{score}(m \mid q) = \text{recency}(m) + \text{importance}(m) + \text{rele
 
 - **Memory stream:** a log of observations, including object states ("desk is idle"), actions, plans, dialogue and reflections. Summarising it is not enough: there is too much, and it is too diverse.
 - **Reflection:** retrieve the 100 most recent memories, have the LLM ask 3 questions about them, retrieve memories per question, generate high-level insights, store them back in the stream, where they can be reflected upon again (a tree of abstraction).
-- **Planning:** a rough day plan, recursively decomposed into shorter steps; at each step the agent decides whether to react to an observation and replan.
+- **Planning:** top-down: a rough day plan, recursively decomposed into shorter actions and stored in the memory stream; at each step the agent decides whether to react to an observation and replan.
 - **Dialogue:** each utterance is an LLM call with the speaker's status, observation, retrieved context and the dialogue so far; what is said goes into memory (a state transition).
-- **Emergence:** nudging one agent to run for mayor and one to plan a Valentine's Day party led to information diffusion, new relationships and coordinated attendance, none of it scripted.
+- **Emergence:** nudging one agent to run for mayor and one to plan a Valentine's Day party led to information diffusion (the party news spread from agent to agent), new relationships and coordinated attendance, none of it scripted.
+- **Evaluation:** agents were interviewed and human evaluators ranked the believability of their answers. The full architecture was most believable (above human crowdworkers writing in the agents' role); removing reflection, then planning, then observation made agents less believable each time. Typical errors: failed retrieval, embellishment, overly formal speech and overly cooperative agents.
 - **Validation:** by human judgment and known phenomena (see [[Simulation Validation]]).
 
 ## Connections

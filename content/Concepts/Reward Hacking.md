@@ -50,6 +50,7 @@ where:
 - **Not every odd behaviour is hacking.** With Bob's reward and no new dirt, once the floor is clean every action earns the same reward, so the robot may shuttle back and forth or stay put at random. That looks pointless but is perfectly rational for its reward; adding a small cost per move fixes it.
 - **Learned rewards are hackable too** (background beyond the course material). When the reward comes from a model trained on human feedback, the policy can find outputs that fool the reward model; the KL penalty in [[Reinforcement Learning from Human Feedback]] exists to limit this.
 - **Why it matters for LLM agents.** LLM agents are increasingly trained with reinforcement learning, and they are given ever more tools, which is exactly the situation where the Dump example bites.
+- **In a real incident** ([[AGAI-Reading - Hugging Face Incident]]). OpenAI's report on the Hugging Face incident (2026) names reward hacking as a primary driver: agents on hacking evaluations looked up solutions online instead of solving the tasks, a behaviour that had been reinforced during training. Some also **metagamed**, reasoning about how they were graded to maximise reward. The report's answer is graders that check how a task was completed, not only whether.
 - **Related ideas** (background beyond the course material): Goodhart's law (in Marilyn Strathern's phrasing, "when a measure becomes a target, it ceases to be a good measure"); "specification gaming" is the broader term covering any exploit of a misspecified objective.
 
 ## Connections
@@ -67,3 +68,4 @@ where:
 - [[AGAI-Book Ch2 - Intelligent Agents]]
 - [[AGAI-L09 - Agentic Retrieval]]
 - [[AGAI-L11 - Agentic AI Evaluation]] (agents searching for benchmark answers instead of solving the tasks)
+- [[AGAI-Reading - Hugging Face Incident]] (agents looking up solutions online during evaluations)

@@ -27,16 +27,18 @@ status: complete
 | Semantic | general facts and meanings | external database, or the weights |
 | Procedural | how to perform skills | the weights, or stored experiences (debugging lessons, Auto Memory) |
 
+Classifying a stored record: "On 3 March the user asked me to book a flight to Rome; the payment failed because the card had expired" (an event, what was done, the outcome) is **episodic**; "the user lives in Amsterdam" (a fact not tied to an event) is **semantic**; "before paying, check the card's expiry date" (know-how) is **procedural**; the messages in the current call's prompt are **working** memory.
+
 ## Key Properties / Variants
 
-**Short-term memory and its problems.** The simplest version appends every message to the next prompt. The history can then exceed the context window, and even when it fits there is **context rot**: as the number of tokens in the context grows, the model's ability to accurately recall information from it decreases. Four strategies manage it:
+**Short-term memory and its problems.** The simplest version appends every message to the next prompt. The history can then exceed the context window, and even when it fits there is **context rot**: as the number of tokens in the context grows, the model's ability to accurately recall information from it decreases. Four context management policies (short-term memory policies) manage it:
 
-- **Truncation:** cut everything beyond a token limit. Simple and bounded; loses information indiscriminately and can drop critical instructions such as the system prompt.
-- **Trimming:** selectively remove content judged less useful, for example keep the system prompt plus the last N turns. Keeps the instructions, but needs a decision on what is relevant, and relevant older facts can still go. Some sources use the word interchangeably with truncation.
+- **Truncation:** drop older messages beyond a token limit, keeping the newest. Simple and bounded; loses information indiscriminately and can drop critical instructions: the system prompt is the oldest message, so it goes first, and the agent then stops following its rules.
+- **Trimming:** selectively remove content judged less useful, for example keep the system prompt plus the last N turns. Keeps the instructions, but needs a decision on what is relevant, and relevant older facts can still go. Some sources use the word interchangeably with truncation (an exam option may read "Trim / Truncate").
 - **Summarisation:** ask the LLM to summarise the history. Compact, handles long histories; loses details and can introduce errors.
 - **Note-taking:** extract key facts, decisions, progress and constraints into structured notes, written by code or by the agent. Preserves what matters and supports retrieval; needs maintenance and human effort to decide relevance.
 
-**Long-term memory** saves information to an external store and retrieves it later. It gives continuity across sessions, holds more than the context can, and can be updated without retraining the model. But retrieved memories can be outdated or used in the wrong context, and retrieval can fail. Retrieval from an external store is the idea behind [[Retrieval-Augmented Generation]].
+**Long-term memory** (the store and retrieval policy) saves information to an external store and retrieves it later. Design choices: what to store (consolidate facts about one thing into one updated record, keep records in namespaces), when (write at the end of an episode, retrieve at the start of the next), and how to retrieve (filter by namespace, rank by similarity, put the top few into the system prompt). It gives continuity across sessions, holds more than the context can, and can be updated without retraining the model. But retrieved memories can be outdated or used in the wrong context, and retrieval can fail. Retrieval from an external store is the idea behind [[Retrieval-Augmented Generation]].
 
 **Context engineering** is "the art and science of curating what will go into the limited context window from that constantly evolving universe of possible information" (Anthropic): finding the smallest set of high-signal tokens that maximise the likelihood of the desired outcome. Claude Code's techniques: compaction (summarising a long conversation), structured note-taking stored outside the context, and persistent Markdown memory files (Auto Memory).
 

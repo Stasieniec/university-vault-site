@@ -17,7 +17,7 @@ status: complete
 
 ## Emergent Behaviors
 
-When trained with only final-answer correctness as reward:
+When trained with only rule-based outcome rewards (final-answer accuracy plus format):
 
 1. **Extended thinking**: Model produces longer reasoning chains
 2. **Self-verification**: "Let me check this calculation..."
@@ -32,8 +32,9 @@ When trained with only final-answer correctness as reward:
 | Component | Choice |
 |-----------|--------|
 | **Base model** | DeepSeek-V3 base (pre-trained) |
-| **Algorithm** | [[GRPO]] |
-| **Reward (reasoning RL)** | Rule-based: accuracy (final answer matches the reference, code passes tests) plus format (reasoning inside `<think>` tags). No learned reward model for reasoning, since large-scale RL tends to exploit one ([[Reward Hacking]]) |
+| **RL formulation** | Policy = the LLM; state = question plus tokens so far; action = next token (a complete answer is an episode); sparse reward at the end |
+| **Algorithm** | [[GRPO]]: each answer judged against others sampled for the same question, no critic |
+| **Reward (reasoning RL)** | Rule-based: accuracy (final answer matches the reference, code passes tests) plus format (reasoning inside `<think>` tags). No neural reward model for reasoning, neither outcome nor process (per-step), since large-scale RL tends to exploit one ([[Reward Hacking]]) and retraining it is costly |
 | **Demonstrations** | None for R1-Zero; R1 adds a small cold-start SFT set and a large rejection-sampled SFT set |
 
 ## Significance

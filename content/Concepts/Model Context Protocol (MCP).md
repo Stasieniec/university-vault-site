@@ -33,9 +33,10 @@ flowchart LR
 
 ## Key Properties / Variants
 
-- **Roles:** the host is the application; a client is a connection to **one** server (a host typically creates one client per server); a server exposes capabilities and executes requests.
+- **Roles:** the host is the application (the agent and its harness: it runs the loop, calls the LLM and decides what to execute); a client is a connection to **one** server (a host typically creates one client per server); a server exposes capabilities and executes requests.
 - **Server capabilities:** **tools**, actions the AI can ask the server to do (`tools/call`); **resources**, information the server provides (`resources/read`); **prompts**, templates that help the AI perform a task (`prompts/get`). Discovery: `tools/list`.
-- **Message format:** JSON-RPC 2.0. Every request has a **method** and **params**; every response a **result** or an **error**.
+- **Message format:** JSON-RPC 2.0. Every request has an **id**, a **method** and **params**; every response carries the same id and a **result** or an **error**. Request families: lifecycle (`initialize`, `ping`), tools (`tools/list`, `tools/call`), resources, prompts, requests from the server to the host (`sampling/createMessage`, `elicitation/create`) and notifications (`notifications/tools/list_changed`).
+- **A session, in order:** the connection opens with `initialize` (agree on protocol version and capabilities; the course's model answer starts at the next step); the client sends `tools/list` and the server answers with each tool's `name`, `description` and `inputSchema`; the host passes these as tool schemas to the LLM, which answers with a tool call; the client sends `tools/call` with the tool's `name` and `arguments`; the server executes it and answers with content such as `[{"type": "text", "text": "Event added"}]`; the host adds the result, linked to the call id, to the messages of the next LLM call. The LLM never talks to the server itself.
 - **A tool is its description:** with a helper such as FastMCP, a decorated Python function becomes a tool; in the course notebooks the server builds its schema from the name, signature and docstring, which are all the model sees, so a precise docstring matters.
 - **Transport** (from the course notebooks): the client can launch the server as a local process and talk to it over standard input and output.
 - **Scope:** MCP connects an agent to its tools ("vertical"); agent-to-agent communication is the job of [[Agent2Agent Protocol (A2A)|A2A]] ("horizontal").
@@ -51,4 +52,6 @@ flowchart LR
 
 ## Appears In
 
+- [[AGAI-L08 - Tools, Memory and Planning]]
 - [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems]]
+- [[AGAI-Lab03 - Reasoning, Memory and Tools]]

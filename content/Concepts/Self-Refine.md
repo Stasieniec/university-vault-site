@@ -11,7 +11,7 @@ status: complete
 ## Definition
 
 > [!definition] Self-refine (Madaan et al., NeurIPS 2023)
-> An inference-time technique in which **the same LLM** improves its own answer in a loop: (1) generate an initial answer; (2) ask the LLM for **feedback** on it; (3) ask the LLM to **improve** the answer using that feedback; (4) repeat steps 2 and 3 until a **stopping condition** is reached. No training, extra model or external reward is used.
+> An inference-time technique in which **the same LLM** improves its own answer in a loop: (1) generate an initial answer; (2) ask the LLM for **feedback** on it; (3) ask the LLM to **improve** the answer using that feedback; (4) repeat steps 2 and 3 until a **stopping condition** is reached. No supervised training data, additional training, reinforcement learning, extra model or external reward is used.
 
 ## Intuition
 
@@ -41,7 +41,9 @@ where $1$ is the initial answer and each round costs one feedback and one refine
 
 ## Key Properties / Variants
 
-- **One model, three roles:** generator, critic and editor are the same LLM with different prompts.
+- **One model, three roles:** generator, feedback provider and refiner are the same LLM with different prompts.
+- **Findings (Madaan et al.):** across diverse tasks, from dialogue responses to maths reasoning, Self-Refine's outputs were preferred over one-step generation by the same model, and even GPT-4 improved at test time.
+- **Several LLM calls per question**, unlike chain-of-thought or plan-and-solve, which need one.
 - **Sequential test-time compute.** Self-refine spends extra inference compute in sequence on one answer, where [[Self-Consistency]] spends it in parallel on many; both are forms of [[Test-Time Compute Scaling]].
 - **Merged variant.** Feedback and refinement can be one call ("check your answer and correct it"), which makes one round 2 calls in total, as in Lab 3 of Agentic AI.
 - **Weakness:** the critic has the same blind spots as the writer, so a model that cannot see its own mistake will approve it. Outside the course material: Huang et al. (ICLR 2024) found that without external feedback, LLMs often fail to correct their own reasoning errors and sometimes turn a correct answer into a wrong one.

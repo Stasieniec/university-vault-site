@@ -53,6 +53,13 @@ Making a tool usable takes five steps:
 4. Second request to the model with the tool output (and all prior messages).
 5. Final response from the model, or more tool calls.
 
+**The native tool-calling loop**, in more detail:
+- The application executes its own functions; the model provider only returns the call.
+- `tool_calls` is a list: one response can request several calls, each with its own `id`.
+- Each result goes back as a message with role `tool` and the `tool_call_id` of the call it answers, after the assistant message holding the calls; never as a new system prompt.
+- The tool schemas are sent with every request, because the model keeps nothing between requests.
+- The loop ends when the model answers without a tool call (the final answer), or when a step limit is reached.
+
 **Prompt-based against native calling.** With tools described in the prompt, the model writes free text that may contain no valid JSON, a non-existent tool or a missing argument; the application must find, parse and validate the call. Native calling moves the format into the API, so the call comes back structured. Either way, a good harness returns errors to the model as the tool result so it can correct itself.
 
 **Good tool documentation** has a descriptive name, says what the tool does and does not do, describes each argument with valid values, states what it returns including the failure case, and returns informative errors.

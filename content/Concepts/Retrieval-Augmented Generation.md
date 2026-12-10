@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [RAG, Retrieval-Augmented Generation]
-course: [IR]
+course: [IR, AGAI]
 tags: [neural-ir]
 status: complete
 ---
@@ -21,10 +21,16 @@ status: complete
 
 ## Why Use RAG?
 
-- **Factuality**: Reduces "hallucinations" by forcing the model to cite sources.
+- **Factuality**: Can reduce hallucinations by grounding the answer in retrieved text, which the answer can cite (attribution).
 - **Freshness**: You don't need to retrain the model to update its knowledge; you just update the documents in the retriever's index.
 - **Transparency**: Users can see the source documents used to generate the answer.
 - **Privacy**: Allows LLMs to answer questions about private data without that data ever being part of the model's training set.
+
+## Limits
+
+- **No guarantee of correctness:** the retriever can miss the right passage, and the generator can ignore or misread what it gets (passages in the middle of a long context are used poorly; similar but non-answering passages, distractors, hurt).
+- **Extra machinery:** a retriever and a datastore are needed; the model does not search its own weights.
+- **Single-step retrieval fails on multi-hop questions:** one query on the whole question rarely returns all the facts needed (see [[Agentic Search]]).
 
 ## Connections
 

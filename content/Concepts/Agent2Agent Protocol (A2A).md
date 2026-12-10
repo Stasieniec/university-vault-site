@@ -34,7 +34,7 @@ sequenceDiagram
 
 ## Key Properties / Variants
 
-- **Agent Card:** a machine-readable JSON document describing an agent, its capabilities, its communication endpoint and its security requirements, served at a well-known URL (`/.well-known/agent-card.json`; older versions of A2A use `/.well-known/agent.json`).
+- **Agent Card:** a machine-readable JSON document describing an agent, its capabilities, its communication endpoint and its security requirements, served at a well-known URL (`/.well-known/agent-card.json`; older versions of A2A use `/.well-known/agent.json`). Reading the card is how a client finds out what a remote agent can do: it cannot see the agent's code or prompt, and `tools/list` is MCP's discovery method, not A2A's.
 - **Skills:** the specific capabilities an agent offers to other agents (id, name, description, tags, examples, input and output modes).
 - **Task:** a unit of work requested from an agent, with task states that include *submitted, working, input-required, completed, failed, canceled, rejected*. **Input-required** lets the remote agent ask a question that the client answers inside the same task (Lab 4); **rejected** means it declined the task (A2A specification).
 - **Artifact:** a structured output produced while performing a task (a document, a file, results).

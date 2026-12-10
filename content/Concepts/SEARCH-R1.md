@@ -18,6 +18,8 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 - Search engine retrieves documents at each query
 - Retrieved content is inserted into the generation
 - Only final answer correctness provides reward
+- Trains on question-answer pairs only: no demonstrated search trajectories
+- The retriever (E5 over a Wikipedia dump in the paper) stays fixed; only the language model's policy is trained
 
 ## Trajectory Format
 
@@ -61,7 +63,7 @@ Extends [[DeepSeek-R1]]'s pure RL approach to retrieval-augmented generation:
 | **Algorithm** | [[PPO]] over [[GRPO]] | GRPO converges faster but its reward collapses in long runs; PPO is stable with comparable final reward (Kanoulas' hypothesis: PPO's value model sees the retrieved evidence) |
 | **Starting model** | Base | Base came out ahead on the 7B test results and often writes better queries; instruct starts faster, but RL closes the gap in training reward |
 | **Documents per search** | 3 | Balance coverage vs noise |
-| **Reward** | Outcome only (exact match) | Sparse but clean signal; a follow-up study (Jin et al., 2025) finds an added format reward helps and intermediate retrieval rewards hurt |
+| **Reward** | Rule-based outcome reward: exact match of the final answer, 1 or 0 | No process reward per query or passage, no human ratings, no neural reward model (avoided, following DeepSeek-R1), no format reward (the model kept to the tags anyway); a follow-up study (Jin et al., 2025) finds an added format reward helps and intermediate retrieval rewards hurt |
 | **Loss masking** | Mask retrieved content | Training stability; the largest single gain in the ablations (about 9 points of average exact match, 7B base, PPO) |
 
 ## Comparison with Static RAG

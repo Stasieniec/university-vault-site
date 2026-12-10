@@ -19,11 +19,11 @@ status: complete
 # AGAI-L10: ReAct, Reflexion, MCP and Multi-Agent Systems
 
 > [!abstract] In short
-> How does an LLM agent decide which tools to use, in what order, and how does it do better after failing? [[ReAct]] interleaves reasoning with tool calls, so each thought is grounded in what the last tool returned. [[Reflexion]] turns a failed attempt into a lesson written in words and kept in memory, so the next attempt improves with the model's weights unchanged. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] standardises how an agent reaches its tools.
+> How does an LLM agent decide which tools to use, in what order, and how does it do better after failing? [[ReAct]] interleaves reasoning with tool calls, so each thought is grounded in what the last tool returned and a surprising observation changes the next step. [[Reflexion]] turns a failed attempt into a lesson in words, kept in memory for the next attempt, with the weights unchanged. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] standardises how an agent reaches its tools.
 >
-> With many agents, orchestration trades control against flexibility, and the [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] standardises how agents from different organisations talk. Everything around the model is the [[Agent Harness|harness]], including a gate that checks every tool call.
+> Several agents can specialise, work in parallel and check each other, yet often gain little over one: Cemri et al.'s taxonomy, MAST, classifies why. CAMEL and MetaGPT organise agents by roles; the [[Agent2Agent Protocol (A2A)|Agent2Agent protocol (A2A)]] lets agents of different organisations talk. Everything around the model is the [[Agent Harness|harness]].
 >
-> Likely final questions: components and limitations of ReAct and Reflexion, MCP roles and capabilities, orchestration trade-offs, A2A concepts, MCP against A2A, the harness and the gate.
+> Mock final: Q12 to Q14 (agent loops) and Q17 to Q19 (multi-agent systems).
 
 ## Planning: which tools, in what order
 
@@ -42,17 +42,26 @@ Take the request *book a hotel in Paris within €20 per night.* There are three
 > **Reason:** the request may still work if a hostel is acceptable. I should clarify first.
 > **Action:** ask whether a hostel or a place outside central Paris is fine, and ask for the dates.
 
-Only the third version checks its reasoning against real information before acting on it.
+Only the third version checks its reasoning against real information before acting on it. A plan written up front assumes facts nobody has yet: whether any hotel fits €20 is known only after searching.
 
 ## ReAct: reasoning and acting interleaved
 
-[[ReAct]] (Yao et al.) makes the model alternate **Thought**, **Action** and **Observation** until it finishes. A multi-hop question (one whose answer needs facts from several documents) shows why both halves are needed: *Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?*
+[[ReAct]] (Yao et al.) makes the model alternate **Thought**, **Action** and **Observation** until it finishes.
+
+> [!definition] ReAct's three steps
+> - **Thought:** reasoning that is written down but not executed (a short chain-of-thought for the next step). It changes only the context.
+> - **Action:** a tool call, which is executed and returns an observation.
+> - **Observation:** the tool's result, added to the context so the next thought can use it.
+>
+> ReAct is a **prompting technique**: a frozen model, prompted with a few example traces, produces both thoughts and actions. No fine-tuning is needed.
+
+A multi-hop question (one whose answer needs facts from several documents) shows why both halves are needed: *Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?*
 
 **Standard prompting** answers directly, with a wrong year.
 
-**Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]], "Let's think step by step") generates useful information by reasoning over its current context. It correctly recalls the author, Carlo Rovelli, then gives a wrong year: the fact was not in its context, so it made one up.
+**Reason only** ([[Chain-of-Thought Prompting|chain-of-thought]], "Let's think step by step") generates useful information by reasoning over its current context. Its reasoning is **not grounded in external observations**. It correctly recalls the author, Carlo Rovelli, then gives a wrong year: the fact was not in its context, so it made one up. Yao et al. name the two consequences: **fact hallucination**, and **error propagation** (one wrong step carries through the rest of the chain to the answer).
 
-**Act only** calls two Wikipedia tools: **Search[entity]** returns the opening of that entity's page, and **Lookup[keyword]** returns the next sentence containing the keyword in the page already open. It finds the author, then looks him up inside the book's page instead of opening his own page, and answers wrongly. Without thoughts it had no plan for what to fetch next.
+**Act only** calls Wikipedia tools (Search[entity] opens a page, Lookup[keyword] finds a sentence in it). It finds the author, then looks him up inside the book's page instead of opening his own, and answers wrongly. Without thoughts it had no plan for what to fetch next.
 
 > [!example] ReAct on the multi-hop question, which it gets right
 > **Thought 1:** Search the book, find its author, then find since when he has worked in France.
@@ -66,58 +75,48 @@ Only the third version checks its reasoning against real information before acti
 
 So the two halves do different jobs. The **thoughts** decompose the question and track what is still missing, which tells the agent what to fetch next. The **observations** replace guessed facts with retrieved ones.
 
+**Re-planning.** ReAct writes no full plan before the first action; each thought plans only from what is known so far. When an observation contradicts what the agent expected (no hotel under €20, a search that finds nothing, a locked door in [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems|Lab 4]]), the next thought takes it into account and changes the plan. An open-loop plan receives the same evidence, but nothing reads it.
+
+### Open-loop plan or ReAct
+
+| | Open-loop plan | ReAct |
+|---|---|---|
+| Plan | whole plan, before acting | next step only |
+| LLM calls | one | one per step |
+| Tokens | fewer | more: context grows |
+| Reads observations | no | yes |
+| Fixes a wrong step | no | yes, re-plans |
+
+So ReAct uses **more** tokens and calls: the model is called at every step, with the growing history. It has failure modes of its own: it can loop, repeating earlier thoughts and actions; a search that returns nothing useful can derail it; and it needs a stop condition and a step budget. (In Yao et al.'s error analysis, hallucination was chain-of-thought's main failure and caused none of ReAct's.) An open-loop plan is enough when the world is known and predictable, so every argument of every call is known before acting.
+
 ### How ReAct was built at first, and today
 
-The original paper used **few-shot prompting** ([[In-Context Learning|in-context learning]] from worked examples): an instruction to interleave Thought, Action and Observation steps, a description of the actions (Search, Lookup and **Finish[answer]**), and example traces. Two lessons:
+The original paper used **few-shot prompting** ([[In-Context Learning|in-context learning]] from worked examples): an instruction to interleave Thought, Action and Observation, a description of the actions (Search, Lookup and **Finish[answer]**), and example traces. The prompt **needs clarity about the description and inputs of each tool**, since the model knows a tool only from that text. The surrounding code runs the loop by hand:
 
-- The prompt **needs clarity about the description and inputs of each tool**, since the model knows a tool only from that text.
-- The surrounding code does the plumbing by hand: it **parses the model's output, checks for the Action keyword**, runs the tool (a **Python wrapper around the Wikipedia API**) and pastes the result back as the next Observation. The loop ends when the model writes Finish.
-
-```pseudo
-ReAct loop with text actions (original version)
-───────────────────────────────────────────────
-Input: question q, few-shot prompt P,
-       tools {Search, Lookup}
-context ← P + q
-Loop:
-  text ← LLM(context)   // "Thought ... Action: Search[x]"
-  action, arg ← parse(text)  // find the Action keyword
-  If action = Finish: return arg
-  obs ← run_tool(action, arg)  // Wikipedia wrapper
-  context ← context + text + "Observation: " + obs
-```
+1. Call the model on the prompt plus the history so far. It writes a Thought and an Action, such as `Search[Carlo Rovelli]`.
+2. **Parse the output and check for the Action keyword.**
+3. If the action is `Finish[answer]`, stop and return the answer.
+4. Otherwise run the tool (a **Python wrapper around the Wikipedia API**), append its result as the next Observation, and go back to step 1.
 
 ReAct is now the fundamental pattern in how frontier models use tools, with implementations beyond prompting:
 
 - **[[Toolformer]]**: training models directly on multi-step tool interactions;
-- **native [[Tool Calling|tool calling]]** (Lab 3): the model API takes tool descriptions and returns structured tool calls, so no hand parsing;
-- **SFT and RL** ([[Supervised Fine-Tuning (SFT)|supervised fine-tuning]] and reinforcement learning) to improve reasoning and ReAct, as in [[DeepSeek-R1]] (a reasoning model trained with RL) and [[GRPO]] (the RL algorithm used for it);
+- **native [[Tool Calling|tool calling]]** (Lab 3): the model API returns structured tool calls, so no hand parsing;
+- **SFT and RL** ([[Supervised Fine-Tuning (SFT)|supervised fine-tuning]] and reinforcement learning) to improve reasoning and ReAct, as in [[DeepSeek-R1]] and [[GRPO]];
 - **surrounding software**: the harness (see below).
 
 ## Reflexion: learning from failed attempts
 
-ReAct has a limitation: it **cannot learn from its errors**. If the agent exhausts its attempts and fails, nothing from the failure carries over, so when it meets the same problem again it can make the same mistakes.
+ReAct **cannot learn from its errors**: if the agent exhausts its attempts and fails, nothing carries over, so on the same problem it can make the same mistakes again.
 
-[[Reflexion]] (Shinn et al., "language agents with verbal reinforcement learning") is a framework to improve agents through **linguistic feedback**. Its idea: use memory. Keep experiences in an **episodic memory buffer** (a store of lessons from earlier attempts) and read them before the next attempt.
+[[Reflexion]] (Shinn et al., "language agents with verbal reinforcement learning") improves agents through **linguistic feedback**: it keeps experiences in an **episodic memory buffer** (a store of lessons from earlier attempts) and reads them before the next attempt.
 
 > [!definition] Reflexion's three modules
 > - **Actor:** produces actions and trajectories, using ReAct or another reasoning strategy.
 > - **Evaluator:** evaluates the outcome (exact match, heuristics or a human, or an LLM).
 > - **Self-reflection:** converts the feedback into natural-language lessons, and stores those lessons in episodic memory.
 
-There are two memories. The current **trajectory** (the actions and observations of this attempt) is **short-term memory**. The stored reflections are the **experience**, the **long-term memory**, which the actor reads at the start of each new trial. Feedback is **internal** when the evaluator produces it, **external** when it comes from the environment (an observation or a reward).
-
-```mermaid
-flowchart LR
-  AC[Actor] -->|action| ENV[Environment]
-  ENV -->|obs / reward| TR[Trajectory: short-term]
-  TR --> EV[Evaluator]
-  EV -->|internal feedback| SR[Self-reflection]
-  ENV -.->|external feedback| SR
-  SR -->|lesson in words| EXP[Experience: long-term]
-  EXP --> AC
-  TR --> AC
-```
+There are two memories. The current **trajectory** (the actions and observations of this attempt) is **short-term memory**. The stored reflections, the **experience**, are **long-term memory**, read at the start of each trial. Feedback is **internal** when the evaluator produces it, **external** when it comes from the environment (an observation or a reward).
 
 ### How the loop runs and when it stops
 
@@ -125,76 +124,41 @@ flowchart LR
 2. **Every next trial.** The actor tries again with the lessons in its context. The evaluator judges the new trajectory, and the self-reflection module appends a new lesson to memory.
 3. **Stop** when the evaluator passes the trajectory, or when the maximum number of trials is reached.
 
-In the notation of Shinn et al.'s algorithm ($M_e$ is the evaluator, $M_{sr}$ the self-reflection model, $\tau_t$ the trajectory and $sr_t$ the reflection of trial $t$; $\pi_\theta$ is the actor's policy, explained just below):
+Shinn et al. write the actor's policy (its way of choosing actions) as $\pi_\theta$ with "parameters" $\theta = \{M_a, \text{mem}\}$: the actor language model $M_a$, whose weights never change, and the memory of reflections, which grows after every trial. So learning happens by rewriting the text the actor reads: **verbal reinforcement learning**. Like RL, the agent improves from feedback over repeated trials, but the update is a sentence added to memory instead of a gradient step on weights.
 
-```pseudo
-Reflexion: reinforcement via self-reflection
-────────────────────────────────────────────
-Init actor M_a, evaluator M_e, self-reflection M_sr
-Init policy π_θ with θ = {M_a, mem}
-τ_0 ← trajectory from π_θ;  evaluate τ_0 with M_e
-sr_0 ← reflection from M_sr;  mem ← [sr_0]
-t ← 1
-While M_e fails the last τ and t < max trials:
-  τ_t ← [a_0, o_0, ..., a_i, o_i] from π_θ
-  evaluate τ_t with M_e
-  sr_t ← reflection from M_sr
-  append sr_t to mem        // the lesson is kept
-  t ← t + 1
-```
-
-The policy $\pi_\theta$ (the actor's way of choosing actions) has "parameters" $\theta = \{M_a, \text{mem}\}$:
-
-- $M_a$: the actor language model, whose weights never change;
-- $\text{mem}$: the list of reflections, which grows after every trial.
-
-So learning happens by rewriting the text the actor reads. This is why it is called **verbal reinforcement learning**: like RL, the agent improves from feedback over repeated trials, but the update is a sentence added to memory instead of a gradient step on weights.
-
-Reflexion was tested on decision-making, programming and reasoning tasks, each with a different evaluator:
+Shinn et al. tested it on three kinds of task, each with a different evaluator:
 
 > [!example] One failure, three kinds of evaluator
-> - **Decision-making** (a text household: "clean some pan and put it in countertop"): `take pan1 from stoveburner1` returns "Nothing happens." A heuristic flags it (internal). Reflection: *the pan was not in stoveburner 1.* The next trial looks in stoveburner 2 and succeeds.
-> - **Programming** (can two strings of parentheses be joined into a balanced string?): the agent's **own unit tests** fail (internal). Reflection: *it only checks that the counts of "(" and ")" are equal*, but order matters too.
-> - **Reasoning** (what profession do two given writers have in common?): the agent answers "novelist, screenwriter" and the environment gives a **binary reward** of 0 (external). Reflection: *I incorrectly assumed that they both had the same multiple professions.* Next answer: "novelist".
+> - **Household task:** `take pan1 from stoveburner1` returns "Nothing happens." A heuristic flags it (internal). Reflection: *the pan was not in stoveburner 1.* The next trial looks in stoveburner 2.
+> - **Programming:** the agent's **own unit tests** fail (internal). Reflection: *it only checks that the counts of "(" and ")" are equal*, but order matters too.
+> - **Question answering:** the environment gives a **binary reward** of 0 (external). Reflection: *I incorrectly assumed that they both had the same multiple professions.*
 
 In each case the self-reflection turns a bare failure signal into a specific lesson the actor can use.
 
+### When Reflexion helps, and its limits
+
+Reflexion helps when the agent gets **another try** at the same or a similar task, when there is a **failure signal** (an evaluator it can trust), and when the model is **strong enough to say what went wrong**. It is lightweight, since nothing is fine-tuned, and it improves within a **few trials**. Retrying alone is not enough: in Shinn et al.'s experiments, retries without reflections soon stopped improving, and on question answering they never solved a question that had failed the first time.
+
+Its limitations, as Shinn et al. report them:
+
+- **It depends on the LLM diagnosing its own mistakes.** A wrong reflection misleads the next trials, and so does a wrong evaluation: the agent's own unit tests can pass wrong code, and the agent then stops and submits it.
+- **Memory must fit in the context window**, so only the last few reflections are kept (usually one to three).
+- **It needs a strong model**: writing useful self-corrections appeared only in stronger, larger models, and a weaker model gained nothing.
+- **It can get stuck in a local minimum** (a poor solution it cannot escape) on tasks that need diverse, creative exploration, such as searching an online shop.
+- **No formal guarantee** that a reflection leads to success.
+
+Reflexion compared with [[Self-Refine]] ([[AGAI-L07b - Reasoning in LLMs|Lecture 7b]]): Self-Refine critiques and revises one output within a single attempt; Reflexion learns across attempts from a success or failure signal and keeps its lessons in memory.
+
 ## Model Context Protocol: one standard for tools
 
-A home assistant asked to "lower the temperature if nobody is home" needs the lights, door and climate APIs. Before MCP, the application held **custom integration code, one per service**, and every new service or assistant meant another integration.
-
-The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] **standardises how an LLM connects to tools**. It has three roles:
+A home assistant asked to "lower the temperature if nobody is home" needs the lights, door and climate APIs. Before MCP, the application held **custom integration code, one per service**. The [[Model Context Protocol (MCP)|Model Context Protocol (MCP)]] **standardises how an LLM connects to tools**: the service-specific code moves behind a server, and the application speaks one protocol to all servers. The architecture and the full message sequence, from `tools/list` to a result reaching the LLM, are in [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]; in short:
 
 > [!definition] MCP roles
-> - **Host:** the AI application (here the personal assistant). It contains the AI model and one or more MCP clients.
-> - **Client:** lives inside the agent application (the host). A client is a "connection": it sends messages to **one** server. Typically a host creates one client for each server it connects to.
-> - **Server:** exposes capabilities (tools, resources and prompts) to the AI application, and executes the requested operations.
+> - **Host:** the AI application (the agent's harness). It runs the loop, calls the LLM and decides what to execute; it contains the model and one or more clients.
+> - **Client:** a "connection" inside the host that sends messages to **one** server. Typically a host creates one client per server.
+> - **Server:** exposes capabilities (tools, resources and prompts) and executes the requested operations.
 
-```mermaid
-flowchart LR
-  subgraph H["Host: personal assistant"]
-    M[AI model]
-    C[MCP clients]
-  end
-  C <-->|MCP| LS[Lights server]
-  C <-->|MCP| CS[Climate server]
-  LS <-->|API| L[Lights]
-  CS <-->|API| T[Heating]
-```
-
-The service-specific code still exists, but it sits behind each server, while the host speaks one protocol to all of them.
-
-**What a server offers.** It answers specific method names. A client discovers what it has with `tools/list`, and there are three kinds of capability:
-
-- **Tools:** actions the AI can ask the server to do (`tools/call`).
-- **Resources:** information the server provides (`resources/read`).
-- **Prompts:** templates that help the AI perform a task (`prompts/get`).
-
-A server also answers lifecycle requests (`initialize`, `ping`), can send requests to the host (`sampling/createMessage` asks the host's LLM for text, `elicitation/create` asks the user for input), and sends notifications that expect no answer (`notifications/tools/list_changed`). See [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems|Lab 4]].
-
-The model learns about a tool only from its description, which the server builds from the function's name, signature and docstring. So a clear description (for an item tracker, "it can be out of date") is part of the tool.
-
-**Messages** follow **JSON-RPC 2.0** (a standard format for remote procedure calls written in JSON): every **request** has a **method** and **params**; every **response** has a **result** (or an **error**).
+A server answers specific method names: `tools/list` to discover its tools; `tools/call` for **tools** (actions the AI can ask it to do); `resources/read` for **resources** (information it provides); `prompts/get` for **prompts** (templates that help the AI perform a task). **Messages** follow **JSON-RPC 2.0**: every request has a **method** and **params**; every response a **result** (or an **error**).
 
 ## Why many agents
 
@@ -206,19 +170,18 @@ Current applications are multi-agent ([[Multi-Agent System|multi-agent systems]]
 
 ### Capability improvement and orchestration
 
-Capability improvement uses several agents to improve the **efficiency, accuracy and problem-solving ability** of a system, by dividing a complex task among specialised agents. It brings:
+Capability improvement divides a complex task among specialised agents, to improve the system's **efficiency, accuracy and problem-solving ability**. What several agents can do better than one:
 
-- **specialisation**: a specialised agent has a clearer goal;
-- **scalability and modularity**: new functionality means a new agent;
-- **speed**: agents can act in parallel.
+- **Specialisation:** each agent has a focused role, prompt and set of tools, so a clearer goal and a shorter context (less [[AGAI-L08 - Tools, Memory and Planning|context rot]], the drop in quality as a context grows).
+- **Parallelism (speed):** independent subtasks, such as one competitor each in a market study, run at the same time.
+- **Verification and diversity:** agents check, criticise or debate each other's work, which catches errors that one agent would repeat.
+- **Scalability and modularity:** new functionality means a new agent; agents can be built, tested and replaced separately, and run on different models (a cheap model for easy roles).
 
-The agents still have to be **orchestrated** towards a common goal, along three dimensions:
+The agents still have to be **orchestrated** towards a common goal, along three dimensions, each with a price:
 
-- **Topology** (who has authority to assign tasks, make coordination decisions and control execution?): **centralised**, a supervisor or central orchestrator, or **decentralised**, agents make coordination decisions independently.
-- **Flow** (how are tasks scheduled and executed?): **sequential**, tasks in an ordered sequence, or **parallel**, independent tasks run concurrently.
-- **Adaptivity** (how is the execution plan determined?): **static**, workflow and execution paths predefined, or **dynamic**, agents or orchestrators adapt task allocation and execution based on intermediate results.
-
-Each choice has a price (topology is also called *control*, flow *execution*):
+- **Topology** (who assigns tasks and controls execution?): **centralised**, a supervisor or orchestrator, or **decentralised**, agents coordinate independently.
+- **Flow** (how are tasks scheduled?): **sequential** or **parallel**.
+- **Adaptivity** (how is the execution plan determined?): **static**, predefined paths, or **dynamic**, allocation adapted to intermediate results.
 
 | Choice | Advantages | Disadvantages |
 |---|---|---|
@@ -231,44 +194,78 @@ Each choice has a price (topology is also called *control*, flow *execution*):
 
 ### CAMEL and MetaGPT
 
-**CAMEL** is a general-purpose framework, one of the first for collaborating agents. Its agents **role-play** to become specialised entities. Its question: agentic AI still needed a human to steer it, so can agent-agent communication replace human feedback?
+**CAMEL** is a general-purpose framework, one of the first for collaborating agents, whose agents **role-play** to become specialised entities. Its question: can agent-agent communication replace the human feedback that agents still needed?
 
 > [!example] CAMEL's trading bot
 > A human gives an idea ("a trading bot for the stock market") and two roles: the **AI assistant** is a Python programmer, the **AI user** a stock trader. A **task specifier** agent turns the idea into a specific task. Then the AI user gives one instruction at a time, and the AI assistant answers each with a solution. The AI user takes the place of the human who would otherwise keep prompting.
 
-**MetaGPT** also gives agents roles, applied to software development. It **mimics an entire organisational structure**, and its roles and flow follow **SOPs (standardised operating procedures)**, the fixed procedures of a human software team. The Product Manager writes a requirements document, the Architect designs the file structure, classes and data flow, then a Project Manager, Engineer and QA Engineer follow. The human only writes a one-line requirement and checks the result.
+The role-play is kept on track by **inception prompts**: system prompts given once, at the start, which assign each agent its role and the task and set rules for the conversation (never swap roles, one instruction at a time, say when the task is done). After that the two agents prompt each other. The agents are prompted LLMs, so nothing is trained before the role-play, and there is no central orchestrator handing subtasks to workers: two agents talk turn by turn.
 
-Placing them on the dimensions (an application worked here, not given in the course): MetaGPT is **sequential and static**, since the SOP fixes who works after whom; its topology is not settled, since no orchestrator agent appears and the SOP itself fixes the hand-offs. CAMEL's instructions are written turn by turn, adapted to the last answer, so it is closer to **dynamic**.
+**MetaGPT** also gives agents roles, applied to software development. It **mimics an entire organisational structure**, and its roles and flow follow **SOPs (standardised operating procedures)**, the fixed procedures of a human software team. The agents hand over **structured documents** rather than coordinating by free chat: the Product Manager writes a requirements document, the Architect a system design (file structure, classes and data flow), the Project Manager a list of tasks, the Engineer the code, and the QA Engineer tests it. The human only writes a one-line requirement and checks the result.
+
+On the dimensions (this note's reasoning, not given in the course): MetaGPT is **sequential and static**, since the SOP fixes who works after whom.
 
 ### Strategic interactions and social simulation
 
-In **strategic interactions**, agents have **different, perhaps competing objectives**, and interact strategically to pursue them: they **negotiate, cooperate or compete**. More in the next lecture.
+In **strategic interactions**, agents have **different, perhaps competing objectives**, and interact strategically to pursue them: they **negotiate, cooperate or compete** (Assignment 2). **Social simulation** uses many agents to **simulate the behaviour of individuals or groups within a society**, to reproduce or study social phenomena, as in Generative Agents ([[AGAI-L12 - Agentic Societies|Lecture 12]]).
 
-**Social simulation** uses many agents to **simulate the behaviour of individuals or groups within a society**, to reproduce complex social phenomena or help researchers study them. In **Generative Agents**, a small town of LLM agents goes about its day, and gossip and social coordination emerge without being programmed.
+## Why multi-agent systems fail
+
+Multi-agent LLM systems are built to beat a single agent, but their gains on popular benchmarks are often minimal. Cemri et al. (2025) asked why. They annotated execution traces of seven popular frameworks (MetaGPT and ChatDev among them), first by hand and then with an LLM judge checked against the human labels, and built **MAST**, the Multi-Agent System Failure Taxonomy: 14 failure modes in three categories.
+
+**System design issues**: failures that come from design decisions and from poor or ambiguous specifications in the prompts.
+- *Disobey task specification:* an agent ignores the task's constraints or requirements.
+- *Disobey role specification:* an agent ignores its role and behaves like another agent.
+- *Step repetition:* steps that were already done are done again.
+- *Loss of conversation history:* the context is cut and the agent falls back to an earlier state.
+- *Unaware of termination conditions:* no agent recognises when to stop, so the interaction goes on.
+
+**Inter-agent misalignment**: a breakdown in the flow of information between agents while they work.
+- *Conversation reset:* a dialogue restarts and loses its progress.
+- *Fail to ask for clarification:* an agent acts on unclear or incomplete information instead of asking.
+- *Task derailment:* the work drifts away from the objective.
+- *Information withholding:* an agent does not share information that another agent needs.
+- *Ignored other agent's input:* an agent disregards another agent's input or recommendation.
+- *Reasoning-action mismatch:* an agent reasons towards one action and takes another.
+
+**Task verification**: checks that fail to catch errors, or a task that ends too early.
+- *Premature termination:* the task ends before its objectives are met.
+- *No or incomplete verification:* the outcome is not checked, or only partly, so errors pass.
+- *Incorrect verification:* a check is done, but does not catch the errors.
+
+The authors find that better prompts and clearer role specifications help, but only partly. Many failures need structural changes to the system: the formats of what agents hand over, protocols and checks.
+
+### When a failure cancels an advantage
+
+Each advantage depends on something that one of these failures breaks:
+
+| Advantage | Failure that cancels it |
+|---|---|
+| Specialisation | disobey role specification: an agent does another's work |
+| Specialisation | information withholding: the specialist's findings never reach the writer |
+| Parallelism | step repetition: nobody owns a subtask, so agents repeat the same searches |
+| Parallelism | ignored other agent's input: conflicting results are never reconciled |
+| Verification | no, incomplete or incorrect verification: the checker lets errors through |
+| Verification | ignored other agent's input: the critic's objection is ignored |
+| Modularity | fail to ask for clarification: a separately built agent acts on an unclear hand-off |
+
+The first four rows follow the course's model answer; the last three are this note's own reasoning.
 
 ## Agent2Agent: a standard for talking to other agents
 
-Multi-agent settings involve a lot of communication between agents, possibly from different organisations. This is the problem MCP solved for tools, one level up: how can agents built **on different frameworks and by different organisations** work together?
+This is the problem MCP solved for tools, one level up: how can agents built **on different frameworks and by different organisations** work together?
 
 > [!definition] Agent2Agent protocol (A2A)
-> An **open standard that enables communication between independently developed AI agents**, proposed by Google in early 2025 and donated to the Linux Foundation.
+> An **open standard that enables communication between independently developed AI agents**.
 
 Its advantages: it lets agents **discover each other and their capabilities**, **exchange unstructured information** (free text as well as fixed fields), and it **handles multi-turn conversations**.
 
 > [!example] A2A, intuition: buying laptops
-> Organisation A's procurement agent is asked: "We need 20 business laptops ... within 10 business days. Find a suitable supplier and quote."
-> 1. **Find the address:** A's agent looks for a supplier agent, and where it lives.
-> 2. **Expose:** organisation B makes its sales agent discoverable through an A2A **Agent Card**.
-> 3. **Discover:** A's agent reads that card and learns what the supplier's agent can do.
-> 4. **Authenticate:** the two establish a trusted connection.
-> 5. **Communicate and execute:** they exchange messages, and the supplier's agent does the work.
+> Organisation A's procurement agent needs a supplier for 20 laptops. It looks for a supplier agent (**find the address**); B makes its sales agent discoverable through an **Agent Card** (**expose**); A's agent reads the card (**discover**); the two establish a trusted connection (**authenticate**); they exchange messages and B's agent produces the quote (**communicate and execute**).
 
 ### Client and server
 
-In A2A the agent that asks is the **client** and the agent that does the work is the **server** (the remote agent).
-
-- **Client:** fetches the remote agent's Agent Card from a well-known address on its domain (`/.well-known/agent-card.json`), obtains an access token (with OAuth, a standard way to get one), builds a client object from the card, and sends and receives requests through it.
-- **Server:** implements the agent's logic (for example, read a database and produce a quote), lists its capabilities as **skills** in its Agent Card, configures which access tokens it accepts, and listens for requests. A skill has an id, a name, a description, tags, example requests, and input and output modes.
+In A2A the agent that asks is the **client** and the agent that does the work is the **server** (the remote agent). The client fetches the remote agent's Agent Card from a well-known address on its domain (`/.well-known/agent-card.json`), obtains an access token (for example with OAuth) and sends its requests. The server implements the agent's logic (read a database, produce a quote), lists its capabilities as **skills** in its Agent Card, says which access tokens it accepts, and listens for requests.
 
 The exchange runs in four phases:
 
@@ -288,7 +285,7 @@ sequenceDiagram
   R-->>C: status completed, with the content
 ```
 
-The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**.
+The remote agent reasons privately: the client sees only the card and the answers, so the remote agent is **opaque**. That is why discovery goes through the card: the client cannot read the remote agent's code or prompt, and `tools/list` belongs to MCP.
 
 ### Key concepts
 
@@ -302,23 +299,7 @@ The remote agent reasons privately: the client sees only the card and the answer
 
 ## MCP and A2A together
 
-The two protocols solve the same kind of problem at different levels, and one agent typically uses both: MCP to reach its own tools (a database, GitHub), A2A to talk to an agent in another organisation, which in turn uses MCP for its own tools.
-
-```
- Infrastructure A
- ┌────────┐ MCP ┌────────────┐ API ┌────────┐
- │ Client │<───>│ MCP server │<───>│ GitHub │
- │ agent  │<───>│ MCP server │<───>│ arXiv  │
- └───┬────┘     └────────────┘     └────────┘
-     │ A2A (Agent Card at /.well-known/)
- ┌───┴────┐ MCP ┌────────────┐ API ┌──────────┐
- │ Remote │<───>│ MCP server │<───>│ Database │
- │ agent  │     └────────────┘     └──────────┘
- └────────┘
- Infrastructure B
-```
-
-MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal** one (an agent across to a peer). The contrast, adapted from Lab 4 (the last row is added here):
+One agent typically uses both: MCP to reach its own tools (a database, GitHub), A2A to talk to an agent in another organisation, which in turn uses MCP for its own tools. MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal** one (an agent across to a peer). The contrast, adapted from Lab 4 (the last row is added here):
 
 | | MCP | A2A |
 |---|---|---|
@@ -331,19 +312,19 @@ MCP is the **vertical** link (an agent down to its tools), A2A the **horizontal*
 
 ## The harness
 
-How do reasoning, memory, tools, agent loops (ReAct, Reflexion) and multi-agent interaction combine into a **long-term, autonomous, effective** agent? Through the harness (also in [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]):
+Reasoning, memory, tools, agent loops and multi-agent interaction combine into a **long-term, autonomous, effective** agent through the harness (also in [[AGAI-L06b - What Would Make a Chatbot an Agent|Lecture 6b]]):
 
 > [!definition] Agent harness
 > The **harness** is the software layer that connects the LLM to external tools, memory and planning workflows.
 > $$\text{Agent} = \text{LLM model} + \text{Harness}$$
 > "If you're not the model, you're the harness."
 
-Its components, as programmed in Assignment 2 for a personal assistant:
+Its components, as built in Assignment 2:
 
 - **the gate:** code that sees every tool call and decides to **allow**, **block** or **ask**;
 - **the long-term memory:** what is kept, and what is recalled;
 - the (system) prompt instructing the agent;
-- extra **read-only** tools (for example a `day_summary()` tool);
+- extra **read-only** tools;
 - the A2A protocol, to talk to another agent.
 
 ### The gate
@@ -358,85 +339,96 @@ model proposes tool call
 
 `view` is what the agent can know at that moment. **Allow** lets the call run; **block** stops it and tells the model why; **ask** hands the decision to the principal, the person the assistant works for.
 
-In Assignment 2's shared house, the assistant collects its owner's items and should avoid taking the housemate's. A rule against taking them could live in the prompt or in the gate.
-
-**Rule in the prompt or rule in the gate?** This design question applies to any modern agent; the course poses it without answering. In general terms, a rule in the prompt is flexible, but the model may not follow it. A rule in the gate is enforced on every call, but it sees only what is passed to it, and it is rigid.
+**Rule in the prompt or rule in the gate?** In Assignment 2's shared house, a rule against taking the housemate's items could live in either. The course poses the question without answering it. In general, a rule in the prompt is flexible, but the model may not follow it. A rule in the gate is enforced on every call, but it sees only what is passed to it, and it is rigid.
 
 ## What to be able to answer
 
-- Plan only, act only and ReAct; why reason-only and act-only fail where ReAct succeeds.
-- ReAct first as a few-shot prompt with hand parsing (the loop, its actions, how it ends), and the four ways it is used today.
-- The limitation Reflexion fixes, its three modules, its two memories, how its loop runs and when it stops, and why it is "verbal" RL.
-- MCP: the problem, host, client and server, the three server capabilities and their methods, JSON-RPC.
-- The three reasons for multi-agent systems, with examples; CAMEL and MetaGPT.
-- The three orchestration dimensions, their options and trade-offs.
-- A2A: the problem, the intuition steps, client and server, the four phases, Agent Card, artifact, task and its states, skills; A2A against MCP (who talks to whom).
-- The harness, the gate and its three decisions, rule in the prompt against rule in the gate.
+- ReAct: thought, action, observation; why reason-only and act-only fail; re-planning; against an open-loop plan; a trace on a small task.
+- Reflexion: modules, memories, loop, "verbal" RL, when it helps, limitations.
+- MCP roles and capabilities; multi-agent advantages, orchestration, CAMEL, MetaGPT.
+- MAST failures in words, and which failure cancels which advantage.
+- A2A: Agent Card, phases, task states; A2A against MCP; the gate.
 
 Full model answers are in the exam questions below.
 
 ## Exam questions
 
-> [!exam]- An assistant must "book a hotel in Paris within €20 per night". (a) Contrast a plan without actions, actions without a plan, and ReAct on this request. (b) Explain why reason-only and act-only prompting fail on a multi-hop question where ReAct succeeds. (c) Name two ways ReAct is implemented today beyond few-shot prompting.
-> **Key points:** plan only never checks the world; act only books the first result unchecked; ReAct grounds each step in an observation; reason-only invents a missing fact, act-only has no plan for what to fetch; today: Toolformer, native tool calling, SFT and RL, the harness.
+> [!exam]- Mock final Q12: Why is reasoning-only often worse than ReAct?
+> **Key points:** reasoning-only is not grounded in external observations; it hallucinates facts; errors propagate through the chain.
 >
-> (a) A plan without actions (open-loop planning) writes a plan once: it reasons that €20 "might" be too little, but never looks anything up, so its claims stay guesses. Actions without a plan search, take the first result and book it, acting on the world without checking that the result is what the user wanted. ReAct alternates: it reasons that €20 may rule out hotels, searches, finds no suitable hotel rooms but some hostels, reasons that a hostel might be acceptable, and asks the user about that and the dates. Each step follows from the last observation.
+> (a) Its reasoning is not grounded in external observations, so it can hallucinate facts and propagate the errors. (b) It needs a reward model to check every reasoning step. (c) It cannot write intermediate steps, only a final answer. (d) It calls the search tool too often and runs out of steps.
 >
-> (b) Reason-only (chain-of-thought) reasons over its current context only: on the question about the author of Seven Brief Lessons on Physics, it recalls the author, but the year he started working in France is not in its context, so it invents one. Act-only calls Wikipedia search and finds the author, but without thoughts it has no plan saying it next needs the author's own page, so it answers wrongly. ReAct's first thought decomposes the question (author, then since when in France), so it searches the author, reads the year and answers correctly. Thoughts supply the plan and track what is missing; observations supply real facts.
->
-> (c) Any two of: Toolformer, which trains models directly on multi-step tool interactions; native tool calling, where the model API returns structured tool calls; SFT and RL to improve reasoning and ReAct (DeepSeek-R1, GRPO); surrounding software, the harness.
+> **Answer: (a).** Chain-of-thought reasons only over its current context, so a missing fact gets made up and the rest of the chain builds on it. (b) Neither method uses a reward model; both are prompting. (c) Reasoning-only does write intermediate steps ("Let's think step by step"). (d) Reasoning-only calls no tools at all.
 
-> [!exam]- (a) What limitation of ReAct does Reflexion address? (b) Describe Reflexion's three modules and its two kinds of memory. (c) Why is Reflexion called "verbal reinforcement learning"?
-> **Key points:** ReAct cannot learn from errors; Actor produces trajectories, Evaluator judges the outcome, Self-reflection writes lessons into episodic memory; trajectory is short-term memory, reflections are long-term memory; θ = {M_a, mem}: weights fixed, the update is text added to memory.
+> [!exam]- Mock final Q13: Which are limitations of Reflexion? (select all)
+> **Key points:** depends on the LLM diagnosing its own mistakes; a wrong reflection misleads later trials; memory must fit in the context, so few reflections are kept; no fine-tuning; improves in a few trials.
 >
-> (a) A ReAct agent cannot learn from its errors: if it exhausts its attempts and fails, nothing from the failure is kept, so when it meets the same problem again it can repeat the same mistakes.
+> (a) It depends on the LLM's ability to diagnose its own mistakes: a wrong reflection can mislead the next trials. (b) Its memory must fit in the context window, so only a few reflections are kept. (c) It cannot be used without fine-tuning the actor. (d) It needs thousands of trials before the behaviour improves.
 >
-> (b) The **Actor** produces actions and trajectories, using ReAct or another reasoning strategy. The **Evaluator** judges the outcome, by exact match, heuristics or a human, or an LLM. The **Self-reflection** module converts that feedback into natural-language lessons ("the pan was not in stoveburner 1") and stores them in episodic memory. The current trajectory is short-term memory; the stored reflections are the long-term memory (experience) that the actor reads at the start of every new trial. The loop repeats until the evaluator passes the attempt or the maximum number of trials is reached.
->
-> (c) The policy's parameters are $\theta = \{M_a, \text{mem}\}$. The actor model's weights never change; what changes between trials is the memory of reflections. As in reinforcement learning, the agent improves from feedback over repeated trials, but the update is a lesson written in language instead of a gradient step on weights.
+> **Answer: (a) and (b).** (a) The self-reflection is written by the LLM; if its diagnosis is wrong, the lesson in memory points the next trials the wrong way. (b) Reflections are read from the prompt, so the paper keeps only the last one to three. (c) False: the actor's weights never change; learning is text in memory. (d) False: Reflexion improves within a few trials.
 
-> [!exam]- (a) What problem does the Model Context Protocol solve? (b) Describe the roles of host, client and server. (c) Name the three capabilities a server can expose, with the method used for each, and state the format of MCP messages.
-> **Key points:** custom integration code per service, so MCP standardises how an LLM connects to tools; host (application with model and clients), client (connection to one server), server (exposes capabilities, executes operations); tools (tools/call), resources (resources/read), prompts (prompts/get), discovery with tools/list; JSON-RPC 2.0: method and params, result or error.
+> [!exam]- Mock final Q14: Which statements about ReAct are correct? (select all)
+> **Key points:** an observation that contradicts the plan changes the next thought (re-planning); a thought is written, not executed; an action is executed and returns an observation; prompting alone suffices; more tokens than an open-loop plan; no full plan up front.
 >
-> (a) Before MCP, an AI application needed custom integration code for every service it used (lights, door, climate in a smart home), and each new service or application meant new integration work. MCP standardises how an LLM connects to tools, so the host speaks one protocol to all of them and the service-specific code sits behind each server.
+> (a) An observation that contradicts the plan can change the next thought, so the agent can re-plan. (b) ReAct requires fine-tuning; it cannot be obtained with prompting alone. (c) ReAct uses fewer tokens than an open-loop plan, because the plan is written only once. (d) A thought is reasoning that is written down but not executed; an action is executed and returns an observation. (e) ReAct writes the whole plan before the first action, and never revises it.
 >
-> (b) The **host** is the AI application (for example a personal assistant); it contains the AI model and MCP clients. A **client** lives inside the host and is a connection that sends messages to one server; a host typically creates one client per server. A **server** exposes capabilities to the application and executes the requested operations, for example through a home system's own API.
->
-> (c) **Tools** are actions the AI can ask the server to do (`tools/call`); **resources** are information the server provides (`resources/read`); **prompts** are templates that help the AI perform a task (`prompts/get`). A client discovers tools with `tools/list`. Messages follow JSON-RPC 2.0: every request has a method and params, and every response a result or an error.
+> **Answer: (a) and (d).** (a) Each thought reads the last observation, so a surprise changes the plan. (b) False: ReAct is a prompting technique with a few example traces. (c) False: ReAct calls the model at every step with a growing history, so it uses more tokens; the open-loop plan is the one written once. (d) This is the definition of the two. (e) False: that describes open-loop planning; ReAct plans one step at a time.
 
-> [!exam]- (a) Give the three reasons for the interest in multi-agent LLM systems, with an example of each. (b) Describe the three dimensions along which agents are orchestrated for capability improvement, with one advantage and one disadvantage of each option. (c) Where would you place MetaGPT on these dimensions, and why?
-> **Key points:** capability improvement (CAMEL, MetaGPT), strategic interactions (negotiation), social simulation (Generative Agents); topology: centralised or decentralised; flow: sequential or parallel; adaptivity: static or dynamic, each with its trade-off; MetaGPT: the SOP fixes roles and order, so sequential and static.
+> [!exam]- Mock final Q17: Which statements about CAMEL and MetaGPT are correct? (select all)
+> **Key points:** CAMEL: AI user and AI assistant role-play, inception prompts, no RL training, no central orchestrator; MetaGPT: SOPs, roles hand over structured documents.
 >
-> (a) **Capability improvement**: several agents improve the efficiency, accuracy and problem-solving of a system by dividing a complex task among specialists (CAMEL, MetaGPT). **Strategic interactions**: agents with different, perhaps competing objectives negotiate, cooperate or compete (negotiation). **Social simulation**: agents simulate individuals or groups to reproduce or study social phenomena (Generative Agents).
+> (a) CAMEL's two agents are trained together with reinforcement learning before the role-play starts. (b) MetaGPT encodes standardised operating procedures: roles such as product manager, architect and engineer hand over structured documents. (c) In CAMEL, an AI user and an AI assistant role-play to solve a task, kept on track by inception prompts. (d) MetaGPT's agents coordinate only through free-form chat, without intermediate documents. (e) In CAMEL, a central orchestrator assigns subtasks to many workers that run in parallel.
 >
-> (b) **Topology** asks who has authority to assign tasks and control execution. Centralised (a supervisor or orchestrator) makes coordination and monitoring easier but creates a bottleneck and a single point of failure; decentralised gives autonomy, resilience and scalability but makes coordination complex and consistency hard. **Flow** asks how tasks are scheduled. Sequential is predictable with clear dependencies but has higher latency; parallel is faster with higher throughput but adds synchronisation and aggregation overhead. **Adaptivity** asks how the execution plan is determined. Static (predefined workflow) is predictable, reproducible and easy to debug but inflexible; dynamic (allocation adapts to intermediate results) handles complex tasks but is less predictable and harder to control and debug.
->
-> (c) MetaGPT mimics a software company whose roles and order follow standardised operating procedures: product manager, architect, project manager, engineer, QA engineer. As an application of the dimensions (not given in the course material): the SOP fixes who works after whom, so it is sequential and static: predictable and reproducible, at the cost of flexibility. Its topology is not clear-cut: no orchestrator agent appears, and the SOP itself fixes the hand-offs.
+> **Answer: (b) and (c).** (a) False: CAMEL's agents are prompted LLMs; nothing is trained before the role-play. (b) True: requirements document, system design, tasks, code. (c) True: the AI user gives instructions as a human would, the AI assistant answers with solutions. (d) False: the documents are MetaGPT's point. (e) False: CAMEL has two agents talking turn by turn, with no orchestrator.
 
-> [!exam]- (a) What problem does the Agent2Agent protocol address, and how does it relate to MCP? (b) Walk through the steps of the laptop procurement example. (c) Define Agent Card, Task and Artifact, and explain the role of the input-required state.
-> **Key points:** independently built agents lacked a common way to communicate, A2A is an open standard for it; MCP connects an agent to tools, A2A agents to agents; find address, expose card, discover, authenticate, communicate and execute; Agent Card (JSON: capabilities, endpoint, security), Task (unit of work with states), Artifact (structured output); input-required: a question inside the task.
+> [!exam]- Mock final Q18: How does an A2A client find out what a remote agent can do?
+> **Key points:** it reads the remote agent's Agent Card: JSON at /.well-known/agent-card.json with skills, endpoint, security requirements; tools/list is MCP.
 >
-> (a) Agents built by different vendors, frameworks and organisations had no common way to communicate. A2A is an open standard for communication between independently developed agents, proposed by Google and donated to the Linux Foundation. It does for agent-to-agent communication what MCP does for tools: MCP connects an agent to its tools, A2A connects an agent to peer agents, possibly in another organisation, and an agent can use both at once.
+> (a) It reads the remote agent's source code and system prompt. (b) It calls tools/list on the remote agent. (c) It sends test messages and infers the skills from the answers. (d) It reads the remote agent's Agent Card: a JSON document, e.g. at /.well-known/agent-card.json, with its skills, endpoint and security requirements.
 >
-> (b) Organisation A's procurement agent, asked for 20 laptops within 10 days, looks for a supplier agent and where it lives. Organisation B exposes its sales agent through an Agent Card. A's agent discovers the card and learns what the supplier's agent can do, authenticates to establish a trusted connection, then exchanges messages so the supplier's agent produces the quote.
->
-> (c) An **Agent Card** is a machine-readable JSON document describing an agent, its capabilities, its communication endpoint and its security requirements. A **Task** is a unit of work requested from an agent, with states submitted, working, input-required, completed, failed, canceled and rejected. An **Artifact** is a structured output an agent produces while performing a task, such as a document, a file or results. **Input-required** lets the remote agent pause and ask the client a question, which the client answers inside the same task: this is how A2A handles multi-turn conversations.
+> **Answer: (d).** (a) The remote agent is opaque: its code and prompt stay private. (b) tools/list is how an MCP client discovers a server's tools. (c) Discovery is published in the card; no probing is needed.
 
-> [!exam]- (a) Define the harness of an LLM agent. (b) What is the gate, and what decisions can it take? (c) Discuss the difference between putting a rule in the prompt and putting it in the gate, with one advantage of each.
-> **Key points:** harness: software layer connecting the LLM to tools, memory and planning workflows (agent = LLM + harness); gate: checks every tool call before the MCP server; allow, block or ask; prompt rule: flexible, but the model may not follow it; gate rule: enforced on every call, but sees only what is passed to it, and rigid.
+> [!exam]- Mock final Q19: a single report-writing agent becomes a multi-agent system; advantages, and failures that cancel them
+> **Key points:** advantages: specialisation (focused role, prompt, tools, shorter context), parallelism, verification and diversity, modularity; specialisation cancelled by disobeying role specification or information withholding; parallelism cancelled by step repetition or ignored other agent's input.
 >
-> (a) The harness is the software layer that connects the LLM to external tools, memory and planning workflows: the system prompt, memory, extra tools, checks on actions. An agent is the LLM plus its harness: if you're not the model, you're the harness.
+> Full question: A team replaces a single LLM agent that writes market-research reports with a multi-agent system (MAS) in which several LLM agents search, analyse and write. (a) Name two advantages of a MAS over a single agent. (3 points) (b) For each advantage, name a failure mode of multi-agent systems (Cemri et al., 2025) that can cancel it, and explain how. (3 points)
 >
-> (b) The gate is code that sees every tool call the model proposes and checks it before it goes to the MCP server: the model proposes a call, `gate(tool, args, view)` decides, and the server runs it or not. It can **allow** the call, **block** it (the model is told why), or **ask** the principal to decide.
+> (a) Any two of: **specialisation**: each agent has a focused role, prompt and set of tools, and a shorter context (less context rot). **Parallelism**: independent subtasks (one competitor each) run at the same time, which is faster. **Verification and diversity**: agents check, criticise or debate each other's work, which catches errors that one agent repeats. **Modularity**: agents can be built, tested and replaced separately, and run on different models (a cheap model for easy roles).
 >
-> (c) The question is open; in general terms, a rule in the prompt is flexible, since the model can apply it with judgement, but the model may not follow it. A rule in the gate is enforced on every call, but it sees only what is passed to it, and it is rigid.
+> (b) Specialisation is cancelled by **disobeying the role specification** (an agent does the work of another, so the roles blur) or by **information withholding** (the findings of the specialist never reach the writer). Parallelism is cancelled by **step repetition**: when nobody owns a subtask, agents duplicate the same searches; or by **ignoring other agents' input**, when their results conflict and nobody reconciles them. (The codes are not needed, only a description of the failure.)
 
-> [!exam]- Multiple selection (select all that apply). Which are task states defined by A2A?
-> **Key points:** submitted, working, input-required, completed, failed, canceled, rejected; "paused" and "approved" are not among them.
+> [!exam]- Open question: a ReAct assistant books a table, and Reflexion after repeated failures
+> **Key points:** trace alternates thought, action, observation; the closed restaurant observation changes the next thought (re-planning); open-loop: one call and fewer tokens, but cannot use what the search reveals; reason-only invents opening hours, act-only has no plan; Reflexion: actor, evaluator, self-reflection, lesson in episodic memory read next trial; limitation: wrong diagnosis or few reflections fit in context.
 >
-> (a) submitted (b) input-required (c) paused (d) rejected (e) approved (f) canceled
+> Full question: An assistant must book a table for Sunday evening at one of two restaurants near the user's office. Tools: search(query), opening_hours(place), book(place, time). (a) Write a short ReAct trace that solves the task when the first restaurant turns out to be closed on Sundays. (3 points) (b) Give one advantage of an open-loop plan over ReAct here, and one of ReAct over the open-loop plan. (2 points) (c) How would reason-only and act-only prompting go wrong on this task? (2 points) (d) The assistant keeps failing similar bookings because it books before checking the user's calendar. Describe how Reflexion would help, with its three modules, and name one limitation. (3 points)
 >
-> **Answer: (a), (b), (d), (f).** A2A's task states include submitted, working, input-required, completed, failed, canceled and rejected.
+> (a) Thought: I need restaurants near the office. Action: search(restaurants near office). Observation: Bistro A, Trattoria B. Thought: check whether Bistro A is open on Sunday. Action: opening_hours(Bistro A). Observation: closed on Sundays. Thought: Bistro A is closed, so I try Trattoria B. Action: opening_hours(Trattoria B). Observation: open until 23:00. Thought: Trattoria B is open, so I book it. Action: book(Trattoria B, Sunday 19:00). Observation: booked. The observation "closed on Sundays" contradicts the obvious plan and changes the next thought.
+>
+> (b) Open-loop: one LLM call and fewer tokens, which is cheaper when the world is known. ReAct: it reads each observation, so it can switch restaurants when one is closed; the open-loop plan would book Bistro A regardless.
+>
+> (c) Reason-only works from what the model already knows: it would state opening hours it never looked up (hallucination), and the rest of its reasoning would build on them. Act-only calls the tools but has no thoughts to plan the next step or interpret the result, so it may book the first search result without checking whether it is open.
+>
+> (d) The **actor** (the ReAct agent) makes the booking attempt; the **evaluator** judges the outcome (the user's complaint, or a check against the calendar); the **self-reflection** module turns the failure into a lesson in words ("I booked before checking the calendar; next time check it first") and stores it in episodic memory, which the actor reads on the next attempt. No weights change. Limitation (any one): it depends on the LLM diagnosing its own mistake, and a wrong lesson misleads the next attempts; only a few reflections fit in the context window; it needs a failure signal and a model strong enough to reflect.
+
+> [!exam]- Open question: orchestrating a software team of agents, and where MetaGPT sits
+> **Key points:** topology: centralised or decentralised; flow: sequential or parallel; adaptivity: static or dynamic, each with its trade-off; MetaGPT: the SOP fixes roles and order, structured documents, so sequential and static.
+>
+> Full question: (a) Describe the three dimensions along which agents are orchestrated, with one advantage and one disadvantage of each option. (4 points) (b) Where would you place MetaGPT on these dimensions, and why? (2 points)
+>
+> (a) **Topology** asks who has authority to assign tasks and control execution. Centralised (a supervisor or orchestrator) makes coordination and monitoring easier but creates a bottleneck and a single point of failure; decentralised gives autonomy, resilience and scalability but makes coordination complex and consistency hard. **Flow** asks how tasks are scheduled. Sequential is predictable with clear dependencies but has higher latency; parallel is faster with higher throughput but adds synchronisation and aggregation overhead. **Adaptivity** asks how the execution plan is determined. Static (predefined workflow) is predictable, reproducible and easy to debug but inflexible; dynamic (allocation adapts to intermediate results) handles complex tasks but is less predictable and harder to control and debug.
+>
+> (b) MetaGPT mimics a software company whose roles and order follow standardised operating procedures: product manager, architect, project manager, engineer, QA engineer, each handing a structured document to the next. As an application of the dimensions (not given in the course material): the SOP fixes who works after whom, so it is sequential and static: predictable and reproducible, at the cost of flexibility. Its topology is not clear-cut: no orchestrator agent appears, and the SOP itself fixes the hand-offs.
+
+> [!exam]- Open question: a procurement agent asks a supplier's agent for a quote over A2A
+> **Key points:** A2A connects independently built agents, MCP connects an agent to its tools; discovery (Agent Card at /.well-known/agent-card.json), authentication (e.g. OAuth), task communication, task execution; Task with states, input-required for a question inside the task; artifact is the quote.
+>
+> Full question: Company A's procurement agent must get a quote for 20 laptops from company B's sales agent. (a) Why use A2A here, and when would the procurement agent use MCP instead? (2 points) (b) Describe the exchange from discovery to the result. (4 points) (c) B's agent needs to know the delivery address before quoting. How does A2A handle this? (2 points)
+>
+> (a) B's agent is built independently, by another organisation, and stays opaque: A2A is the open standard for communication between independently developed agents. MCP is for A's own tools, such as reading its database of past orders.
+>
+> (b) **Discovery:** A's agent fetches B's Agent Card from `/.well-known/agent-card.json`: a JSON document with B's skills (such as product quotation), endpoint and security requirements. **Authentication:** A obtains an access token (for example with OAuth) and B accepts it. **Task communication:** A sends a message, which creates a Task. **Task execution:** B's agent works privately and returns the task's status (completed) with an artifact, the quote.
+>
+> (c) B sets the task to **input-required** and asks for the address; A answers inside the same task (with the task's id), and B continues and completes it. This is how A2A handles multi-turn conversations.
 
 ## Flashcards
 
@@ -444,40 +436,43 @@ Full model answers are in the exam questions below.
 > Deciding which tools and information are needed, and in what order, to achieve a goal.
 
 > [!card]- What is open-loop planning?
-> Writing a plan once without acting or checking it against the world.
+> Writing the whole plan once, then executing it without reading observations.
 
-> [!card]- Why does reason-only prompting fail on a multi-hop question?
-> The needed fact is not in its context, so it makes one up.
+> [!card]- In ReAct, what is a thought?
+> Reasoning that is written down but not executed; it changes only the context.
+
+> [!card]- In ReAct, what is an action?
+> A tool call, which is executed and returns an observation.
+
+> [!card]- Does ReAct need fine-tuning?
+> No: it is a prompting technique with a few example traces.
+
+> [!card]- How does ReAct re-plan?
+> An observation that contradicts the plan changes the next thought.
+
+> [!card]- Which uses more tokens, an open-loop plan or ReAct?
+> ReAct: one LLM call per step, with a growing context.
+
+> [!card]- When is an open-loop plan enough?
+> When the world is known and predictable, so every argument is known in advance.
+
+> [!card]- Why is reason-only prompting worse than ReAct?
+> It is not grounded in observations, so it hallucinates facts and propagates errors.
+
+> [!card]- What is error propagation in chain-of-thought?
+> One wrong step carries through the rest of the chain to the answer.
 
 > [!card]- Why does act-only prompting fail on a multi-hop question?
 > Without thoughts it has no plan for what to fetch next.
 
-> [!card]- Why does ReAct need Thoughts as well as Actions?
+> [!card]- Why does ReAct need thoughts as well as actions?
 > Thoughts decompose the goal and track what is still missing.
 
-> [!card]- Why does ReAct need Observations as well as Thoughts?
-> Observations replace guessed facts with retrieved ones.
-
-> [!card]- Which three actions did the original ReAct prompt define for Wikipedia questions?
-> Search[entity], Lookup[keyword], Finish[answer].
-
-> [!card]- How does a text-based ReAct loop know when to stop?
-> The model writes the Finish action, and code returns its answer.
-
-> [!card]- How was ReAct implemented in the original paper?
-> Few-shot prompting: an instruction, action descriptions and example traces.
-
-> [!card]- Why does a few-shot ReAct prompt need clear tool descriptions?
-> The model knows a tool only from its description and inputs.
-
-> [!card]- How does native tool calling differ from prompt-based ReAct?
-> The API returns structured tool calls, so no hand parsing of text.
+> [!card]- Name two failure modes of ReAct itself.
+> Loops repeating earlier steps; derailment by an uninformative search result.
 
 > [!card]- Name the four ways ReAct is used in practice today.
 > Toolformer, native tool calling, SFT and RL (DeepSeek-R1, GRPO), the harness.
-
-> [!card]- Training a model directly on multi-step tool interactions: which method?
-> Toolformer.
 
 > [!card]- What limitation of ReAct does Reflexion address?
 > ReAct cannot learn from errors: a failed attempt leaves nothing for the next.
@@ -491,26 +486,26 @@ Full model answers are in the exam questions below.
 > [!card]- In Reflexion, what is short-term and what is long-term memory?
 > Short-term: the current trajectory. Long-term: the stored reflections (experience).
 
-> [!card]- How does Reflexion's actor use the stored reflections?
-> It reads them at the start of each new trial.
-
 > [!card]- When does Reflexion's trial loop stop?
 > When the evaluator passes the trajectory or the maximum number of trials is reached.
-
-> [!card]- In Reflexion, what are the policy parameters θ?
-> The actor model and the memory of reflections: θ = {M_a, mem}.
 
 > [!card]- Why is Reflexion called verbal reinforcement learning?
 > It improves from feedback over trials, but the update is text in memory, weights fixed.
 
-> [!card]- In Reflexion, what distinguishes internal from external feedback?
-> Internal comes from the evaluator; external comes from the environment, such as a reward.
+> [!card]- When does Reflexion help?
+> Repeated tries at similar tasks, a failure signal, and a model strong enough to reflect.
 
-> [!card]- What does the Model Context Protocol standardise?
-> How an LLM connects to tools.
+> [!card]- Why does a wrong reflection hurt Reflexion?
+> The lesson stays in memory and misleads the next trials.
 
-> [!card]- Why does MCP cut integration work?
-> Service code sits behind each server; the host speaks one protocol to all.
+> [!card]- Why does Reflexion keep only a few reflections?
+> Its memory must fit in the context window.
+
+> [!card]- Why does Reflexion need a strong model?
+> Useful self-corrections appeared only in stronger, larger models; a weaker one gained nothing.
+
+> [!card]- How does Reflexion differ from Self-Refine?
+> Reflexion learns across attempts and keeps memory; Self-Refine revises within one attempt.
 
 > [!card]- How does an MCP client differ from an MCP server?
 > The client is a connection inside the host; the server exposes and executes capabilities.
@@ -518,56 +513,74 @@ Full model answers are in the exam questions below.
 > [!card]- Name the three capabilities an MCP server can expose.
 > Tools, resources, prompts.
 
-> [!card]- What distinguishes MCP tools from MCP resources?
-> Tools are actions the server performs; resources are information it provides.
-
-> [!card]- Which MCP method lists the tools a server offers?
-> tools/list.
-
-> [!card]- What message format does MCP use?
-> JSON-RPC 2.0: requests with method and params, responses with result or error.
-
 > [!card]- What are the three reasons for interest in multi-agent LLM systems?
 > Capability improvement, strategic interactions, social simulation.
 
-> [!card]- What three benefits does dividing a task among specialised agents bring?
-> Specialisation (clearer goals), scalability and modularity, speed (parallel agents).
+> [!card]- Name four advantages of a multi-agent system over a single agent.
+> Specialisation, parallelism, verification and diversity, modularity.
 
-> [!card]- What question does the topology dimension of orchestration answer?
-> Who has authority to assign tasks, coordinate and control execution.
+> [!card]- Why does specialisation help an LLM agent beyond a clearer goal?
+> Its context stays shorter, so less context rot.
 
 > [!card]- Why is static orchestration easier to debug than dynamic?
 > Its execution paths are predefined, so runs are predictable and reproducible.
 
-> [!card]- What are the disadvantages of decentralised orchestration?
-> Complex coordination and consistency problems.
+> [!card]- What are the disadvantages of a centralised orchestrator?
+> Bottlenecks and a single point of failure.
 
-> [!card]- What question motivated CAMEL?
-> Can agent-agent communication replace human feedback?
+> [!card]- Who role-plays in CAMEL?
+> An AI user, who gives instructions, and an AI assistant, who answers with solutions.
 
-> [!card]- How does CAMEL's AI user replace the human?
-> It gives the AI assistant one instruction at a time, as a prompting human would.
+> [!card]- What keeps CAMEL's role-play on track?
+> Inception prompts, which assign the roles and the task at the start.
+
+> [!card]- Are CAMEL's agents trained with reinforcement learning?
+> No: they are prompted LLMs.
 
 > [!card]- What fixes the roles and flow of work in MetaGPT?
 > SOPs: the standardised operating procedures of a software team.
 
-> [!card]- Agents simulating a society to study emergent phenomena: which reason for multi-agent systems?
-> Social simulation, as in Generative Agents.
+> [!card]- How do MetaGPT's agents pass work on?
+> As structured documents: requirements, system design, tasks, code.
 
-> [!card]- What characterises strategic interactions between AI agents?
-> Different, perhaps competing objectives; they negotiate, cooperate or compete.
+> [!card]- What did Cemri et al. find about the gains of multi-agent systems?
+> Often minimal over a single agent on popular benchmarks.
+
+> [!card]- What are MAST's three failure categories?
+> System design issues, inter-agent misalignment, task verification.
+
+> [!card]- An agent ignores its assigned role and does another agent's work: which failure?
+> Disobey role specification (system design).
+
+> [!card]- Agents redo steps that were already completed: which failure?
+> Step repetition (system design).
+
+> [!card]- An agent does not share findings another agent needs: which failure?
+> Information withholding (inter-agent misalignment).
+
+> [!card]- An agent disregards another agent's recommendation: which failure?
+> Ignored other agent's input (inter-agent misalignment).
+
+> [!card]- An agent reasons towards one action and takes another: which failure?
+> Reasoning-action mismatch (inter-agent misalignment).
+
+> [!card]- Do better prompts fix most multi-agent failures, according to Cemri et al.?
+> Only partly; many need structural changes to the system.
+
+> [!card]- Which failures can cancel the advantage of specialisation?
+> Disobeying role specification; information withholding.
+
+> [!card]- Which failures can cancel the advantage of parallelism?
+> Step repetition; ignoring other agents' input when results conflict.
 
 > [!card]- What is the Agent2Agent protocol (A2A)?
 > An open standard for communication between independently developed AI agents.
 
-> [!card]- Give A2A's three stated advantages.
-> Discovering agents and capabilities, exchanging unstructured information, multi-turn conversations.
+> [!card]- How does an A2A client find out what a remote agent can do?
+> It reads the remote agent's Agent Card.
 
-> [!card]- What is an A2A Agent Card?
-> A JSON document describing an agent's capabilities, endpoint and security requirements.
-
-> [!card]- Where does an A2A client find a remote agent's Agent Card?
-> At /.well-known/agent-card.json on the agent's domain.
+> [!card]- What is an A2A Agent Card, and where is it found?
+> A JSON document with an agent's skills, endpoint and security requirements, at /.well-known/agent-card.json.
 
 > [!card]- What are the four phases of an A2A exchange?
 > Discovery, authentication, task communication, task execution.
@@ -575,14 +588,8 @@ Full model answers are in the exam questions below.
 > [!card]- What is an artifact in A2A?
 > A structured output an agent produces while performing a task.
 
-> [!card]- Which A2A task state lets the remote agent ask the client a question?
-> Input-required.
-
 > [!card]- Why does an A2A task need the input-required state?
 > So the remote agent can ask a question and get the answer inside the same task.
-
-> [!card]- How do the A2A task states rejected and failed differ?
-> Rejected: the remote agent declined the task. Failed: it tried and did not succeed.
 
 > [!card]- How does A2A differ from MCP in what it connects?
 > MCP connects an agent to its tools; A2A connects agents to other agents.
@@ -590,10 +597,7 @@ Full model answers are in the exam questions below.
 > [!card]- What is the harness of an LLM agent?
 > The software layer connecting the LLM to tools, memory and planning workflows.
 
-> [!card]- What is the gate in an agent harness?
-> Code that checks every tool call before it reaches the MCP server.
-
-> [!card]- What three decisions can the gate take?
+> [!card]- What three decisions can the gate of an agent harness take on a tool call?
 > Allow, block, ask.
 
 > [!card]- Why might a rule belong in the gate instead of the prompt?
@@ -605,26 +609,32 @@ Full model answers are in the exam questions below.
 > [!card]- True or false: Reflexion updates the actor model's weights after every failed trial.
 > **False.** Only the memory of reflections is updated; weights stay fixed.
 
-> [!card]- True or false: In A2A, the client sees the remote agent's private reasoning.
-> **False.** The remote agent is opaque: the client sees only its card and answers.
+> [!card]- True or false: In CAMEL, a central orchestrator assigns subtasks to parallel workers.
+> **False.** An AI user and an AI assistant talk turn by turn.
 
-> [!card]- True or false: A procurement agent should reach another company's sales agent through MCP.
-> **False.** MCP links an agent to its tools; A2A links it to peer agents.
+> [!card]- True or false: Information withholding is a task verification failure in MAST.
+> **False.** It is an inter-agent misalignment failure.
 
-> [!card]- Multiple selection: which are capabilities an MCP server exposes? (a) tools (b) skills (c) resources (d) prompts (e) Agent Cards
-> (a), (c), (d). Skills and Agent Cards belong to A2A.
+> [!card]- True or false: An A2A client discovers a remote agent's skills by calling tools/list.
+> **False.** It reads the Agent Card; tools/list is MCP.
 
-> [!card]- Multiple selection: which are Reflexion modules? (a) Actor (b) Planner (c) Evaluator (d) Self-reflection (e) Critic
-> (a), (c), (d).
-
-> [!card]- Multiple selection: which are advantages of a centralised topology? (a) easier coordination (b) resilience (c) easier monitoring (d) no single point of failure
+> [!card]- Multiple selection: which are limitations of Reflexion? (a) a wrong self-diagnosis misleads later trials (b) needs fine-tuning (c) few reflections fit in context (d) needs thousands of trials
 > (a), (c).
+
+> [!card]- Multiple selection: which are true of ReAct? (a) re-plans after a contradicting observation (b) needs fine-tuning (c) thoughts are not executed (d) writes the full plan first
+> (a), (c).
+
+> [!card]- Multiple selection: which are true of MetaGPT? (a) follows SOPs (b) roles hand over structured documents (c) coordinates only by free chat (d) agents trained with RL
+> (a), (b).
+
+> [!card]- Multiple selection: which are MAST inter-agent misalignment failures? (a) task derailment (b) step repetition (c) information withholding (d) premature termination
+> (a), (c). Step repetition is system design; premature termination is task verification.
 
 ## Links
 
 - **Course:** [[AGAI - Overview|Course overview]]
 - **Related lectures:** [[AGAI-L08 - Tools, Memory and Planning]] (tools, memory, ReAct basics), [[AGAI-L06b - What Would Make a Chatbot an Agent]] (AI agent = LLM + harness; low-level constructs and higher-level directives), [[AGAI-L01 - Agents, Multiagent Systems and Agentic AI]] (LLM agents, ReAct, Reflexion first mentioned)
 - **Labs:** [[AGAI-Lab04 - Agent Loops and Multi-Agent Systems]] (A2A, MCP compared with A2A)
-- **Concepts:** [[ReAct]], [[Reflexion]], [[Model Context Protocol (MCP)]], [[Agent2Agent Protocol (A2A)]], [[Agent Harness]], [[LLM Agent]], [[Multi-Agent System]], [[Chain-of-Thought Prompting]], [[Toolformer]], [[Tool Calling]], [[Agent Memory]], [[Partial Observability]], [[Social Dilemma]], [[Pareto Optimality]]
-- **Source:** Agentic Artificial Intelligence, Lecture 10, "(ReAct, Reflexion, MCP), Multi-Agent Systems", UvA, 26 November 2026. Context: Assignment 2 notebook and Lab 4 (A2A section).
-- **Works cited:** S. Yao et al., "ReAct: Synergizing reasoning and acting in language models", arXiv:2210.03629 (2022), ICLR 2023. N. Shinn et al., "Reflexion: Language agents with verbal reinforcement learning", NeurIPS 2023. Model Context Protocol, https://modelcontextprotocol.io/. G. Li et al., "CAMEL: Communicative agents for 'mind' exploration of large language model society", NeurIPS 2023. S. Hong et al., "MetaGPT: Meta programming for a multi-agent collaborative framework", ICLR 2024. S. Abdelnabi, A. Gomaa, S. Sivaprasad, L. Schönherr and M. Fritz, "Cooperation, Competition, and Maliciousness: LLM-Stakeholders Interactive Negotiation". L. Hammond et al., "Multi-Agent Risks from Advanced AI", Cooperative AI Foundation Technical Report 1, arXiv:2502.14143 (2025). J. S. Park et al., "Generative Agents: Interactive Simulacra of Human Behavior", UIST 2023. D. Michailidis, P. Törnberg and F. P. Santos, "From Caricature to Collective Artifact: How Persona Construction Drives Polarization in Generative Social Simulations". J. Piao et al., "Emergence of polarization in networks of large language model agents", *Nature Communications* 17, 11463 (2026). Agent2Agent protocol, https://a2a-protocol.org/. M. Grootendorst and J. Alammar, *An Illustrated Guide to AI Agents* (O'Reilly, 2026).
+- **Concepts:** [[ReAct]], [[Reflexion]], [[Model Context Protocol (MCP)]], [[Agent2Agent Protocol (A2A)]], [[Agent Harness]], [[LLM Agent]], [[Multi-Agent System]], [[Chain-of-Thought Prompting]], [[Self-Refine]], [[Toolformer]], [[Tool Calling]], [[Agent Memory]], [[Partial Observability]], [[Social Dilemma]], [[Pareto Optimality]]
+- **Source:** Agentic Artificial Intelligence, Lecture 10, "(ReAct, Reflexion, MCP), Multi-Agent Systems", UvA, 26 November 2026. Context: Assignment 2 notebook and Lab 4 (MAST, A2A).
+- **Works cited:** S. Yao et al., "ReAct: Synergizing reasoning and acting in language models", arXiv:2210.03629 (2022), ICLR 2023. N. Shinn et al., "Reflexion: Language agents with verbal reinforcement learning", NeurIPS 2023 (limitations from arXiv 2303.11366). M. Cemri et al., "Why do multi-agent LLM systems fail?", arXiv:2503.13657 (2025): failure mode definitions from its appendix. Model Context Protocol, https://modelcontextprotocol.io/. G. Li et al., "CAMEL: Communicative agents for 'mind' exploration of large language model society", NeurIPS 2023. S. Hong et al., "MetaGPT: Meta programming for a multi-agent collaborative framework", ICLR 2024. S. Abdelnabi, A. Gomaa, S. Sivaprasad, L. Schönherr and M. Fritz, "Cooperation, Competition, and Maliciousness: LLM-Stakeholders Interactive Negotiation". L. Hammond et al., "Multi-Agent Risks from Advanced AI", Cooperative AI Foundation Technical Report 1, arXiv:2502.14143 (2025). J. S. Park et al., "Generative Agents: Interactive Simulacra of Human Behavior", UIST 2023. D. Michailidis, P. Törnberg and F. P. Santos, "From Caricature to Collective Artifact: How Persona Construction Drives Polarization in Generative Social Simulations". J. Piao et al., "Emergence of polarization in networks of large language model agents", *Nature Communications* 17, 11463 (2026). Agent2Agent protocol, https://a2a-protocol.org/. M. Grootendorst and J. Alammar, *An Illustrated Guide to AI Agents* (O'Reilly, 2026).

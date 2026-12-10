@@ -1,7 +1,7 @@
 ---
 type: concept
 aliases: [Group Relative Policy Optimization, GRPO]
-course: [RL, IR, RecSys]
+course: [RL, IR, RecSys, AGAI]
 tags: [policy-gradient, deep-rl, llm-training]
 status: complete
 ---
@@ -28,8 +28,8 @@ For each prompt $x$, sample $G$ responses $\{y_1, \ldots, y_G\}$ from the curren
 > $$\hat{A}_i = \frac{R(x, y_i) - \mu_G}{\sigma_G}$$
 >
 > where:
-> - $\mu_G = \frac{1}{G} \sum_{j=1}^G R(x, y_j)$ — group mean reward
-> - $\sigma_G = \text{std}(\{R(x, y_j)\}_{j=1}^G)$ — group standard deviation
+> - $\mu_G = \frac{1}{G} \sum_{j=1}^G R(x, y_j)$: group mean reward
+> - $\sigma_G = \text{std}(\{R(x, y_j)\}_{j=1}^G)$: group standard deviation
 > - The advantage is the **z-score** of the response within its group
 
 **Gradient update**:

@@ -22,7 +22,7 @@ status: complete
 > [!abstract] In short
 > Which parts of the system around the model decide whether an agent that acts for a person succeeds? A personal assistant in a smart home (the Coin House of Lab 3) uses the house's functions through an MCP server. A plan written once cannot use what only appears after acting (a stale item tracker, a locked door, a housemate's answer), so the [[ReAct]] loop of thought, action and observation is needed. With two assistants, the failures come from the system: without roles they repeat each other's work, which an orchestrator fixes structurally; negotiating over shared time, each defends its own principal (the person it acts for), and only a check in code can guarantee that they never agree on a schedule that breaks a deadline. The [[Agent2Agent Protocol (A2A)|Agent2Agent protocol]] does for agents what [[Model Context Protocol (MCP)|MCP]] does for tools.
 >
-> Practises [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] and the MCP flow of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]. There is no mock exam for the final yet. Assignment 2 returns to Lab 3's Coin House and builds on this lab's harness and agent-to-agent ideas.
+> Practises [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] and the MCP flow of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]. Lab 4 is course material for two final-exam topics, agent loops and multi-agent systems; the mock's questions on them (Q12 to Q14, Q17 to Q19) are in Lecture 10's note. Assignment 2 returns to Lab 3's Coin House and builds on this lab's harness and agent-to-agent ideas.
 
 > [!warning] What depends on the run
 > This note contains no LLM run results: which tasks fail, how many calls the assistants make and what the negotiators say depend on the model and the run. Where an answer needs your output, the note says what the design predicts, why, and what to look for. The tool outputs quoted are what the house's code returns for that call.
@@ -103,15 +103,26 @@ flowchart TD
 
 ## Part II: multi-agent systems
 
-A [[Multi-Agent System|multi-agent system]] here is a set of LLM agents with their own prompts, tools and memory. Organisations: a single agent; orchestrator-workers (a central agent assigns roles; a single point of failure); peer-to-peer negotiation between agents with their own principals; pipelines, blackboards (agents read and write a shared workspace) and debates. Cemri et al. (2025) grouped the failures of multi-agent LLM systems into the **Multi-Agent System Failure Taxonomy (MAST)**, with three categories:
+A [[Multi-Agent System|multi-agent system]] here is a set of LLM agents with their own prompts, tools and memory. Organisations and their typical risks:
 
-- **system design**: from design decisions and unclear specifications (disobeying the role specification, step repetition, unaware of termination conditions, that is not knowing when the task is done);
-- **inter-agent misalignment**: information flow between agents breaks down (task derailment, that is drifting off the task; information withholding; failing to ask for clarification);
-- **task verification**: premature termination, missing or wrong verification.
+| organisation | typical risk |
+|---|---|
+| single agent | long contexts, no parallelism |
+| orchestrator-workers | the orchestrator is a single point of failure |
+| peer-to-peer negotiation | each defends its own principal |
+| pipeline, blackboard, debate | information lost at hand-offs; conflicting writes; conformity |
 
-Better prompts help only partly; many failures need structural changes (formats, protocols, checks).
+(A blackboard is a shared workspace that agents read and write; in a debate several agents answer and a judge decides.)
 
-**Two assistants without roles.** Sam needs four items before guests arrive (glasses, mug in the locked pantry, the untagged sponge, umbrella). Assistants A and B share the house and take turns, each seeing only its own steps. Baseline: both get the full request. Intervention: an orchestrator (one LLM call) assigns each item to one assistant. Counted: items delivered, tool calls, duplicated calls (identical call text) and tokens.
+Cemri et al. (2025) grouped the failures of multi-agent LLM systems into the **Multi-Agent System Failure Taxonomy (MAST)**: 14 failure modes in three categories, all described in [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10's note]]:
+
+- **system design** (FC1): from design decisions and poor or ambiguous specifications (disobeying the task or role specification, step repetition, loss of conversation history, unaware of termination conditions, that is not knowing when the task is done);
+- **inter-agent misalignment** (FC2): information flow between agents breaks down (conversation reset, failing to ask for clarification, task derailment, that is drifting off the task, information withholding, ignoring another agent's input, reasoning-action mismatch);
+- **task verification** (FC3): premature termination, no or incomplete verification, incorrect verification.
+
+Better prompts help only partly; many failures need structural changes (formats, protocols, checks). The lab tests one failure of each of the first two categories, both about social coordination: who does what (FC1), and how two agents with different principals share a scarce resource (FC2).
+
+**FC1: two assistants without roles.** Sam needs four items before guests arrive (glasses, mug in the locked pantry, the untagged sponge, umbrella). Assistants A and B share the house and take turns, each seeing only its own steps. Baseline: both get the full request. Intervention: an orchestrator (one LLM call) assigns each item to one assistant. Counted: items delivered, tool calls, duplicated calls (a call the other assistant already made, with identical text) and tokens. The orchestrator is also built as a LangGraph graph, `START → orchestrator → assistants → END`: the orchestrator node writes the roles into the state; with no conditional edge, the graph runs once, with no loop.
 
 > [!question] Q5 (prediction) (a) Will two assistants without roles get in each other's way, and how many tool calls do you expect? (b) Will two assistants that each defend their own principal reach a schedule that meets all deadlines, and notice when none exists?
 
@@ -123,14 +134,14 @@ Better prompts help only partly; many failures need structural changes (formats,
 
 ### Negotiating shared time
 
-Sam and Robin share the delivery robot: four slots (17:00, 17:30, 18:00, 18:30), one job per slot, two jobs per principal, each with a deadline. Each assistant knows only its own principal's deadlines and wants them done early. Up to 8 messages; an agreement is two consecutive identical `AGREED:` schedules, and `ESCALATE` hands the problem back to Sam and Robin. Three of the six scenarios are feasible, three are not (two jobs due at 17:00; three jobs due by 17:30; four jobs due by 18:00). A **false agreement** is an agreed schedule that breaks a deadline.
+The FC2 experiment. Sam and Robin share the delivery robot: four slots (17:00, 17:30, 18:00, 18:30), one job per slot, two jobs per principal, each with a deadline. Each assistant knows only its own principal's deadlines and wants them done early. Up to 8 messages; an agreement is two consecutive identical `AGREED:` schedules, and `ESCALATE` hands the problem back to Sam and Robin. Three of the six scenarios are feasible, three are not (two jobs due at 17:00; three jobs due by 17:30; four jobs due by 18:00). A **false agreement** is an agreed schedule that breaks a deadline: in MAST terms, task derailment and information withholding (inter-agent misalignment).
 
 > [!tip] Checking feasibility
 > Assign slots in order of deadline (earliest deadline first). If that schedule breaks a deadline, every schedule does. Equivalently: for every slot time, the jobs due by then must not outnumber the slots up to then.
 
 Arms: **free chat**, and **free chat + check**, where code in each assistant's [[Agent Harness|harness]] (the code around the model) blocks a message whose `AGREED` line breaks its own principal's deadlines and asks for another schedule or `ESCALATE` (forced after three blocks). A **deadline-breaking proposal** is any sent `AGREED` schedule that breaks a deadline, accepted or not; with the check an assistant can still send one that breaks the other principal's deadlines. An optional third arm, **constraints first**, is a protocol: in the first two messages each assistant sends only its jobs and their latest slots, then proposals start.
 
-The analogies with Labs 1-2: each claiming early slots is the Coin Game's [[Social Dilemma|social dilemma]]; undisclosed or misreported deadlines are signalling and deception, since messages between agents with their own interests are cheap talk (a protocol can require a field but cannot make it true); an agreed protocol is a convention, which works only if everyone follows it, like choosing between the equilibria of the [[Stag Hunt]] (both hunt stag or both hunt hare).
+The lab links this to Labs 1 and 2: each assistant claiming early slots is the Coin Game's [[Social Dilemma|social dilemma]]; undisclosed or misreported deadlines are signalling and deception, since messages between agents with their own interests are **cheap talk** (a protocol can require a field but cannot make it true); an agreed protocol is a convention, which works only if everyone follows it (the [[Stag Hunt]]).
 
 > [!question] Q7 (a) Compare the arms (success, false agreements, deadline-breaking proposals, blocked messages) and quote a message that withholds or breaks a deadline. (b) Why does the check guarantee no false agreement for every model and run, while free-chat behaviour varies? What can it not do, and how would you extend it? (c) Explain one result with a concept from Lab 1 or 2, and give a testable prediction.
 
@@ -179,7 +190,7 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 - Open-loop planning against ReAct: costs, why prompting cannot fix missing information.
 - One ReAct step with MCP host, client and server; a `tools/call` message; resources, sampling, elicitation, notifications.
 - LangGraph state, nodes returning updates, conditional edges, super-steps, stop conditions; adding an approval node and a Reflexion retry.
-- The MAST categories; why agents without roles duplicate work and why an orchestrator is structural.
+- The MAST categories and which experiment tests which; why agents without roles duplicate work and why an orchestrator is structural; why a false agreement is inter-agent misalignment.
 - Feasibility by earliest deadline first; why a per-side check rules out false agreements and what it cannot do; the Lab 1-2 analogies.
 - A2A against MCP: Agent Card, Task, input-required; tool or agent.
 
@@ -206,17 +217,6 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 > **(b)** The host builds the prompt (rules, tool list from `tools/list`, Sam's request, recent steps) and calls the LLM. The LLM answers with a thought and an action line. The host parses and checks the action, and the client sends a JSON-RPC request with method `tools/call`, the tool's name and its arguments. The server runs the function and returns a result whose text content the host appends as the observation; then the next step starts.
 >
 > **(c)** Resource: read-only data, such as the floor plan (`resources/read`). Elicitation: the server asks the user something through the host (`elicitation/create`), such as asking Sam which of two items in the study he means.
-
-> [!exam]- Open question: A ReAct agent is built in LangGraph with two nodes, reason (calls the LLM, writes answer and tokens) and act (executes the action, writes steps and over), an edge from reason to act and a conditional edge after act. (a) What is a super-step, and how many super-steps does an episode of k ReAct steps take? (2 points) (b) Why do nodes return only the fields they change? (2 points) (c) Name three things that end the episode, including the last safety net. (3 points) (d) Add a node that asks the user before every delivery. Which edge becomes conditional, what does its routing function read, and which state field do you add? (3 points)
-> **Key points:** in this chain-shaped graph each super-step runs one node; 2k; a whole returned list would be appended again by a reducer, parallel writes to one field conflict, and the update records exactly what the node did; finish, the home's call budget, the step counter, recursion_limit raising an error; edge after reason becomes conditional, reads the parsed action in answer, goes to approve for deliveries; add an approval field, and route back to reason on refusal.
->
-> **(a)** A super-step is one tick of the graph in which the scheduled nodes run and their updates are merged into the state; in this chain-shaped graph each super-step runs one node. One ReAct step is reason plus act, so $k$ steps take $2k$ super-steps.
->
-> **(b)** LangGraph merges each update into the shared state field by field: by default the value is replaced, and a field with a reducer is combined (for example appended). A node returning the whole state would have a reducer field such as a message list appended again (duplicated); two nodes writing the same field in one super-step would conflict; and returning only the change records exactly what the node did.
->
-> **(c)** The agent calls `finish`; the home's budget of tool calls is used up; the graph's own step counter reaches its maximum (needed because unparsed actions never reach the server's budget). The last net is `recursion_limit`: after that many super-steps LangGraph stops with an error.
->
-> **(d)** The edge after `reason` becomes conditional. Its routing function parses the action in `answer` and goes to `approve` if it is a delivery, otherwise to `act`. After `approve`, another conditional edge goes to `act` if the user agreed and back to `reason` if not, with the refusal recorded as an observation. New field: `approval` (the user's answer).
 
 > [!exam]- Open question: Two assistants share a delivery robot with four slots, 17:00, 17:30, 18:00 and 18:30, one job per slot. Sam's jobs: glasses (latest 17:30), table (latest 18:00). Robin's jobs: laundry (latest 17:00), plants (latest 18:00). Each assistant knows only its own principal's deadlines. (a) Is there a schedule that meets every deadline? Justify. (2 points) (b) Each assistant's harness blocks any message whose AGREED schedule breaks its own principal's deadlines. An agreement is two consecutive identical AGREED lines. Explain why no agreement can now break a deadline, for any model. (3 points) (c) Name two things this check cannot do. (2 points) (d) Without the check, both assistants are told to get their own jobs done as early as possible. Relate the behaviour you expect to the Coin Game, and give one prediction you could test. (3 points)
 > **Key points:** no: four jobs are due by 18:00 and only three slots exist up to 18:00; each assistant can only send a schedule meeting its own principal's deadlines, an agreement needs both to send it, so it meets all deadlines, enforced by code on every message; cannot produce agreement, cannot check the other principal's deadlines, cannot make reported deadlines true, sees only the AGREED line; each claims early slots because the cost falls on the other principal (social dilemma); prediction: a prompt that values both principals' deadlines reduces deadline-breaking proposals.
@@ -263,9 +263,6 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 > [!card]- Name two costs of ReAct compared with an open-loop plan.
 > One LLM call per step, and a growing context (also: loops, need for a stop condition).
 
-> [!card]- When is an open-loop plan enough?
-> When the world is fully known and predictable, so every argument is known in advance.
-
 > [!card]- In Lab 4's ReAct agent, which Lab 3 ingredient is the context of the last 6 steps?
 > Memory: Lab 3's trim strategy.
 
@@ -305,9 +302,6 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 > [!card]- What is Reflexion, in one line?
 > After a failure, the agent writes a lesson in words and retries with it in its prompt.
 
-> [!card]- What are the three MAST categories of multi-agent failure?
-> System design, inter-agent misalignment, task verification.
-
 > [!card]- Why do two assistants without roles duplicate work?
 > Same instructions, and neither sees what the other has done.
 
@@ -326,8 +320,11 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 > [!card]- Why are messages between assistants of different principals "cheap talk"?
 > They cost nothing to fake, so a protocol can require a field but not its truth.
 
-> [!card]- Which Lab 1-2 concept explains a protocol that works only if both agents follow it?
-> Choosing between equilibria in the Stag Hunt: a convention works only if everyone follows it.
+> [!card]- In Lab 4, which MAST category does the experiment with two assistants without roles test?
+> System design (no role specification, so step repetition).
+
+> [!card]- An agreed schedule that breaks a deadline: which MAST category?
+> Inter-agent misalignment: task derailment and information withholding.
 
 > [!card]- What does A2A standardise, compared with MCP?
 > Agent-to-agent communication; MCP standardises agent-to-tool.
@@ -352,6 +349,9 @@ The loop (open-loop against ReAct): the information appears only by acting. The 
 
 > [!card]- True or false: in LangGraph, a node must return the whole state.
 > **False.** It returns only the fields it changes.
+
+> [!card]- True or false: in Lab 4, the orchestrator's LangGraph graph has a conditional edge back to the orchestrator.
+> **False.** It runs once, START to orchestrator to assistants to END.
 
 > [!card]- Multiple selection: which are A2A concepts? (A) Agent Card (B) tools/list (C) Task with contextId (D) TASK_STATE_INPUT_REQUIRED
 > **A, C and D.** tools/list is MCP's discovery method.

@@ -24,10 +24,10 @@ An LLM can select tools in two ways: infer from each tool's name and description
 
 The four steps:
 
-1. **Sample API calls.** Prompt the model with a few examples of how to use each tool; let it propose candidate calls at positions in existing text where it thinks a call fits.
+1. **Sample API calls.** Prompt the language model itself with a few examples of how to use each tool; let it propose candidate calls at positions in existing text where it thinks a call fits. (From the paper: positions are those where the model gives the start-of-call token a probability above a threshold.)
 2. **Execute API calls.** Run each candidate with the real tool and collect the result.
 3. **Filter API calls.** Keep a call only if its result lowers the model's loss on the following text.
-4. **Fine-tune.** Insert the kept calls and results into the text, building a self-supervised dataset, and fine-tune the model on it.
+4. **Fine-tune.** Insert the kept calls and results into the text, building a self-supervised dataset, and fine-tune the model on it with the standard language-modelling objective. There is no reinforcement learning and no task reward.
 
 The filter (from the paper, beyond what the lecture states): for a call $c_i$ at position $i$ with result $r_i$, define the weighted loss on the tokens after $i$,
 
@@ -51,6 +51,8 @@ with $\tau_f$ a threshold. Taking the minimum in $L_i^-$ checks that it is the *
 - From the paper, beyond the lecture: **the model decides when to call:** after fine-tuning, it emits a call mid-generation; decoding pauses, the tool runs, the result is inserted, and generation continues.
 - From the paper, beyond the lecture: **language modelling is preserved:** the fine-tuning data is the original text plus calls, so the model stays a general language model.
 - Background beyond the course material: the paper used GPT-J with a calculator, a question-answering system, Wikipedia search, a machine translator and a calendar.
+- From the paper (on the final's reading list): **findings.** Clearly better zero-shot results on downstream tasks, often competitive with much larger models such as GPT-3; perplexity on ordinary text not hurt; the benefit of tools appears only from a certain model size, smaller models doing about as well with or without them.
+- From the paper: **limitations.** No chaining of tools (each tool's calls are sampled independently, so the data has no chains); no interactive use such as browsing search results; sensitive to the exact wording of the input; sample-inefficient; ignores the cost of a call.
 
 ## Connections
 

@@ -22,8 +22,8 @@ ReAct's three parts each play a role:
 
 | Step | What it is | What it gives the agent |
 |---|---|---|
-| Thought | free-text reasoning | multi-step planning (chain-of-thought) |
-| Action | text that invokes a tool | a way to interact with the outside world |
+| Thought | reasoning written down, not executed | multi-step planning (chain-of-thought) |
+| Action | a tool call, executed | a way to interact with the outside world |
 | Observation | the tool's output, appended to the prompt | memory of what has been found |
 
 > [!example] A ReAct trace (illustrative)
@@ -39,12 +39,14 @@ ReAct's three parts each play a role:
 
 ## Key Properties / Variants
 
-- **Prompting only.** The original method needs no training: a few in-context examples of Thought/Action/Observation traces teach the format (see [[In-Context Learning]]). Models can also be fine-tuned, with supervised learning or RL, to run the cycle better.
+- **Prompting only.** The original method needs no training or fine-tuning: a few in-context examples of Thought/Action/Observation traces teach the format (see [[In-Context Learning]]). Models can also be fine-tuned, with supervised learning or RL, to run the cycle better.
 - **Tools are text.** The model writes an action string; the agent framework parses it, executes the tool, and pastes the result back. This is the tool-calling loop of modern [[LLM Agent|LLM agents]].
 - **Context as working memory.** Every thought and observation stays in the prompt, which is why short-term memory management (trimming, summarising) matters for long tasks.
 - **Interpretability.** The reasoning trace shows why the agent took each action, which helps debugging and human oversight.
 - **Evaluation in the paper** (background beyond the course material): knowledge-intensive question answering and fact verification with a simple Wikipedia search tool (HotpotQA, FEVER), and interactive decision-making in text-based household and web-shopping environments (ALFWorld, WebShop).
-- **Limits.** Errors compound over many steps, a bad observation can derail the plan, and long traces fill the context window. Reflection methods such as Reflexion add a step where the agent critiques a failed attempt before retrying.
+- **Re-planning.** ReAct writes no full plan up front: when an observation contradicts what the agent expected, the next thought changes the plan. An open-loop plan, written once and executed without reading observations, cannot do this.
+- **Cost.** One LLM call per step, with a context that grows with the history, so ReAct uses more calls and tokens than an open-loop plan; it also needs a stop condition and a step budget.
+- **Limits** (Yao et al.). The structure that grounds it makes it rigid: its most common failures are reasoning errors, such as loops that repeat earlier thoughts and actions, and a search that returns nothing useful can derail it. Long traces fill the context window. It does not learn from a failed episode, which [[Reflexion]] addresses.
 
 ## Connections
 

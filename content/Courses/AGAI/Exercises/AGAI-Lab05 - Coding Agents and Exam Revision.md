@@ -23,7 +23,7 @@ status: complete
 > [!abstract] In short
 > What does a real coding agent look like with everything around the model stripped away? mini-swe-agent is a [[Coding Agent|coding agent]] of about 100 lines of Python: bash is its only tool, its memory is a list of messages, and its loop is [[ReAct]] (thought, one command, observation) until the model runs a "submit" command or a limit is hit. The lab runs it on a toy repository with two bugs, subclasses it to switch how reasoning is prompted (chain-of-thought, none, a plan) and how memory is built (full history, trimming, notes written by code), and tries a stronger model. The last questions revise tool calling, memory policies, MCP, orchestration and the evaluation of coding agents on [[SWE-bench]].
 >
-> Revises [[AGAI-L07b - Reasoning in LLMs|Lecture 7b]] (CoT, plan-and-solve), [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] (tools, memory, MCP flow), [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] (MCP, orchestration, the harness) and [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]] (SWE-bench, pass@k).
+> Coding agents get two multiple-choice questions and one open question on the final, from [[AGAI-L13a - Coding Agents|Lecture 13a]] and this lab; the design of mini-swe-agent and the workflow against agent distinction are in Lecture 13a. Revises [[AGAI-L07b - Reasoning in LLMs|Lecture 7b]] (CoT, plan-and-solve), [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]] (tools, memory, MCP flow), [[AGAI-L10 - ReAct, Reflexion, MCP and Multi-Agent Systems|Lecture 10]] (MCP, orchestration, the harness) and [[AGAI-L11 - Agentic AI Evaluation|Lecture 11]] (SWE-bench, pass@k).
 
 > [!warning] About the numbers
 > The results are from one run of the notebook on 2026-12-07 through the UvA API, with `gpt-4o-mini` and then `gpt-5.4-mini`, at temperature 0. Runs vary even at temperature 0: another run can need more or fewer calls, or fail where this one succeeded.
@@ -33,13 +33,13 @@ status: complete
 Three components, combined by the user:
 
 - a **model**, which sends the messages to the LLM and turns the reply into **actions** (bash commands);
-- an **environment**, which executes them. `LocalEnvironment` runs each command in a new shell on the local machine, in the repository's folder. Nothing stops a command from touching files elsewhere, so real use runs in a container (a [[Docker]] environment);
+- an **environment**, which executes them. `LocalEnvironment` runs each command in a new shell (an independent subprocess) on the local machine, in the repository's folder, so a `cd` or `export` does not carry over to the next command. Nothing stops a command from touching files elsewhere, so real use runs in a container (a [[Docker]] environment);
 - an **agent**, `DefaultAgent`, which runs the loop and keeps the messages.
 
 What keeps it small:
 
 - **Bash is the only tool.** A shell can already list, read, edit and run everything, so the model works as a developer at a terminal would.
-- **Memory is a plain list of messages** (system prompt, task, then replies and observations), all resent at every call: the "growing prompt" of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]].
+- **Memory is a plain list of messages** (system prompt, task, then replies and observations), all resent at every call: the "growing prompt" of [[AGAI-L08 - Tools, Memory and Planning|Lecture 8]]. The list is linear and is also the trajectory: exactly what the model saw.
 - **Two ways to call the tool**, set by configuration files. In `mini_textbased.yaml` the model writes its command as text in a fenced block marked `mswea_bash_command`, found by a regular expression: **prompt-based tool calling**, as in Lab 3. In `mini.yaml` the command comes back as a **native tool call** to a function `bash(command)` with a JSON schema. See [[Tool Calling]].
 
 With strong models it resolves more than 74% of SWE-bench Verified (the project's figure). [[SWE-bench]] is a benchmark of real GitHub issues: the agent gets a repository and an issue and must produce a patch that resolves it; Verified is a subset checked by humans to be solvable (Q6).
@@ -112,8 +112,8 @@ The original prompt asks for a THOUGHT and exactly one command, recommends a wor
 With `gpt-4o-mini` this run **failed**: 15 calls, `LimitsExceeded`, tests failing, 30,120 prompt tokens in total. It read `stats.py`, diagnosed both bugs correctly, and edited with `sed`, a command-line tool that replaces text matching a pattern (`s/pattern/replacement/`).
 
 - The first edit failed visibly: the pattern contains `/` (the division), which clashes with sed's `/` delimiter, so sed stopped with an error and return code 1. The model read the error and switched the delimiter to `|` at once.
-- The second edit returned 0 and printed nothing, but changed only `mean`: the `median` pattern matched nothing. (Outside the course material: in sed, `[...]` is a character class, so the pattern `xs[mid]` matches "xsm", "xsi" or "xsd" and never the literal text.)
-- For the remaining calls it alternated between running the tests (the median assertion fails) and running "the fix" again, six times. In three of the six repeats the pattern was the already-corrected line, `xs[mid - 1] + xs[mid]`: it searched for text it believed it had written.
+- The second edit returned 0 and printed nothing, but changed only `mean`: the `median` pattern matched nothing.
+- For the remaining calls it alternated between running the tests (the median assertion fails) and running "the fix" again, sometimes searching for the corrected line it believed it had written.
 
 It never read the file again, so it never saw that the edit had not happened. A return code of 0 only says that the command ran. Each of the 15 calls also resent the whole history, long instructions included.
 
@@ -260,6 +260,8 @@ $$\text{pass@}k = 1 - (1-p)^k \qquad \text{pass}^k = p^k$$
 
 For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. An assistant someone relies on every time needs a high pass^k; pass@k suffices when a correct attempt can be recognised, for example by running the tests.
 
+From **observed** attempts, as the mock final's key computes it (Q22): an agent that fixes an issue in 1 of 4 attempts has pass@4 = 1 on that issue (at least one attempt succeeded) and pass^4 = 0 (not all did). For deployment, where a user gets one attempt, pass^k (or pass@1) matters more.
+
 **(d)** In this run: with the original agent `gpt-4o-mini` failed (15 calls, stuck on `sed`) and `gpt-5.4-mini` passed in 4; `gpt-5.4-mini` always tested before submitting, `gpt-4o-mini` with `none` did not; `gpt-5.4-mini` usually read the tests too and chained edit and test. Not enough for a verdict: one run per row on one toy task; the original-agent gap comes from one `sed` mistake another run may not make; with `RevisionAgent` both solved everything in similar numbers of calls; token prices differ, so equal tokens are not equal cost. A claim needs many tasks (a benchmark), several runs each, and reliability and cost reported.
 
 ## What to be able to answer
@@ -272,7 +274,7 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 - full, trim, notes as the growing prompt, trimming and note-taking; code notes against an LLM summary.
 - MCP host, client, server; `tools/list` and `tools/call`.
 - Developer and tester: centralised orchestration, who decides done, failure modes.
-- SWE-bench, the bash-only leaderboard; outcome, process and reliability; pass@k and pass^k; cost.
+- SWE-bench, the bash-only leaderboard; outcome, process and reliability; pass@k and pass^k, from a formula and from observed attempts; cost.
 
 ## Exam questions
 
@@ -309,14 +311,14 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 >
 > **(c)** Centralised: the Python code is the orchestrator, deciding who acts when and carrying every message. The developer should not decide alone, because it judges its own work and can submit untested or after a failed edit. The decision should rest on the tester's report of a passing test run, or on the orchestrating code running the tests itself, which does not depend on any model.
 
-> [!exam]- Open question: (a) What does SWE-bench measure, and what is its score? (2 points) (b) A leaderboard runs every model inside the same minimal bash-only agent. Why is this a fairer comparison of models, and name one thing it does not tell you. (3 points) (c) An agent configuration succeeds on a task with probability 0.6 per attempt, independently. Compute pass@3 and pass^3 and explain what each measures. (3 points) (d) Which of the two matters more for a coding assistant a developer relies on every day? (2 points)
-> **Key points:** real GitHub issues: given a codebase and an issue, generate a patch that resolves it; issue resolution rate; same harness, so score differences come from the model, nothing tuned per model, reproducible; does not tell best harness performance, cost and tokens, reliability, other task types; pass@3 = 1 - 0.4^3 = 0.936 (at least one success), pass^3 = 0.6^3 = 0.216 (all succeed); pass^k for daily reliance.
+> [!exam]- Open question: (a) What does SWE-bench measure, and what is its score? (2 points) (b) A leaderboard runs every model inside the same minimal bash-only agent. Why is this a fairer comparison of models, and name one thing it does not tell you. (3 points) (c) An agent configuration is run 3 times on one task and succeeds twice. What are its pass@3 and pass^3 on this task, and what does each measure? (3 points) (d) Which of the two matters more for a coding assistant a developer relies on every day? (2 points)
+> **Key points:** real GitHub issues: given a codebase and an issue, generate a patch that resolves it; issue resolution rate; same harness, so score differences come from the model, nothing tuned per model, reproducible; does not tell best harness performance, cost and tokens, reliability, other task types; pass@3 = 1 (at least one of the 3 succeeded), pass^3 = 0 (not all succeeded); pass^k for daily reliance.
 >
 > **(a)** Whether a model (agent) can resolve real software issues: given a codebase and a GitHub issue, it must generate a patch that resolves the described problem, checked by running the repository's tests (from the SWE-bench paper). Score: the issue resolution rate (%).
 >
 > **(b)** The harness (prompt, tool, memory, limits) is the same for all, so differences in score come from the models alone, and no model gets a harness tuned to it. It does not tell how well a model does in the best harness for it, what a solved task costs in tokens and time, or how reliable the model is across repeated runs.
 >
-> **(c)** pass@3 $= 1 - (1 - 0.6)^3 = 1 - 0.064 = 0.936$: the probability that at least one of three attempts succeeds. pass^3 $= 0.6^3 = 0.216$: the probability that all three succeed.
+> **(c)** pass@3 = 1: at least one of the three attempts succeeded. pass^3 = 0: not all three succeeded. pass@k measures whether at least one of $k$ attempts succeeds, pass^k whether all $k$ do. (With a per-attempt success probability $p$ and independent attempts, the expected values are $1-(1-p)^k$ and $p^k$.)
 >
 > **(d)** pass^k: a developer relying on the assistant every time needs it to succeed consistently, and pass^k drops fast when single attempts are unreliable. pass@k fits when a correct attempt can be recognised and picked (for example by running the tests).
 
@@ -342,9 +344,6 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 
 > [!card]- What happens when a text-based reply contains zero or two command blocks?
 > Nothing runs; a format error message goes back to the model.
-
-> [!card]- How many consecutive format errors end a mini-swe-agent run?
-> Three, with Lab 5's settings (RepeatedFormatError).
 
 > [!card]- With native tool calling, where is the command in the model's reply?
 > In the tool_calls field: function bash with JSON arguments {"command": ...} and an id.
@@ -402,6 +401,9 @@ For $p = 0.6$, $k = 3$: pass@3 $= 1 - 0.4^3 = 0.936$, pass^3 $= 0.6^3 = 0.216$. 
 
 > [!card]- What is the difference between pass@k and pass^k?
 > pass@k: at least one of k attempts succeeds; pass^k: all k succeed.
+
+> [!card]- Why should mini-swe-agent run in a container for real use?
+> Locally, commands run on your machine and nothing keeps them in the folder.
 
 > [!card]- True or false: in mini-swe-agent, the harness runs the tests before accepting a submission.
 > **False.** The model's sentinel command ends the run; nothing checks the tests.
